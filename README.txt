@@ -28,4 +28,4 @@ Seven short, crossfaded engine loops were cut locally from the user-supplied 34-
 
 Cloudflare Workers deployment
 -----------------------------
-The repository includes a manual deployment workflow for the `horizon-drift` Worker. Configure repository Actions secrets named `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then run “Deploy Horizon Drift to Cloudflare Workers” from the Actions tab. The token needs permission to edit Workers scripts for the account. Once the first deployment succeeds, the workflow can be switched to deploy automatically on pushes to `main`.
+The `wrangler.jsonc` file configures the static assets Worker named `horizon-drift`. The connected Cloudflare Workers build publishes from `main`; Wrangler can also deploy the project locally with an authenticated Cloudflare account.
