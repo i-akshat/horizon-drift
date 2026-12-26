@@ -23,31 +23,31 @@ There is no villain with a secret plot. Management has a closure deadline, the b
 
 ## Campaign arc
 
-The race is one three-lap run. Story time is compressed into five chapter check-ins; the clock labels below describe the campaign, while the player’s race timer measures actual play time.
+The campaign is five connected race legs. Each leg ends on the same continuous mountain route, files its timing and position, then returns to a briefing and Kestrel inspection before the next start. The player never drops into the general garage between legs. Story time advances from 4:15 PM toward the six o’clock filing deadline; each race timer measures the leg just completed.
 
 ### Prologue — Bay 7, 4:15 PM
 
 Raghav puts the last torque mark on Kestrel’s front suspension. The crew has patched the car together, but the front-left caliper bracket came from a wreck. Raghav tells Arjun to treat the warning as real. The plant’s closure notice is pinned over the outgoing shift roster. Arjun signs the test sheet because he knows the car and the route. The waiver gives the workshop one run, not a second attempt in another vehicle.
 
-### Act I — Shakedown
+### Mission 1 — Shakedown / access road
 
 The first sector is about getting Kestrel settled. Its tires are cold, the salvaged brake hardware is unproven, and the crew has gone quiet behind the pit wall. Raghav coaches Arjun through the first braking zone. Elena records the baseline from her silver safety coupe. Her first radio call is procedural; neither driver yet trusts the other’s data.
 
 **Radio:** Raghav — “Cold slicks, Arjun. Warm them up before Sector One.”
 
-### Act II — The benchmark
+### Mission 2 — The benchmark / ridge
 
 Elena establishes the target on the exposed ridge. Arjun has to stay close enough for a meaningful comparison, then pass her cleanly if Kestrel has the pace. She does not yield to make his result look good. On the ridge sweeper she sees him hold the line without asking the damaged chassis for a miracle. Respect appears in her voice, but she still has to report whatever the car does next.
 
 **Radio:** Elena — “Homologation clock is live. Stay inside my slipstream.”
 
-### Act III — Cloud line
+### Mission 3 — Cloud line / forest
 
 The route disappears into fog. A coolant-pressure warning joins the rising inverter temperature on Raghav’s screen. He tells Arjun to short-shift and keep the car smooth. Elena calls out the white guardrail reflectors. The crew’s repairs are holding so far; that does not mean the systems have passed.
 
 **Radio:** Raghav — “Short-shift, Arjun. Don’t cook the windings on me.”
 
-### Act IV — The hard choice
+### Mission 4 — The hard choice / Quarry
 
 Rain reaches the north descent. Under braking at Quarry Corner, the front-left trace drops and Kestrel pulls right. The rotor is cracked; the wheel still turns, but the brake no longer behaves predictably. Elena recognizes the pattern from the test that killed her colleague and calls for Arjun to stop at Emergency Bay 4.
 
@@ -55,7 +55,7 @@ Raghav wants the complete run because an unfinished file gives the buyer no reas
 
 **Radio:** Elena — “Box it now! I lost a driver here before.”
 
-### Act V — The gantry
+### Mission 5 — The gantry / return
 
 Arjun takes the final sector with the warning visible. Raghav gives no victory speech; he calls the next corner and listens to the brake trace. Elena stays close enough to witness the finish. Crossing the gantry sends the full Kestrel data packet before six. It does not erase the fault or make the car certified.
 
@@ -71,6 +71,6 @@ No ending claims the 450 jobs are permanently saved or that a failed brake syste
 
 ## Tone and implementation boundary
 
-Keep dialogue practical and brief. Let gaps, weather, the engine recordings, and the telemetry carry urgency. The browser build locks Story mode to Kestrel #04 and reserves the 46-car garage for Practice. It implements the three-lap route, story cards, weather transition, sampled car audio, and conditional race result. It does not yet simulate rotor damage, brake-bias tuning, coolant temperatures, or a player-selectable abort at Emergency Bay 4. Those remain narrative events until their gameplay systems exist.
+Keep dialogue practical and brief. Let gaps, weather, the engine recordings, and the telemetry carry urgency. The browser build locks Story mode to Kestrel #04 and reserves the 46-car garage for Practice. It implements five linked race legs, a fresh mission briefing and inspection before each start, continuous rival placement, sampled car audio, and a final conditional report. Practice opens in the garage and the garage cannot interrupt an active run. Vehicle silhouettes and handling profiles differ by roadster, coupe, hypercar, track, rally, and drift setup. The story’s brake and cooling warnings remain narrative signals; rotor damage, brake-bias tuning, and coolant temperatures are not yet simulated.
 
 Radio lines are on-screen transcripts, not recorded character performances. Story faults do not change the physical handling model yet; the game must not describe them as simulated damage until that changes.

@@ -36,7 +36,7 @@ loft([[-2.35,.9,.9,.94],[-1.9,1.07,1.02,1.08],[-1.4,1.11,1.03,1.14],[-.6,.95,1,.
 const repairTex=dtex((x,y)=>{const grain=(hash(x*3,y)-.5)*15;return[150+grain,158+grain,160+grain]},2,1);repairTex.encoding=T.sRGBEncoding;
 const repair=std(0xffffff,.84,.34,{map:repairTex,metalnessMap:dtex((x,y)=>gray(225+hash(x,y)*25)),roughnessMap:dtex((x,y)=>gray(72+noise(x/8,y/2,32)*42)),clearcoat:.3,clearcoatRoughness:.28}),rivet=std(0x4b5356,.8,.27);
 for(const side of[-1,1])for(const z of[-1.08,-.62,.46]){const x=side*(z<-.8?1.055:.985),panel=box(.026,.135,.34,repair,x,.67,z);panel.rotation.y=side*.06;for(const zz of[z-.135,z+.135])add(new T.SphereGeometry(.022,10,8),rivet,x+side*.016,.67,zz)}
-loft([[-1.45,.3,1.02],[-.8,.64,1.4],[-.15,.68,1.53],[.4,.62,1.4],[1.1,.46,.96]],([z,w,t])=>sym([[0,t],[w*.6,t-.05],[w,.98],[0,.92]]),glass);
+const canopy=loft([[-1.45,.3,1.02],[-.8,.64,1.4],[-.15,.68,1.53],[.4,.62,1.4],[1.1,.46,.96]],([z,w,t])=>sym([[0,t],[w*.6,t-.05],[w,.98],[0,.92]]),glass);
 for(const x of[-.3,.3]){box(.32,.42,.12,dark,x,1.14,-.45).rotation.x=-.25;box(.1,.34,.02,orange,x,1.16,-.38).rotation.x=-.25}
 const wheelM=add(new T.TorusGeometry(.14,.025,8,24),dark,.3,1.14,.3);wheelM.rotation.x=-.3;box(.27,.035,.02,chrome,0,0,0,wheelM);
 // driver: suit, helmet, visor, arms on the wheel
@@ -64,6 +64,7 @@ add(new T.LatheGeometry(prof,48).rotateZ(Math.PI/2),tyre,0,0,0,w);add(new T.Cyli
 add(new T.TorusGeometry(.31,.028,8,48).rotateY(Math.PI/2),chrome,x*.17,0,0,w);add(new T.CylinderGeometry(.08,.08,.1,16).rotateZ(Math.PI/2),orange,x*.19,0,0,w);
 for(let i=0;i<11;i++){const q=new T.Group();q.rotation.x=i/11*Math.PI*2;w.add(q);box(.035,.25,.055,chrome,x*.16,.19,0,q).rotation.set(.35*x,x*.5,0)}
 box(.09,.14,.2,orange,x*.06,.13,-.16,h);wheels.push({h,w,front:z>0})}
+window.HD_CAR_SHAPE={canopy,wheels};
 // soft contact occlusion under the car
 const blob=add(new T.PlaneGeometry(3,5.6).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,depthWrite:false,alphaMap:dtex((x,y)=>gray(190*sm(1-Math.hypot(x-128,y-128)/128,0,.6)))}),0,.03,0,car);blob.castShadow=blob.receiveShadow=false;
 const beam=new T.SpotLight(0xfff0cc,0,90,.5,.6);beam.position.set(0,1,2);beam.target.position.set(0,0,20);car.add(beam,beam.target);scene.add(car);
