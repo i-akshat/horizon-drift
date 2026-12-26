@@ -20,14 +20,14 @@ window.HD_AUDIO={start,select,update,beep,toggleMute,pause,get muted(){return mu
 window.addEventListener('hd:car-change',e=>select(e.detail));if(window.CAR)select(window.CAR);
 
 const beats=[
-{title:'SHAKEDOWN · 4:15 PM',text:'Raghav has spent 38 years on this line. Warm the cold tires and get Kestrel through the first sector.'},
-{title:'THE BENCHMARK · 4:45 PM',text:'Elena is logging the homologation run. Stay close enough for the telemetry to tell the truth.'},
-{title:'CLOUD LINE · 5:15 PM',text:'The coolant loop is losing pressure. Short-shift and keep the car settled through the fog.'},
-{title:'THE HARD CHOICE · 5:38 PM',text:'The front-left brake is failing. Elena calls you in. Four hundred fifty families are still waiting on the result.'},
-{title:'THE FINAL BURN · 5:52 PM',text:'Cell-dump mode is live. The steering is heavy. Bring the car to the gantry before six.'}
+{title:'SHAKEDOWN · 4:15 PM',text:'Raghav has spent 38 years on this line. Warm the cold tires and get Kestrel through the first sector.',speaker:'RAGHAV · PIT RADIO',line:'Cold slicks, Arjun. Warm them up before Sector One.'},
+{title:'THE BENCHMARK · 4:45 PM',text:'Elena is logging the homologation run. Stay close enough for the telemetry to tell the truth.',speaker:'ELENA · PACE CAR',line:'Calibration logged. Pace car rolling in thirty seconds, Arjun.'},
+{title:'CLOUD LINE · 5:15 PM',text:'The coolant loop is losing pressure. Short-shift and keep the car settled through the fog.',speaker:'RAGHAV · PIT RADIO',line:'Short-shift, Arjun. Don’t cook the windings on me.'},
+{title:'THE HARD CHOICE · 5:38 PM',text:'The front-left brake is failing. Elena calls you in. Four hundred fifty families are still waiting on the result.',speaker:'ELENA · PACE CAR',line:'Box it now! I lost a driver here before.'},
+{title:'THE FINAL BURN · 5:52 PM',text:'Cell-dump mode is live. The steering is heavy. Bring the car to the gantry before six.',speaker:'RAGHAV · PIT RADIO',line:'Cells are melting! Spend every watt—leave nothing behind!'}
 ];
 const gate=document.getElementById('story-intro'),toast=document.getElementById('story-toast');let toastTimer=0;
-function showBeat(i){if(!toast)return;const b=beats[i];if(!b)return;toast.innerHTML=`<small>VANGUARD PLANT 4 / BAY 7</small><strong>${b.title}</strong><span>${b.text}</span>`;toast.classList.remove('show');void toast.offsetWidth;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),6200)}
+function showBeat(i){if(!toast)return;const b=beats[i];if(!b)return;toast.innerHTML=`<small>VANGUARD PLANT 4 / BAY 7</small><strong>${b.title}</strong><span>${b.text}</span><div class="radio-caption"><small>${b.speaker} · RADIO TRANSCRIPT</small><q>${b.line}</q></div>`;toast.classList.remove('show');void toast.offsetWidth;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),8200)}
 window.addEventListener('hd:story-beat',e=>{if(window.HD_STORY_MODE)showBeat(e.detail)});
 function launch(story){window.HD_STORY_MODE=story;document.body.classList.remove('gate-open');gate?.classList.add('closed');setTimeout(()=>{if(gate)gate.hidden=true},650);if(window.sound)window.sound()}
 if(gate){document.getElementById('story-start')?.addEventListener('click',()=>launch(true));document.getElementById('free-drive')?.addEventListener('click',()=>launch(false));gate.addEventListener('pointerdown',e=>e.stopPropagation());gate.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===gate){e.preventDefault();launch(true)}})}

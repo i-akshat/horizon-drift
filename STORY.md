@@ -24,6 +24,10 @@ The game’s existing three-lap circuit carries five short story beats:
 
 The finish remains conditional: a first-place finish passes the homologation challenge; another result records that Arjun completed the run but missed the required benchmark. No ending is declared canonical here.
 
+## Radio captions
+
+The five chapter cards pair their race briefing with a short, attributed radio transcript adapted from the supplied dialogue sheet. The transcripts are displayed as text; they are not presented as recorded character voices. The seven supplied car recordings remain the engine audio. Story faults and character calls create context, while the current browser build does not simulate rotor failure, battery runaway, or a detailed tire-temperature model.
+
 ## Tone and implementation boundary
 
 Keep dialogue brief and practical. Let changing weather, car response, engine audio, and the race clock carry the pressure. The current browser game can stage this through chapter cards and race outcomes; it does not yet simulate the GDD’s detailed rotor fracture, battery runaway, cockpit characters, or tire-temperature model.
