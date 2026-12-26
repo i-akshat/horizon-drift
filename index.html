@@ -7,25 +7,25 @@
 </head><body class="gate-open">
 <div class="h" id="lap"></div>
 <div class="h" id="wx">--:-- · Clear</div>
-<div class="h" id="help">W A S D or arrows to drive<br>Space to drift, C camera, B cinematic TV cams<br>Shift to boost, G to visit town<br>T jump time, J timelapse day cycle, V rain, U HUD mode<br>Drag to look, scroll to zoom, O photo mode<br>R reset, M mute, P pause, Enter restart, H hide help</div>
+<div class="h" id="help">W A S D or arrows to drive<br>Space to drift, C camera, B cinematic TV cams<br>Shift to boost, G to visit town<br>T jump time, J timelapse day cycle, V rain, U HUD mode<br>Drag to look, scroll to zoom, O photo mode<br>R reset, M mute, P pause, H hide help</div>
 <div class="h" id="spd"><b>0</b> km/h<div id="sub"></div></div>
 <canvas id="map" width="260" height="260" style="position:fixed;z-index:1"></canvas>
 <button id="audio-toggle" type="button" aria-label="Toggle game audio" aria-pressed="false">AUDIO ON</button>
 <div id="hud-mode" role="status" aria-live="polite"></div>
 <div id="story-toast" aria-live="polite"></div>
 <section id="mission-board" role="dialog" aria-modal="true" aria-labelledby="mission-title" hidden>
-  <div class="mission-panel"><div class="mission-kicker">VANGUARD PLANT 4 <span id="mission-clock">BAY 7 / PRE-RACE</span></div><p id="mission-index">CAMPAIGN BRIEFING · 01 / 05</p><h2 id="mission-title"></h2><p id="mission-copy"></p><div class="mission-inspection"><b id="inspection-label">PRE-RACE INSPECTION</b><span id="inspection-note">PROJECT KESTREL #04 · HYBRID PROTOTYPE · BAY 7 REPAIRS LOGGED</span></div><blockquote id="mission-radio"></blockquote><div class="mission-actions"><button id="mission-start" type="button">ROLL TO START →</button><button id="mission-stop" type="button" hidden>STOP AT EMERGENCY BAY</button></div></div>
+  <div class="mission-panel"><div class="mission-kicker">VANGUARD PLANT 4 <span id="mission-clock">BAY 7 / PRE-RACE</span></div><p id="mission-index">CAMPAIGN BRIEFING · 01 / 05</p><ol class="mission-progress" aria-label="Five mission campaign"><li>LAST SHIFT</li><li>BENCHMARK</li><li>WARNING</li><li>QUARRY</li><li>GANTRY</li></ol><h2 id="mission-title"></h2><p id="mission-copy"></p><div class="mission-inspection"><b id="inspection-label">PRE-RACE INSPECTION</b><span id="inspection-note">PROJECT KESTREL #04 · HYBRID PROTOTYPE · BAY 7 REPAIRS LOGGED</span></div><blockquote id="mission-radio"></blockquote><div class="mission-actions"><button id="mission-start" type="button">ROLL TO START →</button><button id="mission-stop" type="button" hidden>STOP AT EMERGENCY BAY</button></div></div>
 </section>
 <section id="story-intro" role="dialog" aria-modal="true" aria-labelledby="story-title">
   <div class="story-panel">
     <div class="story-kicker"><span>VANGUARD PLANT 4</span><span>4:15 PM / BAY 7</span></div>
     <div class="story-rule"></div>
-    <p class="story-overline">A LAST-LAP STORY</p>
+    <p class="story-overline"><span>A LAST-LAP STORY</span><span>5 LINKED SECTORS</span></p>
     <h1 id="story-title">THE FACTORY’S<br><em>FINAL LAP</em></h1>
-    <p class="story-lede">The line closes at six. One Kestrel run can keep the 450 people who built it in the buyer’s safety review.</p>
-    <div class="story-note"><span>450</span><span>families waiting on the homologation result</span></div>
+    <p class="story-lede">Plant 4 closes at six. One Kestrel run can put 450 workers in the buyer’s safety review. It cannot promise their jobs back.</p>
+    <div class="story-note"><span>450</span><span>workers · one homologation record · five continuous sectors</span></div>
     <blockquote>“Scrap steel’s tougher than their spreadsheets.”<cite>Raghav · Bay 7</cite></blockquote>
-    <div class="story-actions"><button id="story-start" type="button">START THE STORY <span>→</span></button><button id="free-drive" type="button">PRACTICE RUN</button></div>
+    <div class="story-actions"><button id="story-start" type="button">START THE STORY <span>→</span></button><button id="free-drive" type="button">PRACTICE RUN <small>· 46 CARS</small></button></div>
     <div class="story-foot"><span>STORY: KESTREL #04 · PRACTICE: 46-CAR GARAGE (Q)</span><span>W A S D / ARROWS TO DRIVE</span></div>
   </div>
 </section>
