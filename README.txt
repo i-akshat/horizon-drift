@@ -24,7 +24,7 @@ The career intro and five on-track chapter cards follow Arjun, Bay 7 mechanic Ra
 
 Audio
 -----
-Seven short, crossfaded engine loops were cut locally from the user-supplied 34-minute car-sound recording. The recordings are filtered and pitch-follow the current speed and throttle; tire scrub and wind are separate telemetry-driven layers. The full source recording is not shipped.
+Seven short, crossfaded engine loops were cut locally from the user-supplied 34-minute car-sound recording. The recordings are filtered and pitch-follow the current speed and throttle. Elena’s pace car uses a quiet, distance-panned recording; tire scrub and wind respond to driving and weather, and rain adds distant thunder. These layers share one mute and pause path. The full source recording is not shipped.
 
 Cloudflare Workers deployment
 -----------------------------

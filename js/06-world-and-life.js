@@ -121,22 +121,20 @@ return()=>{for(let i=0;i<PN;i++){hd.getMatrixAt(i,m);hair.setMatrixAt(i,m);legs.
 if(!tidy&&!touched&&Math.hypot(vel.x,vel.z)>18){tidy=true;for(const t of['keydown','keyup'])dispatchEvent(new KeyboardEvent(t,{key:'h'}))}}})();
 
 const ext5=(()=>{
-let photo=false,ang=0,next=4,flash=0,voices=null;const dist=[];
+let photo=false,ang=0,next=4,flash=0;
 addEventListener('keydown',e=>{if(e.key.toLowerCase()=='o'&&!e.repeat){photo=!photo;ang=yaw+2.4}});
 const bg=new T.BufferGeometry(),bp=new Float32Array(60*6);bg.setAttribute('position',new T.BufferAttribute(bp,3));
 const bolt=new T.LineSegments(bg,new T.LineBasicMaterial({color:new T.Color(8,9,14)}));bolt.frustumCulled=false;bolt.visible=false;scene.add(bolt);
 const strike=()=>{let x=cam.position.x+(Math.random()-.5)*300,y=150,z=cam.position.z+(Math.random()-.5)*300,i=0,fork;const seg=(a,b,c,d,e,f)=>bp.set([a,b,c,d,e,f],6*i++);
 for(let k=0;k<30;k++){const nx=x+(Math.random()-.5)*11,ny=y-5,nz=z+(Math.random()-.5)*11;seg(x,y,z,nx,ny,nz);if(k%6==3){let a=nx,b=ny,c=nz;for(let j=0;j<4;j++){const d=a+Math.random()*9-2,f=c+Math.random()*9-4;seg(a,b,c,d,b-4,f);a=d;b-=4;c=f}}x=nx;y=ny;z=nz}
 bg.setDrawRange(0,i*2);bg.attributes.position.needsUpdate=true};
-const thunder=()=>{if(!au||mute)return;const c=au.c,n=c.sampleRate*2.5,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let v=0;for(let i=0;i<n;i++){v=(v+(Math.random()*2-1)*.04)*.995;d[i]=v*Math.exp(-i/n*4)}const q=c.createBufferSource(),g=c.createGain();q.buffer=b;g.gain.value=.5;q.connect(g);g.connect(c.destination);q.start(c.currentTime+.4+Math.random())};
+const thunder=()=>{if(!au||window.HD_AUDIO?.muted)return;const c=au,n=c.sampleRate*2.5,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let v=0;for(let i=0;i<n;i++){v=(v+(Math.random()*2-1)*.04)*.995;d[i]=v*Math.exp(-i/n*4)}const q=c.createBufferSource(),g=c.createGain();q.buffer=b;g.gain.value=.22;q.connect(g);g.connect(window.HD_AUDIO?.output||c.destination);q.start(c.currentTime+.4+Math.random())};
 let t0=U.time.value;
 return()=>{const t=U.time.value,dt=Math.min(.1,Math.max(.001,t-t0));t0=t;
 if(skyM.uniforms.rain.value){if((next-=dt)<0){next=3+Math.random()*8;flash=1;strike();thunder()}}else flash=0;
 flash=Math.max(0,flash-dt*4);bolt.visible=flash>.3;sun.intensity+=flash*5;hemi.intensity=[.45,.65,.18][tod]+flash*1.5;
-// rival engines: distance, stereo position and Doppler shift
-if(au&&!voices){const c=au.c;voices=rivals.map(()=>{const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),p=c.createStereoPanner();o.type='sawtooth';f.type='lowpass';f.frequency.value=700;g.gain.value=0;o.connect(f);f.connect(g);g.connect(p);p.connect(c.destination);o.start();return{o,g,p}})}
-if(voices){const right=new V().setFromMatrixColumn(cam.matrixWorld,0);rivals.forEach((r,i)=>{const d=r.g.position.clone().sub(cam.position),l=d.length()||1,vr=((dist[i]??l)-l)/dt;dist[i]=l;const k=au.c.currentTime,x=voices[i];
-x.o.frequency.setTargetAtTime((70+r.v*2.4+i*9)*(1+Math.max(-80,Math.min(80,vr))/340),k,.08);x.g.gain.setTargetAtTime(mute||paused?0:.09/(1+l*l/250),k,.08);x.p.pan.setTargetAtTime(Math.max(-1,Math.min(1,d.dot(right)/l)),k,.08)})}
+// Elena's recorded pace-car engine follows the camera in stereo and falls away with distance.
+if(au&&rivals[0]&&window.HD_AUDIO?.updateRival){const right=new V().setFromMatrixColumn(cam.matrixWorld,0),d=rivals[0].g.position.clone().sub(cam.position),l=d.length()||1;window.HD_AUDIO.updateRival({speed:rivals[0].v,distance:l,pan:d.dot(right)/l})}
 const w=comp.uniforms;w.px.value.set(1/fogRT.width,1/fogRT.height);w.focus.value=0;
 if(photo){ang+=dt*.25;cam.position.set(pos.x+Math.sin(ang)*7,Math.max(pos.y+1.7,height(pos.x+Math.sin(ang)*7,pos.z+Math.cos(ang)*7)+.8),pos.z+Math.cos(ang)*7);cam.lookAt(pos.x,pos.y+.6,pos.z);cam.updateMatrixWorld();U.sunV.value.copy(U.sunD.value).transformDirection(cam.matrixWorldInverse);sky.position.copy(cam.position);w.focus.value=cam.position.distanceTo(pos)}}})();
 let PICKUPS=[];
@@ -363,12 +361,12 @@ return()=>{
    if(!ok)sp.m.position.set(0,-99,0);continue}
   sp.m.visible=true;sp.m.scale.setScalar(.6+age*3.2);sp.m.material.opacity=(1-age/2.6)*.45}
  // wind + rain ambience (procedural audio layer)
- if(au&&!windNode){const c=au.c,buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=buf.getChannelData(0);
+ if(au&&!windNode){const c=au,buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=buf.getChannelData(0);
   for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const src=c.createBufferSource();src.buffer=buf;src.loop=true;
   const fl=c.createBiquadFilter();fl.type='bandpass';fl.frequency.value=500;fl.Q.value=.55;
-  const g=c.createGain();g.gain.value=0;src.connect(fl);fl.connect(g);g.connect(c.destination);src.start();windNode={g,fl}}
- if(windNode&&au){const ct=au.c.currentTime,tg=(mute||paused)?0:CL(speed*.0015,0,.13)+wxRain*.07+wx*.02;
+  const g=c.createGain();g.gain.value=0;src.connect(fl);fl.connect(g);g.connect(window.HD_AUDIO?.output||c.destination);src.start();windNode={g,fl}}
+ if(windNode&&au){const ct=au.currentTime,tg=(window.HD_AUDIO?.muted||paused)?0:CL(speed*.0015,0,.13)+wxRain*.07+wx*.02;
   windNode.g.gain.setTargetAtTime(tg,ct,.12);windNode.fl.frequency.setTargetAtTime(240+speed*3.4+wx*320,ct,.12)}
  // cinematic broadcast cameras
  if(cine&&!photo6){cineT-=dt;const cd0=cineCams[cineIdx].distanceToSquared(pos);

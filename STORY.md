@@ -26,7 +26,7 @@ The finish remains conditional: a first-place finish passes the homologation cha
 
 ## Radio captions
 
-The five chapter cards pair their race briefing with a short, attributed radio transcript adapted from the supplied dialogue sheet. The transcripts are displayed as text; they are not presented as recorded character voices. The seven supplied car recordings remain the engine audio. Story faults and character calls create context, while the current browser build does not simulate rotor failure, battery runaway, or a detailed tire-temperature model.
+The five chapter cards pair their race briefing with a short, attributed radio transcript adapted from the supplied dialogue sheet. The transcripts are displayed as text; they are not presented as recorded character voices. The seven supplied car recordings drive the player engine, and Elena’s pace car uses a filtered, panned M4 GT3 recording. Weather and tire layers share the same audio context, mute, and pause controls. Story faults and character calls create context, while the current browser build does not simulate rotor failure, battery runaway, or a detailed tire-temperature model.
 
 ## Tone and implementation boundary
 

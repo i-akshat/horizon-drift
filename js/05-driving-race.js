@@ -122,7 +122,8 @@ $('lap').innerHTML='Race '+fmt(clock)+'<br>Lap '+fmt(lapT)+(best?'<br>Best '+fmt
 const lap=Math.min(3,Math.max(1,1+(run/600|0)));if(run>=1800&&!done){done=window.HD_STORY_MODE?(place==1?'HOMOLOGATION PASSED · YOU BROUGHT IT HOME':'THE DEADLINE PASSED · THE RESULT IS YOURS')+'\nFinished '+place+' of '+(rivals.length+1)+' · Press Enter to race again':'Finished '+place+' of '+(rivals.length+1)+'\nPress Enter or tap here to race again';msg.style.fontSize='38px';msg.textContent=done}
 const v=Math.abs(vel.x*Math.sin(yaw)+vel.z*Math.cos(yaw)),gear=Math.min(6,1+(v/17|0)),rpm=Math.min(1,v/17-(gear-1));
 const bar=(x,c)=>`<div style="width:160px;height:8px;margin:4px 0 0 auto;background:#0008"><div style="height:8px;width:${x*100|0}%;background:${c}"></div></div>`;
-$('sub').innerHTML=`Gear ${gear}, lap ${lap} of 3, position ${place} of ${rivals.length+1}<br>Drift ${drift|0}`+bar(rpm,rpm>.85?'#f33':'#fff')+bar(nitro,'#3cf');
+const egap=(rivals[0].i-mine)*len/600,elena=window.HD_STORY_MODE?`<br><span class="rival-readout">ELENA / ${egap>=0?'AHEAD':'BEHIND'} ${Math.abs(egap).toFixed(0)} m</span>`:'';
+$('sub').innerHTML=`Gear ${gear}, lap ${lap} of 3, position ${place} of ${rivals.length+1}${elena}<br>Drift ${drift|0}`+bar(rpm,rpm>.85?'#f33':'#fff')+bar(nitro,'#3cf');
 for(const x of[-1,1])if(v>8&&Math.abs(Math.hypot(pos.x,pos.z)-rr(Math.atan2(pos.z,pos.x)))>8){emit(new V(x,.1,-1.5).applyMatrix4(car.matrixWorld),height(pos.x,pos.z)<-.4?[.7,.85,1]:[.35,.26,.15],1,3)}
 for(let i=0;i<FN;i++){fv[i].y-=6*dt;fp[i*3]+=fv[i].x*dt;fp[i*3+1]+=fv[i].y*dt;fp[i*3+2]+=fv[i].z*dt}fg.attributes.position.needsUpdate=fg.attributes.color.needsUpdate=true;
 if(shake>.01){cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;shake*=Math.exp(-dt*6)}}
