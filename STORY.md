@@ -1,5 +1,7 @@
 # The Factory’s Final Lap
 
+The current expanded canon, the staged brake-investigation mystery, supporting cast, and implemented stop-or-continue ending are collected in [STORY_BIBLE.md](STORY_BIBLE.md). This outline preserves the earlier campaign foundation.
+
 ## Story promise
 
 One prototype, one mountain route, and one run that has to be reported honestly. The story is about whether a factory can earn the right to repair its own mistake before the people who built it are sent home.

@@ -5,10 +5,12 @@ The supplied files and repositories are treated as design and technical referenc
 ## Applied to the browser game
 
 - **The Factory’s Final Lap GDDs:** Arjun, Raghav, Elena, and the homologation finish shape five linked race missions. Each race leg hands its outcome into the next briefing; each briefing is followed by Kestrel’s pre-race inspection. The browser build keeps faults as narrative cues where their underlying vehicle systems are not implemented.
+- **Expanded storyline file:** The current mission text uses the brass key, the old wet-brake investigation, Elena’s unresolved sign-off, Raghav’s bracket decision, Meera’s shutdown notice, Kavita’s record discrepancy, and Devendra’s power warning. Emergency Bay 4 now offers a stop-or-continue ending choice. The six-person worker ensemble and Monday epilogue are documented in STORY_BIBLE.md; scenes and persistent-world interactions that are not present in the browser are marked as future work.
 - **Rendering and material references:** The game uses its existing direct Three.js and GLSL path for procedural terrain, PBR-like color/normal/roughness maps, erosion, atmosphere, weather, water, and instanced scenery. Quality scales with frame rate. These techniques fit the current renderer without introducing a second runtime.
 - **UI and interaction references:** The garage and story panels use a restrained glass treatment in CSS. The searchable 46-car fleet is reserved for Practice and appears before the run; active races cannot be interrupted by garage selection. Story locks the car to Kestrel #04. HUD presets provide Engineer, Visor, and Minimal views on keyboard and touch.
 - **Vehicle differentiation:** Six body and handling profiles shape the fleet: coupe, hypercar, track, roadster, rally, and drift. Track aero, roof equipment, open cockpit, rally lamps, wide arches, wheel stance, and scale combine with each car’s paint and performance values.
 - **Car audio recording:** The seven engine excerpts came from the supplied audio file. The recorded loops drive the selected car, Elena’s pace car uses a filtered and panned M4 GT3 excerpt, and the tire/weather layers share mute and pause handling.
+- **Latest design vocabulary list:** Existing procedural material maps, physical lighting, fog/weather, reflections, world instancing, adaptive rendering, and telemetry-driven audio are retained. The list’s unrelated React, photogrammetry, facial realism, path tracing, 8K assets, and physically simulated damage terms are not represented as finished features.
 
 ## Kept out of the runtime
 
