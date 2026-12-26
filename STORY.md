@@ -71,6 +71,6 @@ No ending claims the 450 jobs are permanently saved or that a failed brake syste
 
 ## Tone and implementation boundary
 
-Keep dialogue practical and brief. Let gaps, weather, the engine recordings, and the telemetry carry urgency. The browser build currently implements the three-lap route, story cards, weather transition, sampled car audio, and conditional race result. It does not yet simulate rotor damage, brake-bias tuning, coolant temperatures, or a player-selectable abort at Emergency Bay 4. Those remain narrative events until their gameplay systems exist.
+Keep dialogue practical and brief. Let gaps, weather, the engine recordings, and the telemetry carry urgency. The browser build locks Story mode to Kestrel #04 and reserves the 46-car garage for Practice. It implements the three-lap route, story cards, weather transition, sampled car audio, and conditional race result. It does not yet simulate rotor damage, brake-bias tuning, coolant temperatures, or a player-selectable abort at Emergency Bay 4. Those remain narrative events until their gameplay systems exist.
 
 Radio lines are on-screen transcripts, not recorded character performances. Story faults do not change the physical handling model yet; the game must not describe them as simulated damage until that changes.
