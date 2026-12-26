@@ -1,6 +1,7 @@
 // input and driving
-const K={},alias={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};let view=0;
-function key(k,on){k=alias[k]||k;if(on&&!K[k]){if(k=='t'){tod=(tod+1)%3;setTime()}if(k=='c')view=(view+1)%3;if(k=='r')reset();if(k=='g'){pos.set(TX-95,5,TZ);yaw=Math.PI/2;vel.set(0,0,0)}}K[k]=on}
+const K={},alias={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};let view=0,hudMode=0,hudTimer=0;
+function cycleHud(){hudMode=(hudMode+1)%3;const modes=['engineer','visor','minimal'],labels=['ENGINEER HUD','VISOR HUD','MINIMAL HUD'],el=document.getElementById('hud-mode');document.body.dataset.hud=modes[hudMode];if(el){el.textContent=labels[hudMode];el.classList.add('show');clearTimeout(hudTimer);hudTimer=setTimeout(()=>el.classList.remove('show'),1400)}}
+function key(k,on){k=alias[k]||k;if(on&&!K[k]){if(k=='t'){tod=(tod+1)%3;setTime()}if(k=='c')view=(view+1)%3;if(k=='u')cycleHud();if(k=='r')reset();if(k=='g'){pos.set(TX-95,5,TZ);yaw=Math.PI/2;vel.set(0,0,0)}}K[k]=on}
 onkeydown=ev=>{if(document.body.classList.contains('gate-open')){if(ev.key==='Enter')document.getElementById('story-start')?.click();return}if(ev.key.startsWith('Arrow')||ev.key==' ')ev.preventDefault();key(ev.key.toLowerCase(),true)};onkeyup=ev=>key(ev.key.toLowerCase(),false);onblur=()=>{for(const k in K)K[k]=false};
 for(const n of document.querySelectorAll('[data-k]')){n.onpointerdown=()=>key(n.dataset.k,true);n.onpointerup=n.onpointerleave=n.onpointercancel=()=>key(n.dataset.k,false)}
 let place=1,pos=new V(),yaw=0,vel=new V(),steer=0,next=0,start=0,drift=0,best=0;

@@ -26,7 +26,7 @@ window.addEventListener('hd:car-change',e=>select(e.detail));if(window.CAR)selec
 
 const beats=[
 {title:'SHAKEDOWN · 4:15 PM',text:'Raghav has spent 38 years on this line. Warm the cold tires and get Kestrel through the first sector.',speaker:'RAGHAV · PIT RADIO',line:'Cold slicks, Arjun. Warm them up before Sector One.'},
-{title:'THE BENCHMARK · 4:45 PM',text:'Elena is logging the homologation run. Stay close enough for the telemetry to tell the truth.',speaker:'ELENA · PACE CAR',line:'Calibration logged. Pace car rolling in thirty seconds, Arjun.'},
+{title:'THE BENCHMARK · 4:45 PM',text:'Elena is logging the homologation run. Stay close enough for the telemetry to tell the truth.',speaker:'ELENA · PACE CAR',line:'Homologation clock is live. Stay inside my slipstream.'},
 {title:'CLOUD LINE · 5:15 PM',text:'The coolant loop is losing pressure. Short-shift and keep the car settled through the fog.',speaker:'RAGHAV · PIT RADIO',line:'Short-shift, Arjun. Don’t cook the windings on me.'},
 {title:'THE HARD CHOICE · 5:38 PM',text:'The front-left brake is failing. Elena calls you in. Four hundred fifty families are still waiting on the result.',speaker:'ELENA · PACE CAR',line:'Box it now! I lost a driver here before.'},
 {title:'THE FINAL BURN · 5:52 PM',text:'Cell-dump mode is live. The steering is heavy. Bring the car to the gantry before six.',speaker:'RAGHAV · PIT RADIO',line:'Cells are melting! Spend every watt—leave nothing behind!'}
