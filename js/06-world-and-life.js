@@ -105,6 +105,7 @@ const lamps=[-2,0,2].map(x=>part(.8,.8,.2,glow(.05,.05,.05),x,6.4,-.3));
 const RN=1800,rg=new T.BufferGeometry(),rp=new Float32Array(RN*6);rg.setAttribute('position',new T.BufferAttribute(rp,3));
 const drops=new T.LineSegments(rg,new T.LineBasicMaterial({color:0xaec4e0,transparent:true,opacity:.35,depthWrite:false}));drops.frustumCulled=false;drops.visible=false;scene.add(drops);
 let raining=false;addEventListener('keydown',e=>{if(e.key.toLowerCase()!='v'||e.repeat)return;raining=!raining;drops.visible=raining;skyM.uniforms.rain.value=+raining;fog.uniforms.wet.value=raining?.85:.5});
+addEventListener('hd:story-beat',e=>{raining=e.detail>=3;drops.visible=raining;skyM.uniforms.rain.value=+raining;fog.uniforms.wet.value=raining?.85:.5});
 const wrap=(v,c,w)=>c+(((v-c)%w+w*1.5)%w)-w/2;
 return()=>{const t=U.time.value,green=count<=0;
 lamps.forEach((l,i)=>l.material.color.setRGB(...(green?[.2,5,.4]:count<3-i?[6,.15,.05]:[.05,.05,.05])));
@@ -156,6 +157,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.repeat)return;
  if(k=='o')photo6=!photo6;
  if(k=='v'){rainTgt=rainTgt>.5?0:1;wxTgt=Math.max(wxTgt,rainTgt);wxTimer=25}
  if(k=='f')wetAuto=!wetAuto});
+addEventListener('hd:story-beat',e=>{const stages=[16.25,16.75,17.25,17.63,17.87];phase=stages[Math.max(0,Math.min(4,e.detail))]/24;wxTimer=999;if(e.detail<2){wxTgt=0;rainTgt=0}else if(e.detail==2){wxTgt=.5;rainTgt=.08}else{wxTgt=1;rainTgt=e.detail==3?.62:1}});
 // ---- nitro pickups ----
 const pickGeoms=[];for(let i=0;i<24;i++){const k=(25+i*25)%600,p=pts[k],n=pts[(k+1)%600],d=n.clone().sub(p).normalize(),off=[-3,0,3][i%3];
  const m=new T.Mesh(new T.TorusGeometry(1.5,.14,10,30),new T.MeshBasicMaterial({color:new T.Color(i%3?.2:.3,2.6,3.2),transparent:true,opacity:.95}));

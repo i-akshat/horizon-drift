@@ -32,6 +32,10 @@ const sym=h=>h.concat(h.slice(1,-1).reverse().map(([x,y])=>[-x,y]));
 // z, half width, centre height, shoulder height
 loft([[-2.35,.9,.9,.94],[-1.9,1.07,1.02,1.08],[-1.4,1.11,1.03,1.14],[-.6,.95,1,.88],[.1,.92,.98,.8],[.8,1.02,.92,.92],[1.4,1.09,.76,1.05],[1.95,.98,.63,.82],[2.45,.74,.46,.48]],
 ([z,w,t,h])=>sym([[0,t],[w*.45,t-.04],[w*.74,h],[w,h-.16],[w*.97,.5],[w*.82,.28],[0,.28]]),paint);
+// Hand-fitted repair plates and fasteners make the story car read as a workshop build.
+const repairTex=dtex((x,y)=>{const grain=(hash(x*3,y)-.5)*15;return[150+grain,158+grain,160+grain]},2,1);repairTex.encoding=T.sRGBEncoding;
+const repair=std(0xffffff,.84,.34,{map:repairTex,metalnessMap:dtex((x,y)=>gray(225+hash(x,y)*25)),roughnessMap:dtex((x,y)=>gray(72+noise(x/8,y/2,32)*42)),clearcoat:.3,clearcoatRoughness:.28}),rivet=std(0x4b5356,.8,.27);
+for(const side of[-1,1])for(const z of[-1.08,-.62,.46]){const x=side*(z<-.8?1.055:.985),panel=box(.026,.135,.34,repair,x,.67,z);panel.rotation.y=side*.06;for(const zz of[z-.135,z+.135])add(new T.SphereGeometry(.022,10,8),rivet,x+side*.016,.67,zz)}
 loft([[-1.45,.3,1.02],[-.8,.64,1.4],[-.15,.68,1.53],[.4,.62,1.4],[1.1,.46,.96]],([z,w,t])=>sym([[0,t],[w*.6,t-.05],[w,.98],[0,.92]]),glass);
 for(const x of[-.3,.3]){box(.32,.42,.12,dark,x,1.14,-.45).rotation.x=-.25;box(.1,.34,.02,orange,x,1.16,-.38).rotation.x=-.25}
 const wheelM=add(new T.TorusGeometry(.14,.025,8,24),dark,.3,1.14,.3);wheelM.rotation.x=-.3;box(.27,.035,.02,chrome,0,0,0,wheelM);

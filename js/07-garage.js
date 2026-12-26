@@ -1,4 +1,4 @@
-// ---- garage: 40 original cars ----
+// ---- garage: 46 cars, including the seven motors from the supplied sound reference ----
 (()=>{
 const paints=[0x9c0b10,0xd9a400,0x0d4f2b,0x123a7a,0xd9d9d6,0xc75a00,0x5b6470,0x0b6e78,0x222428];
 const kits=['Clean tail','Lip spoiler','GT wing','Shark fin','Roof scoop'];
@@ -41,7 +41,13 @@ Aston Martin V12 Vanquish Zagato,12,7000,0,324,3.5,2,1
 Alfa Romeo 4C,4,6500,1,258,4.5,0,0
 Aston Martin V12 Vantage GT12,12,7750,0,297,3.5,2,2
 Maserati GranTurismo MC Stradale,8,7500,0,303,4.5,6,1
-Pagani Zonda Cinque,12,7500,0,350,3.4,8,4`.split('\n').map((r,i)=>{const[name,...v]=r.split(','),[cyl,rpm,turbo,kmh,z,p,kit]=v.map(Number),h=k=>hash(i,k);return{name,cyl,rpm,turbo,kit,paint:paints[p],w:.96+h(211)*.1,h:.9+h(212)*.16,l:.95+h(213)*.11,a:Math.max(.8,Math.min(1.35,1.35-(z-2.4)*.24)),t:kmh/3.6,g:kit==2?1.2:kit==1?1.05:.95}});
+Pagani Zonda Cinque,12,7500,0,350,3.4,8,4
+Aston Martin Valkyrie,12,11000,0,402,2.6,2,2
+BMW M4 GT3,6,7500,1,290,3.3,6,2
+Koenigsegg Jesko,8,8500,1,480,2.8,8,2
+Audi S1 Pikes Peak,5,8500,1,239,2.6,3,3
+Nissan Silvia S15 2JZ,6,7200,1,300,4,4,2
+Pagani Huayra R,12,9000,0,383,2.8,8,2`.split('\n').map((r,i)=>{const[name,...v]=r.split(','),[cyl,rpm,turbo,kmh,z,p,kit]=v.map(Number),h=k=>hash(i,k);return{name,cyl,rpm,turbo,kit,paint:paints[p],w:.96+h(211)*.1,h:.9+h(212)*.16,l:.95+h(213)*.11,a:Math.max(.8,Math.min(1.35,1.35-(z-2.4)*.24)),t:kmh/3.6,g:kit==2?1.2:kit==1?1.05:.95}});
 const trim=std(0x0b0c0e,.6,.35),kit=new T.Group();body.add(kit);
 const piece=(w,h,d,x,y,z,m=trim)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;kit.add(o)};
 let cur=0;
@@ -50,12 +56,12 @@ if(c.kit==1)piece(1.7,.06,.25,0,.98,-2.25);
 if(c.kit==2){piece(2.05,.05,.42,0,1.42,-2.15);for(const x of[-.62,.62])piece(.06,.45,.18,x,1.18,-2.1);for(const x of[-1.03,1.03])piece(.04,.22,.5,x,1.42,-2.15)}
 if(c.kit==3)piece(.05,.38,1.25,0,1.3,-1.35);
 if(c.kit==4){piece(.42,.16,.65,0,1.5,-.55);piece(.34,.09,.04,0,1.5,-.22,std(0x000000,0,1))}
-try{localStorage.setItem('hd-car',i)}catch(_){}draw()}
+try{localStorage.setItem('hd-car',i)}catch(_){}window.dispatchEvent(new CustomEvent('hd:car-change',{detail:c}));draw()}
 const ui=document.body.appendChild(document.createElement('div'));ui.id='garage';ui.hidden=true;
 const btn=document.body.appendChild(document.createElement('button'));btn.id='gbtn';btn.textContent='GARAGE  /  Q';
 const brand=n=>n.startsWith('Mercedes')?'MERCEDES':n.startsWith('Aston')?'ASTON MARTIN':n.startsWith('Lamborghini')?'LAMBORGHINI':n.startsWith('McLaren')?'MCLAREN':n.startsWith('Bugatti')?'BUGATTI':n.startsWith('Ferrari')?'FERRARI':n.startsWith('Porsche')?'PORSCHE':n.startsWith('Pagani')?'PAGANI':n.startsWith('Alfa')?'ALFA ROMEO':n.startsWith('Nissan')?'NISSAN':n.startsWith('Honda')?'HONDA':n.startsWith('BMW')?'BMW':n.startsWith('Lotus')?'LOTUS':n.startsWith('Jaguar')?'JAGUAR':n.startsWith('Maserati')?'MASERATI':n.split(' ')[0].toUpperCase();
 const bar=(n,v)=>`<div class="st"><span>${n}</span><i><b style="width:${Math.round(Math.max(0,Math.min(1,v))*100)}%"></b></i></div>`;
-function draw(){const c=cars[cur];ui.innerHTML=`<header class="garage-head"><div><small>HORIZON / VEHICLE SELECT</small><h2>GARAGE <em>${String(cur+1).padStart(2,'0')}<i> / 40</i></em></h2></div><button class="garage-close" aria-label="Close garage">×</button></header><section class="car-card"><div class="car-index">${String(cur+1).padStart(2,'0')}</div><div class="car-name"><small>${brand(c.name)}</small><h3>${c.name}</h3><p>${kits[c.kit]} <span>·</span> ${c.cyl} CYLINDER${c.turbo?' · TURBO':''}</p></div></section><section class="stats">${bar('ACCELERATION',(c.a-.6)/.75)}${bar('TOP SPEED',(c.t-55)/62)}${bar('GRIP',(c.g-.5)/.75)}<div class="speedline"><span>MAX SPEED</span><b>${Math.round(c.t*3.6)} <i>KM/H</i></b></div></section><div class="roster-head"><span>CAR COLLECTION</span><span>40 VEHICLES</span></div><div class="list">${cars.map((q,i)=>`<button data-i="${i}" class="${i==cur?'on':''}" aria-label="Select ${q.name}"><b>${String(i+1).padStart(2,'0')}</b><span><strong>${brand(q.name)}</strong><small>${q.name}</small></span><i>${i==cur?'●':'↗'}</i></button>`).join('')}</div><footer>↑ ↓ SELECT <span>CLICK TO DRIVE</span><span>ESC CLOSE</span></footer>`}
+function draw(){const c=cars[cur];ui.innerHTML=`<header class="garage-head"><div><small>HORIZON / VEHICLE SELECT</small><h2>GARAGE <em>${String(cur+1).padStart(2,'0')}<i> / ${String(cars.length).padStart(2,'0')}</i></em></h2></div><button class="garage-close" aria-label="Close garage">×</button></header><section class="car-card"><div class="car-index">${String(cur+1).padStart(2,'0')}</div><div class="car-name"><small>${brand(c.name)}</small><h3>${c.name}</h3><p>${kits[c.kit]} <span>·</span> ${c.cyl} CYLINDER${c.turbo?' · TURBO':''}</p></div></section><section class="stats">${bar('ACCELERATION',(c.a-.6)/.75)}${bar('TOP SPEED',(c.t-55)/62)}${bar('GRIP',(c.g-.5)/.75)}<div class="speedline"><span>MAX SPEED</span><b>${Math.round(c.t*3.6)} <i>KM/H</i></b></div></section><div class="roster-head"><span>CAR COLLECTION</span><span>${cars.length} VEHICLES</span></div><div class="list">${cars.map((q,i)=>`<button data-i="${i}" class="${i==cur?'on':''}" aria-label="Select ${q.name}"><b>${String(i+1).padStart(2,'0')}</b><span><strong>${brand(q.name)}</strong><small>${q.name}</small></span><i>${i==cur?'●':'↗'}</i></button>`).join('')}</div><footer>↑ ↓ SELECT <span>CLICK TO DRIVE</span><span>ESC CLOSE</span></footer>`}
 ui.onclick=e=>{if(e.target.closest('.garage-close')){ui.hidden=true;return}const i=e.target.closest('[data-i]')?.dataset.i;if(i!==undefined)pick(+i)};
 ui.onkeydown=e=>{e.stopPropagation();if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();pick((cur+1)%cars.length)}if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();pick((cur+cars.length-1)%cars.length)}if(e.key==='Escape'){e.preventDefault();ui.hidden=true}};
 const toggle=()=>{ui.hidden=!ui.hidden;btn.blur();if(!ui.hidden){draw();ui.tabIndex=0;ui.focus()}};btn.onclick=toggle;

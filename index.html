@@ -1,15 +1,30 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Horizon Drift</title>
-<meta name="claude:search" content="An open-world 3D car driving game in the browser. Drive and drift around a hydraulically-eroded lakeside loop with a Gerstner-wave lake, procedural towns, crowds, traffic, a continuous day-night and weather cycle, volumetric fog, planar reflections, racing rivals, nitro pickups, knockable cones, cinematic cameras and full PBR post-processing. An arcade racing game in the style of festival driving games.">
+<html lang="en"><head><meta charset="utf-8"><title>Horizon Drift — The Factory's Final Lap</title>
+<meta name="description" content="Race Project Kestrel through a changing mountain circuit before Vanguard Plant 4 closes. A story-driven browser racing game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@1,500;1,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-</head><body>
+</head><body class="gate-open">
 <div class="h" id="lap"></div>
 <div class="h" id="wx">--:-- · Clear</div>
 <div class="h" id="help">W A S D or arrows to drive<br>Space to drift, C camera, B cinematic TV cams<br>Shift to boost, G to visit town<br>T jump time, J timelapse day cycle, V rain<br>Drag to look, scroll to zoom, O photo mode<br>R reset, M mute, P pause, Enter restart, H hide help</div>
 <div class="h" id="spd"><b>0</b> km/h<div id="sub"></div></div>
 <canvas id="map" width="260" height="260" style="position:fixed;z-index:1"></canvas>
+<button id="audio-toggle" type="button" aria-label="Toggle game audio" aria-pressed="false">AUDIO ON</button>
+<div id="story-toast" aria-live="polite"></div>
+<section id="story-intro" role="dialog" aria-modal="true" aria-labelledby="story-title">
+  <div class="story-panel">
+    <div class="story-kicker"><span>VANGUARD PLANT 4</span><span>4:15 PM / BAY 7</span></div>
+    <div class="story-rule"></div>
+    <p class="story-overline">A LAST-LAP STORY</p>
+    <h1 id="story-title">THE FACTORY’S<br><em>FINAL LAP</em></h1>
+    <p class="story-lede">The line closes at six. Project Kestrel has one run left to prove the workers who built it are worth keeping.</p>
+    <div class="story-note"><span>450</span><span>families waiting on the homologation result</span></div>
+    <blockquote>“Scrap steel’s tougher than their spreadsheets.”<cite>Raghav · Bay 7</cite></blockquote>
+    <div class="story-actions"><button id="story-start" type="button">START THE STORY <span>→</span></button><button id="free-drive" type="button">PRACTICE RUN</button></div>
+    <div class="story-foot"><span>ONE CAR · ONE HOMOLOGATION RUN</span><span>W A S D / ARROWS TO DRIVE</span></div>
+  </div>
+</section>
 <div id="pad"><div><button data-k="a">Left</button><button data-k="d">Right</button><button data-k="t">Time</button></div><div><button data-k="shift">Boost</button><button data-k=" ">Drift</button><button data-k="s">Brake</button><button data-k="w">Gas</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="js/01-core.js"></script>
@@ -20,4 +35,5 @@
 <script src="js/06-world-and-life.js"></script>
 <script src="js/07-garage.js"></script>
 <script src="js/08-engine-smoke.js"></script>
+<script src="js/09-story-audio.js"></script>
 </body></html>
