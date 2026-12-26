@@ -83,9 +83,9 @@ The expanded master storyline also proposes a twelve-seconds-late ending, an unr
 - Keep the 450 workers present as people with uncertain futures, not a guaranteed happy ending.
 - Story briefings are pre-race transitions. They pause between legs, never interrupt a running race with garage selection.
 - Engine excerpts are sourced from the user-provided recording. Radio is text transcript, not recorded character dialogue.
-- Brake fracture, asymmetric yaw, coolant damage, power-steering loss, cell-dump mode, and lasting visual damage are narrative beats until their systems are implemented. Do not describe them as simulated handling.
+- Tire and brake temperature affect handling throughout the run. On the fourth story leg, the left-front brake fault triggers an asymmetric pull and visible brake heat, and the warning remains attached to the report. Coolant damage, power-steering loss, cell-dump mode, and lasting structural damage remain narrative beats; do not describe them as simulated handling.
 - Keep the factory shutdown quiet. Any future epilogue must reflect the actual ending rather than undo it with a miracle.
 
 ## Reference handling
 
-The supplied reference file is a broad design and rendering vocabulary. This direct Three.js build uses procedural terrain and materials, weather, lighting, reflections, adaptive quality, and recorded engine loops. The six garage classes now have separately lofted body profiles. React-only components, full photogrammetry, neural scene reconstruction, physically simulated damage, and production-grade 8K assets are not implied by a list of terms and are not claimed as implemented.
+The supplied reference files include a broad design and rendering vocabulary, multiple GDD/code drafts, screenshots, sites, and racing games. This direct Three.js build uses procedural terrain and materials, weather, lighting, reflections, adaptive quality, and recorded engine loops. The fleet varies by body form and stance within six class profiles. React-only components, full photogrammetry, neural scene reconstruction, complete per-car dyno recordings, five independent terrain maps, full vehicle damage, and production-grade 8K assets are not implied by a list of terms and are not claimed as implemented. See REFERENCE_AUDIT.md for the complete reference map.

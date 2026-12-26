@@ -41,6 +41,9 @@ const shellStations={
 };
 const shellShape=([z,w,t,h])=>sym([[0,t],[w*.45,t-.04],[w*.74,h],[w,h-.16],[w*.97,.5],[w*.82,.28],[0,.28]]);
 const styleShells=Object.fromEntries(Object.entries(shellStations).map(([style,stations])=>[style,loft(stations,shellShape,paint)]));
+let modelShell=null;
+function individualStations(style,variant){const src=shellStations[style]||shellStations.coupe,form=variant%6,wide=[-.025,.035,.012,-.04,.025,.005][form],nose=[.07,-.035,.025,.105,-.055,-.01][form],tail=[-.045,.075,.11,-.02,.055,-.075][form],cabin=[.065,-.035,.025,-.06,.08,-.015][form],r=(salt)=>hash(variant+1,salt)-.5;
+ return src.map(([z,w,c,h],j)=>{const front=Math.max(0,(3-j)/3),roof=Math.max(0,1-Math.abs(j-4)/3),rear=Math.max(0,(j-5)/3);return[z*(1+nose*front+tail*rear+r(80+j)*.018),w*(1+wide+nose*front*.2+tail*rear*.22+r(120+j)*.035),c*(1+cabin*roof+r(160+j)*.018),h*(1+wide*.45+cabin*roof*.7+r(200+j)*.025)]})}
 // Hand-fitted repair plates and fasteners make the story car read as a workshop build.
 const repairTex=dtex((x,y)=>{const grain=(hash(x*3,y)-.5)*15;return[150+grain,158+grain,160+grain]},2,1);repairTex.encoding=T.sRGBEncoding;
 const repair=std(0xffffff,.84,.34,{map:repairTex,metalnessMap:dtex((x,y)=>gray(225+hash(x,y)*25)),roughnessMap:dtex((x,y)=>gray(72+noise(x/8,y/2,32)*42)),clearcoat:.3,clearcoatRoughness:.28}),rivet=std(0x4b5356,.8,.27),repairGroup=new T.Group();body.add(repairGroup);
@@ -68,12 +71,12 @@ const tyre=std(0x0a0a0a,0,.85,{normalMap:dtex((x,y)=>[128,(y+Math.abs((x%128)-64
 const holes=dtex((x,y)=>gray(Math.hypot(x%32-16,y%32-16)<6?20:150),2,2);
 const disc=std(0x777777,.9,.45,{map:holes,emissive:0xff4a10,emissiveMap:holes,emissiveIntensity:0});
 const prof=[[.3,-.2],[.4,-.2],[.45,-.14],[.45,.14],[.4,.2],[.3,.2]].map(([x,y])=>new T.Vector2(x,y));
-const wheels=[];for(const z of[1.4,-1.4])for(const x of[-1,1]){const h=new T.Group(),w=new T.Group();h.position.set(x*.98,.45,z);h.add(w);car.add(h);
-add(new T.LatheGeometry(prof,48).rotateZ(Math.PI/2),tyre,0,0,0,w);add(new T.CylinderGeometry(.24,.24,.04,32).rotateZ(Math.PI/2),disc,0,0,0,w);
+const wheels=[];for(const z of[1.4,-1.4])for(const x of[-1,1]){const h=new T.Group(),w=new T.Group(),brake=disc.clone();h.position.set(x*.98,.45,z);h.add(w);car.add(h);
+add(new T.LatheGeometry(prof,48).rotateZ(Math.PI/2),tyre,0,0,0,w);add(new T.CylinderGeometry(.24,.24,.04,32).rotateZ(Math.PI/2),brake,0,0,0,w);
 add(new T.TorusGeometry(.31,.028,8,48).rotateY(Math.PI/2),chrome,x*.17,0,0,w);add(new T.CylinderGeometry(.08,.08,.1,16).rotateZ(Math.PI/2),orange,x*.19,0,0,w);
 for(let i=0;i<11;i++){const q=new T.Group();q.rotation.x=i/11*Math.PI*2;w.add(q);box(.035,.25,.055,chrome,x*.16,.19,0,q).rotation.set(.35*x,x*.5,0)}
-box(.09,.14,.2,orange,x*.06,.13,-.16,h);wheels.push({h,w,front:z>0})}
-window.HD_CAR_SHAPE={canopy,wheels,repairGroup,setStyle(style){for(const[k,mesh]of Object.entries(styleShells))mesh.visible=k===style;const c={coupe:[1,1,1],hyper:[.9,.86,1.12],track:[.82,.9,1.03],roadster:[.9,.82,1.02],rally:[1.08,1.12,1],drift:[.94,.92,1.04]}[style]||[1,1,1];canopy.scale.set(...c);canopy.visible=style!=='roadster'}};
+box(.09,.14,.2,orange,x*.06,.13,-.16,h);wheels.push({h,w,front:z>0,side:x,brake})}
+window.HD_CAR_SHAPE={canopy,wheels,repairGroup,setStyle(style,variant=-1,shape=[1,1,1]){for(const[k,mesh]of Object.entries(styleShells))mesh.visible=variant<0&&k===style;if(modelShell){body.remove(modelShell);modelShell.geometry.dispose();modelShell=null}if(variant>=0)modelShell=loft(individualStations(style,variant),shellShape,paint);const c={coupe:[1,1,1],hyper:[.9,.86,1.12],track:[.82,.9,1.03],roadster:[.9,.82,1.02],rally:[1.08,1.12,1],drift:[.94,.92,1.04]}[style]||[1,1,1];if(variant>=0){const f=variant%6,wb=[1.12,.94,1.08,.88,1.02,.96][f]+(hash(variant,224)-.5)*.12,tw=[1.02,1.08,1.16,.98,1.12,1.05][f],ride=[.98,.94,.91,1.03,1.1,.96][f];canopy.scale.set(c[0]*(.96+hash(variant,221)*.08),c[1]*(.94+hash(variant,222)*.12),c[2]*(.94+hash(variant,223)*.12));canopy.position.y=1.02+(f===0?-.02:f===1?-.05:f===2?-.08:f===3?-.03:f===4?.04:0)+(hash(variant,225)-.5)*.09;for(const w of wheels){w.h.position.x=Math.sign(w.h.position.x)*tw*shape[0];w.h.position.z=(w.front?1.4:-1.4)*wb*shape[2];w.h.position.y=.45*ride*shape[1]}}else{canopy.scale.set(...c);canopy.position.y=1.02;for(const w of wheels){w.h.position.x=Math.sign(w.h.position.x)*.98;w.h.position.y=.45;w.h.position.z=(w.front?1.4:-1.4)}}canopy.visible=style!=='roadster'}};
 // soft contact occlusion under the car
 const blob=add(new T.PlaneGeometry(3,5.6).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,depthWrite:false,alphaMap:dtex((x,y)=>gray(190*sm(1-Math.hypot(x-128,y-128)/128,0,.6)))}),0,.03,0,car);blob.castShadow=blob.receiveShadow=false;
 const beam=new T.SpotLight(0xfff0cc,0,90,.5,.6);beam.position.set(0,1,2);beam.target.position.set(0,0,20);car.add(beam,beam.target);scene.add(car);

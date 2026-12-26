@@ -142,7 +142,7 @@ return()=>{const t=U.time.value,dt=Math.min(.1,Math.max(.001,t-t0));t0=t;
 if(skyM.uniforms.rain.value){if((next-=dt)<0){next=3+Math.random()*8;flash=1;strike();thunder()}}else flash=0;
 flash=Math.max(0,flash-dt*4);bolt.visible=flash>.3;sun.intensity+=flash*5;hemi.intensity=[.45,.65,.18][tod]+flash*1.5;
 // Elena's recorded pace-car engine follows the camera in stereo and falls away with distance.
-if(au&&rivals[0]&&window.HD_AUDIO?.updateRival){const right=new V().setFromMatrixColumn(cam.matrixWorld,0),d=rivals[0].g.position.clone().sub(cam.position),l=d.length()||1;window.HD_AUDIO.updateRival({speed:rivals[0].v,distance:l,pan:d.dot(right)/l})}
+if(au&&rivals[0]?.g.visible&&window.HD_AUDIO?.updateRival){const right=new V().setFromMatrixColumn(cam.matrixWorld,0),d=rivals[0].g.position.clone().sub(cam.position),l=d.length()||1;window.HD_AUDIO.updateRival({speed:rivals[0].v,distance:l,pan:d.dot(right)/l})}
 const w=comp.uniforms;w.px.value.set(1/fogRT.width,1/fogRT.height);w.focus.value=0;
 if(photo){ang+=dt*.25;cam.position.set(pos.x+Math.sin(ang)*7,Math.max(pos.y+1.7,height(pos.x+Math.sin(ang)*7,pos.z+Math.cos(ang)*7)+.8),pos.z+Math.cos(ang)*7);cam.lookAt(pos.x,pos.y+.6,pos.z);cam.updateMatrixWorld();U.sunV.value.copy(U.sunD.value).transformDirection(cam.matrixWorldInverse);sky.position.copy(cam.position);w.focus.value=cam.position.distanceTo(pos)}}})();
 let PICKUPS=[];
