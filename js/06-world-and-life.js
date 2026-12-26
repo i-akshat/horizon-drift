@@ -37,6 +37,14 @@ const up=new V(0,1,0),qy=a=>new T.Quaternion().setFromAxisAngle(up,a),col=new T.
 const M=(g,m,n,sh)=>{const x=inst(g,m,n,sh);x.count=0;return x},add=(x,p,q,sx,sy,sz,c)=>{const i=x.count++;put(x,i,p,q,sx,sy,sz);if(c)x.setColorAt(i,c)};
 const side=(k,off)=>{const a=pts[k%600],d=pts[(k+1)%600].clone().sub(a).normalize(),p=new V(a.x+d.z*off,0,a.z-d.x*off);p.y=height(p.x,p.z);return{p,yaw:Math.atan2(d.x,d.z)}};
 const white=std(0xffffff,0,.75),box=(w,h,d)=>new T.BoxGeometry(w,h,d);
+// Five authored landmarks give each continuous race leg its own readable place.
+const landmark=(k,off)=>{const{p,yaw}=side(k,off),root=new T.Group();root.position.copy(p);root.rotation.y=yaw;scene.add(root);const mat=(c,metal=.25,rough=.7)=>std(c,metal,rough),steel=mat(0x46515a,.82,.34),rust=mat(0x80543e,.62,.53),rock=mat(0x514c46,.08,.96),cream=mat(0xa4a299,.2,.8),amber=glow(3.8,1.2,.35),part=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;root.add(o);return o};
+ if(k===190){for(let i=0;i<3;i++){part(box(9,5.4,7),mat([0x343a3d,0x4a403b,0x3d4846][i],.5,.65),-9+i*9,2.7,-2);part(box(9.3,.25,7.3),steel,-9+i*9,5.5,-2)}for(const x of[-13,13]){part(new T.CylinderGeometry(.35,.48,10,12),steel,x,5,4);part(new T.SphereGeometry(.45,12,8),amber,x,10.3,4)}}
+ if(k===550){for(let i=0;i<3;i++){const x=-8+i*8;part(new T.CylinderGeometry(.22,.34,15,8),steel,x,7.5,-1);part(box(17,.22,.22),steel,0,12.8,-1);part(box(.3,2,.3),rust,x,15,-1).rotation.z=-.3;part(box(2,.75,.08),amber,x+1,15,-1)}}
+ if(k===310){for(let i=0;i<8;i++){const x=-18+i*5.2;part(box(.55,10,.65),cream,x,5,-3);part(box(5,.5,1),steel,x,10.2,-3)}part(box(40,.6,2.4),steel,0,10.7,-3)}
+ if(k===70){for(let i=0;i<4;i++){const x=-12+i*8,y=2+i*1.45;const face=part(new T.IcosahedronGeometry(1.2,1),rock,x,y,-5);face.scale.set(4.4,1.4,2.1)}part(box(12,.8,19),steel,11,7,-1).rotation.z=-.26;for(const z of[-8,7])part(new T.CylinderGeometry(.34,.5,11,10),rust,11,5.5,z)}
+ if(k===430){for(const x of[-11,11])part(box(.7,12,.7),steel,x,6,-2);part(box(23,.65,.9),steel,0,11.6,-2);for(let x=-9;x<=9;x+=3)part(box(.18,2.3,.18),rust,x,10.1,-2).rotation.z=x*.025;part(box(12,1.5,.25),mat(0x151a1e,.5,.32),0,8.8,-2);for(let x=-4;x<=4;x+=2)part(box(.75,.7,.2),amber,x,8.8,-2)}
+ return root};[190,550,310,70,430].forEach((k,i)=>landmark(k,i===2?22:26));
 // grandstands with seated audience
 const step=M(box(3,1,12),std(0x777d85,.2,.8),80),roof=M(box(11,.25,12.5),std(0xb3261e,.5,.4),20),post=M(box(.25,8,.25),std(0x222222,.8,.3),40),
 sit=M(box(.5,.7,.4),white,900),sh=M(new T.SphereGeometry(.2,8,6),std(0xc99274,0,.7),900);

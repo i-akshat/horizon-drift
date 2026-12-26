@@ -29,9 +29,18 @@ for(let j=0;j<R2;j++){const e=(row*R2+j)*3;p.push(p[e],p[e+1],p[e+2]);uv.push(0,
 p.push(0,cy,p[row*R2*3+2]);uv.push(0,3);col.push(.4,.4,.4);for(let j=0;j<48;j++)dir>0?ix.push(base+R2,base+j,base+j+1):ix.push(base+R2,base+j+1,base+j)}
 const g=new T.BufferGeometry();for(const[k,a,c]of[['position',p,3],['uv',uv,2],['color',col,3]])g.setAttribute(k,new T.Float32BufferAttribute(a,c));g.setIndex(ix);g.computeVertexNormals();return add(g,m,0,0,0)}
 const sym=h=>h.concat(h.slice(1,-1).reverse().map(([x,y])=>[-x,y]));
-// z, half width, centre height, shoulder height
-loft([[-2.35,.9,.9,.94],[-1.9,1.07,1.02,1.08],[-1.4,1.11,1.03,1.14],[-.6,.95,1,.88],[.1,.92,.98,.8],[.8,1.02,.92,.92],[1.4,1.09,.76,1.05],[1.95,.98,.63,.82],[2.45,.74,.46,.48]],
-([z,w,t,h])=>sym([[0,t],[w*.45,t-.04],[w*.74,h],[w,h-.16],[w*.97,.5],[w*.82,.28],[0,.28]]),paint);
+// Each class gets its own lofted silhouette, wheelbase and roofline. Paint and
+// material detail stay shared; the proportions and surfacing do the identity work.
+const shellStations={
+ coupe:[[-2.35,.9,.9,.94],[-1.9,1.07,1.02,1.08],[-1.4,1.11,1.03,1.14],[-.6,.95,1,.88],[.1,.92,.98,.8],[.8,1.02,.92,.92],[1.4,1.09,.76,1.05],[1.95,.98,.63,.82],[2.45,.74,.46,.48]],
+ hyper:[[-2.55,.8,.82,.91],[-2,.98,.96,1.02],[-1.35,1.08,1,.98],[-.45,.83,.92,.78],[.35,.8,.9,.75],[1.15,.94,.86,.9],[1.75,1,.72,.98],[2.25,.87,.57,.72],[2.62,.62,.43,.46]],
+ track:[[-2.25,1,.79,.9],[-1.8,1.16,.88,1.04],[-1.2,1.2,.88,1.1],[-.55,1.04,.84,.85],[.2,1.02,.84,.82],[.85,1.12,.8,.96],[1.4,1.2,.67,1.12],[1.95,1.08,.55,.85],[2.4,.78,.4,.5]],
+ roadster:[[-2.3,.9,.83,.92],[-1.85,1.08,.93,1.05],[-1.3,1.12,.9,1.12],[-.55,.96,.84,.9],[.15,.94,.78,.83],[.85,1.04,.8,.96],[1.4,1.11,.68,1.06],[1.95,1,.54,.8],[2.4,.75,.4,.48]],
+ rally:[[-2.25,.92,.98,1.02],[-1.8,1.12,1.05,1.16],[-1.25,1.16,1.08,1.2],[-.5,1,1.02,.97],[.2,.98,.98,.93],[.9,1.08,.96,1.05],[1.45,1.15,.82,1.15],[1.98,1.02,.68,.9],[2.4,.78,.5,.55]],
+ drift:[[-2.35,.95,.85,1],[-1.85,1.18,.95,1.18],[-1.25,1.22,.94,1.2],[-.55,1.02,.9,.9],[.15,1,.88,.85],[.85,1.1,.84,1],[1.45,1.2,.7,1.18],[1.98,1.08,.58,.9],[2.42,.78,.42,.52]]
+};
+const shellShape=([z,w,t,h])=>sym([[0,t],[w*.45,t-.04],[w*.74,h],[w,h-.16],[w*.97,.5],[w*.82,.28],[0,.28]]);
+const styleShells=Object.fromEntries(Object.entries(shellStations).map(([style,stations])=>[style,loft(stations,shellShape,paint)]));
 // Hand-fitted repair plates and fasteners make the story car read as a workshop build.
 const repairTex=dtex((x,y)=>{const grain=(hash(x*3,y)-.5)*15;return[150+grain,158+grain,160+grain]},2,1);repairTex.encoding=T.sRGBEncoding;
 const repair=std(0xffffff,.84,.34,{map:repairTex,metalnessMap:dtex((x,y)=>gray(225+hash(x,y)*25)),roughnessMap:dtex((x,y)=>gray(72+noise(x/8,y/2,32)*42)),clearcoat:.3,clearcoatRoughness:.28}),rivet=std(0x4b5356,.8,.27);
@@ -64,7 +73,7 @@ add(new T.LatheGeometry(prof,48).rotateZ(Math.PI/2),tyre,0,0,0,w);add(new T.Cyli
 add(new T.TorusGeometry(.31,.028,8,48).rotateY(Math.PI/2),chrome,x*.17,0,0,w);add(new T.CylinderGeometry(.08,.08,.1,16).rotateZ(Math.PI/2),orange,x*.19,0,0,w);
 for(let i=0;i<11;i++){const q=new T.Group();q.rotation.x=i/11*Math.PI*2;w.add(q);box(.035,.25,.055,chrome,x*.16,.19,0,q).rotation.set(.35*x,x*.5,0)}
 box(.09,.14,.2,orange,x*.06,.13,-.16,h);wheels.push({h,w,front:z>0})}
-window.HD_CAR_SHAPE={canopy,wheels};
+window.HD_CAR_SHAPE={canopy,wheels,setStyle(style){for(const[k,mesh]of Object.entries(styleShells))mesh.visible=k===style;const c={coupe:[1,1,1],hyper:[.9,.86,1.12],track:[.82,.9,1.03],roadster:[.9,.82,1.02],rally:[1.08,1.12,1],drift:[.94,.92,1.04]}[style]||[1,1,1];canopy.scale.set(...c);canopy.visible=style!=='roadster'}};
 // soft contact occlusion under the car
 const blob=add(new T.PlaneGeometry(3,5.6).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,depthWrite:false,alphaMap:dtex((x,y)=>gray(190*sm(1-Math.hypot(x-128,y-128)/128,0,.6)))}),0,.03,0,car);blob.castShadow=blob.receiveShadow=false;
 const beam=new T.SpotLight(0xfff0cc,0,90,.5,.6);beam.position.set(0,1,2);beam.target.position.set(0,0,20);car.add(beam,beam.target);scene.add(car);

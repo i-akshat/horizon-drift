@@ -58,6 +58,12 @@ Stopping is not cowardice. Continuing is not automatically noble. Either outcome
 
 If Arjun continues, the final sector carries the full trace to Elena before shutdown. A first-place result supports the pace target; a lower place misses it. Neither result erases the brake fault. Elena signs the facts and opens an independent review. If Arjun stopped at Emergency Bay 4, Elena submits the stop reason and the old evidence instead; the plant’s future remains uncertain, but the evidence is no longer hidden.
 
+## Route identity
+
+The campaign remains one continuous test course because the telemetry, homologation comparison, and physical return to Plant 4 depend on the same run. The five legs start at successive positions on that course, and their briefings render the actual route trace for the upcoming 360-point segment. Their locations and world dressing give each leg a separate visual read: the factory access apron, exposed ridge, fog line through the forest, wet quarry descent, and lit plant gantry. The hour, rain, fog, and briefing record move forward with the campaign, so each map card is both a route preview and the next story handoff.
+
+This is a five-region campaign over a shared connected mountain map, not five unrelated standalone levels. A future campaign can add independent terrain layouts if the story requires a route jump; this story keeps the physical evidence chain intact.
+
 ## Ending set
 
 The current browser campaign supports three outcome families:
@@ -82,4 +88,4 @@ The expanded master storyline also proposes a twelve-seconds-late ending, an unr
 
 ## Reference handling
 
-The supplied reference file is a broad design and rendering vocabulary. The existing game’s procedural materials, terrain, weather, lighting, reflection effects, adaptive quality, and recorded engine loops already use the relevant techniques for this direct Three.js build. React-only components, full photogrammetry, neural scene reconstruction, physically simulated damage, and production-grade 8K assets are not implied by a list of terms and are not claimed as implemented.
+The supplied reference file is a broad design and rendering vocabulary. This direct Three.js build uses procedural terrain and materials, weather, lighting, reflections, adaptive quality, and recorded engine loops. The six garage classes now have separately lofted body profiles. React-only components, full photogrammetry, neural scene reconstruction, physically simulated damage, and production-grade 8K assets are not implied by a list of terms and are not claimed as implemented.
