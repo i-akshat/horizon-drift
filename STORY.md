@@ -1,33 +1,76 @@
 # The Factory’s Final Lap
 
+## Story promise
+
+One prototype, one mountain route, and one run that has to be reported honestly. The story is about whether a factory can earn the right to repair its own mistake before the people who built it are sent home.
+
 ## Premise
 
-At 4:15 PM, Arjun takes Project Kestrel out of Bay 7 for its final homologation run. Vanguard Plant 4 closes at six unless the plant can prove its worker-built prototype is safe and fast enough for a buyer’s endurance program. Four hundred fifty jobs depend on a result the telemetry server will accept.
+Vanguard Plant 4 is due to close at six. A buyer has offered one last homologation review for Project Kestrel, a hybrid prototype assembled at Bay 7 from the crew’s work, salvaged parts, and a nearly empty development budget. If the car completes the Deccan Ridge benchmark inside the required pace window, the buyer must keep the plant and crew available for an independent safety inspection. It is a chance to keep 450 jobs in play, not a promise that every job is saved.
 
-The run must be made in Kestrel. Its patched hybrid system and hand-built chassis are the things being tested; a plane, escort, or another vehicle cannot produce that evidence. The deadline is for the live circuit data, not a parcel delivery.
+The run has to be made in Kestrel. Its chassis, patched hybrid system, and brake trace are the evidence under review. The course timing beams, onboard telemetry, and Arjun’s development-driver signoff must all agree. An aircraft or escort can move people or cargo; neither can produce this test record. A replacement car would answer a different question.
 
-## People
+At first, Arjun believes the goal is to beat Elena’s pace car and bring the plant back from the edge. Then Kestrel’s warning data changes the question: is a fast result worth anything if the car is unsafe?
 
-- **Arjun** drives Kestrel and must decide how much of the car to spend to make the deadline.
-- **Raghav** has worked at Plant 4 for 38 years. He built and repaired Kestrel with the crew and knows every compromise in its frame.
-- **Elena** is the buyer’s test driver. She wants a valid result, but she will not knowingly approve another unsafe car after losing a driver on this route three years ago.
+## The people
 
-## Race arc
+- **Arjun Mehta — driver and former chassis technician.** He knows the route from test days and knows the people whose signatures are hidden under Kestrel’s clear coat. He wants to protect them, but his arc is learning that protecting the crew also means telling the buyer exactly what failed.
+- **Raghav — Bay 7’s senior fabricator.** After 38 years on the line, he has built and repaired Kestrel with the crew. He wants the car to buy them time. His fear is that the company will use one defect to erase years of work; his hard-earned lesson is that a concealed defect would erase their credibility too.
+- **Elena Vance — buyer’s test driver and the rival.** She is responsible for establishing the benchmark and refusing an unsafe approval. Three years earlier, a driver died in a wet-braking test on this mountain. Elena pushes Arjun because the comparison has to be credible, and calls for an abort because she recognizes the danger. Beating Arjun is her assignment; getting the report right is her responsibility.
+- **The 450 Plant 4 workers.** They are not a cheering crowd that guarantees a happy ending. Some wait by the apron; others have already packed their lockers. The telemetry may buy them a review. It cannot settle their lives by itself.
 
-The game’s existing three-lap circuit carries five short story beats:
+There is no villain with a secret plot. Management has a closure deadline, the buyer has a safety obligation, and Elena has a reason to be cautious. The pressure comes from those interests colliding in a short window.
 
-1. **Shakedown, 4:15 PM:** Warm the cold tires and prove the repaired chassis can leave the factory under its own power.
-2. **Benchmark, 4:45 PM:** Stay close to Elena’s safety coupe so the homologation telemetry records a credible comparison.
-3. **Cloud line, 5:15 PM:** The coolant loop starts failing. Smooth inputs and short shifts keep the prototype alive in the fog.
-4. **Hard choice, 5:38 PM:** A front brake begins to fail. Elena calls for an abort while the workers’ future depends on the run.
-5. **Final burn, 5:52 PM:** Kestrel spends its remaining hybrid charge to reach the gantry before six.
+## Campaign arc
 
-The finish remains conditional: a first-place finish passes the homologation challenge; another result records that Arjun completed the run but missed the required benchmark. No ending is declared canonical here.
+The race is one three-lap run. Story time is compressed into five chapter check-ins; the clock labels below describe the campaign, while the player’s race timer measures actual play time.
 
-## Radio captions
+### Prologue — Bay 7, 4:15 PM
 
-The five chapter cards pair their race briefing with a short, attributed radio transcript adapted from the supplied dialogue sheet. The transcripts are displayed as text; they are not presented as recorded character voices. The seven supplied car recordings drive the player engine, and Elena’s pace car uses a filtered, panned M4 GT3 recording. Weather and tire layers share the same audio context, mute, and pause controls. Story faults and character calls create context, while the current browser build does not simulate rotor failure, battery runaway, or a detailed tire-temperature model.
+Raghav puts the last torque mark on Kestrel’s front suspension. The crew has patched the car together, but the front-left caliper bracket came from a wreck. Raghav tells Arjun to treat the warning as real. The plant’s closure notice is pinned over the outgoing shift roster. Arjun signs the test sheet because he knows the car and the route. The waiver gives the workshop one run, not a second attempt in another vehicle.
+
+### Act I — Shakedown
+
+The first sector is about getting Kestrel settled. Its tires are cold, the salvaged brake hardware is unproven, and the crew has gone quiet behind the pit wall. Raghav coaches Arjun through the first braking zone. Elena records the baseline from her silver safety coupe. Her first radio call is procedural; neither driver yet trusts the other’s data.
+
+**Radio:** Raghav — “Cold slicks, Arjun. Warm them up before Sector One.”
+
+### Act II — The benchmark
+
+Elena establishes the target on the exposed ridge. Arjun has to stay close enough for a meaningful comparison, then pass her cleanly if Kestrel has the pace. She does not yield to make his result look good. On the ridge sweeper she sees him hold the line without asking the damaged chassis for a miracle. Respect appears in her voice, but she still has to report whatever the car does next.
+
+**Radio:** Elena — “Homologation clock is live. Stay inside my slipstream.”
+
+### Act III — Cloud line
+
+The route disappears into fog. A coolant-pressure warning joins the rising inverter temperature on Raghav’s screen. He tells Arjun to short-shift and keep the car smooth. Elena calls out the white guardrail reflectors. The crew’s repairs are holding so far; that does not mean the systems have passed.
+
+**Radio:** Raghav — “Short-shift, Arjun. Don’t cook the windings on me.”
+
+### Act IV — The hard choice
+
+Rain reaches the north descent. Under braking at Quarry Corner, the front-left trace drops and Kestrel pulls right. The rotor is cracked; the wheel still turns, but the brake no longer behaves predictably. Elena recognizes the pattern from the test that killed her colleague and calls for Arjun to stop at Emergency Bay 4.
+
+Raghav wants the complete run because an unfinished file gives the buyer no reason to hold the closure. He also refuses to tell Arjun that the car is safe. Arjun must keep the fault in the telemetry and decide whether to continue with the compromised car. The act is not a test of courage: stopping is the safer choice, and continuing risks turning the earlier loss into a repeat.
+
+**Radio:** Elena — “Box it now! I lost a driver here before.”
+
+### Act V — The gantry
+
+Arjun takes the final sector with the warning visible. Raghav gives no victory speech; he calls the next corner and listens to the brake trace. Elena stays close enough to witness the finish. Crossing the gantry sends the full Kestrel data packet before six. It does not erase the fault or make the car certified.
+
+**Radio:** Raghav — “Cells are melting! Spend every watt—leave nothing behind!”
+
+## End states
+
+- **Pace target met:** Kestrel crosses first. The performance target is met, but the brake fault blocks certification. Elena signs a report that includes both facts. The buyer’s review hold keeps Plant 4 available for inspection and repair; the crew has earned a chance, not a guaranteed contract.
+- **Pace target missed:** Kestrel reaches the gantry, but misses the required benchmark. The fault trace is still filed, and Elena signs what she observed. The waiver does not force the buyer to delay closure. Raghav and Arjun have a complete record of the work, but no homologation result.
+- **Emergency abort (planned):** Stopping before the gantry is the safest immediate outcome, but leaves the benchmark incomplete. Elena records the reason and prevents the car from being presented as safe. The plant’s waiver expires at six. This ending protects the driver while making the loss of the opportunity explicit. The current build has no selectable abort prompt yet.
+
+No ending claims the 450 jobs are permanently saved or that a failed brake system has passed inspection. The finish matters because only a completed, timely record can force the next review.
 
 ## Tone and implementation boundary
 
-Keep dialogue brief and practical. Let changing weather, car response, engine audio, and the race clock carry the pressure. The current browser game can stage this through chapter cards and race outcomes; it does not yet simulate the GDD’s detailed rotor fracture, battery runaway, cockpit characters, or tire-temperature model.
+Keep dialogue practical and brief. Let gaps, weather, the engine recordings, and the telemetry carry urgency. The browser build currently implements the three-lap route, story cards, weather transition, sampled car audio, and conditional race result. It does not yet simulate rotor damage, brake-bias tuning, coolant temperatures, or a player-selectable abort at Emergency Bay 4. Those remain narrative events until their gameplay systems exist.
+
+Radio lines are on-screen transcripts, not recorded character performances. Story faults do not change the physical handling model yet; the game must not describe them as simulated damage until that changes.
