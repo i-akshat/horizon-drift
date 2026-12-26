@@ -26,7 +26,7 @@ Supporting workers appear through brief calls, workshop details, and records. Th
 
 ## Five connected missions
 
-The route is one continuous three-lap run divided into five 360-sample legs. Finishing a leg stops the car, saves the current result, and opens the next briefing and Kestrel inspection. Practice is a separate mode with the 46-car garage before its run. Story never offers the general garage between legs.
+The story campaign contains five separate, complete one-lap races. Each chapter places Arjun and the rivals on a different start grid around the connected course; each race returns to its own start and finish line after one full circuit. Every finish records the classification and elapsed time, stops the car, and shows a consequence before the player can open the next briefing. The fourth race also preserves the brake fault and offers a post-race choice: submit it and end the campaign, or accept the next briefing and race to the gantry. The final race has its own final report. Practice remains separate and offers the 46-car garage before its run. Story never offers the general garage between legs.
 
 ### 1. The Last Shift — access road, 4:15 PM
 
@@ -48,9 +48,9 @@ Fog closes over the hairpins and the auxiliary coolant loop loses pressure. Ragh
 
 ### 4. The Hardest Choice — north descent, 5:38 PM
 
-In wet conditions the front-left brake trace drops. Elena discloses that she signed the old clearance with unresolved questions. Raghav admits he fabricated Kestrel’s bracket from a drawing he believed was corrected. The car reaches Emergency Bay 4. The player can stop the test, preserving the car and refusing to present an unsafe finish, or continue to the gantry with the warning visible in the record.
+In wet conditions the front-left brake trace drops. Elena discloses that she signed the old clearance with unresolved questions. Raghav admits he fabricated Kestrel’s bracket from a drawing he believed was corrected. Emergency Bay 4 remains a live warning and radio moment, but the player completes this full race before choosing what happens. At the result screen, the player can submit the fault and end the campaign or continue to the gantry with the warning visible in the record.
 
-Stopping is not cowardice. Continuing is not automatically noble. Either outcome is recorded honestly.
+Submitting the fault is not cowardice. Continuing is not automatically noble. Either outcome follows a completed race and is recorded honestly.
 
 **Handoff if continuing:** the old report, amended inspection entry, and Kestrel telemetry travel together into the final leg.
 
@@ -60,7 +60,7 @@ If Arjun continues, the final sector carries the full trace to Elena before shut
 
 ## Route identity
 
-The campaign remains one continuous test course because the telemetry, homologation comparison, and physical return to Plant 4 depend on the same run. The five legs start at successive positions on that course, and their briefings render the actual route trace for the upcoming 360-point segment. Their locations and world dressing give each leg a separate visual read: the factory access apron, exposed ridge, fog line through the forest, wet quarry descent, and lit plant gantry. The hour, rain, fog, and briefing record move forward with the campaign, so each map card is both a route preview and the next story handoff.
+The campaign remains one continuous test course because the telemetry, homologation comparison, and physical return to Plant 4 depend on the same road. Each of the five races starts at a distinct point around the course and runs one full lap. Its briefing map highlights that chapter’s start region while showing the full connected circuit. Location dressing and changing weather distinguish the factory access apron, exposed ridge, fog line through the forest, wet quarry descent, and lit plant gantry. The hour, rain, fog, and briefing record move forward with the campaign, so each map card is both a route preview and the next story handoff.
 
 This is a five-region campaign over a shared connected mountain map, not five unrelated standalone levels. A future campaign can add independent terrain layouts if the story requires a route jump; this story keeps the physical evidence chain intact.
 
