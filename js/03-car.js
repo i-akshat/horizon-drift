@@ -1,0 +1,76 @@
+// original hypercar: lofted body, procedural flake, carbon and tread textures
+const car=new T.Group(),body=new T.Group();car.add(body);
+function dtex(fn,rx=1,ry=1){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),d=g.createImageData(256,256);
+for(let y=0;y<256;y++)for(let x=0;x<256;x++)d.data.set([...fn(x,y),255],(y*256+x)*4);g.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=1000;t.repeat.set(rx,ry);t.anisotropy=8;return t}
+const gray=v=>[v,v,v];
+const flakeN=dtex((x,y)=>[128+(hash(x,y)-.5)*90,128+(hash(y,x+7)-.5)*90,245]),flakeR=dtex((x,y)=>gray(65+noise(x/16,y/16,16)*35));
+const weave=(x,y)=>((x>>3)+(y>>3))%4<2,carbon=new T.MeshStandardMaterial({metalness:.5,roughness:1,map:dtex((x,y)=>gray(weave(x,y)?34:16),3,3),
+roughnessMap:dtex((x,y)=>gray(weave(x,y)?60:120),3,3),normalMap:dtex((x,y)=>weave(x,y)?[128+((x&7)-3.5)*18,128,235]:[128,128+((y&7)-3.5)*18,235],3,3)});
+carbon.map.encoding=T.sRGBEncoding;
+const paint=patch(new T.MeshPhysicalMaterial({color:new T.Color(0x00889a).convertSRGBToLinear(),metalness:.7,roughness:1,roughnessMap:flakeR,normalMap:flakeN,normalScale:new T.Vector2(.12,.12),clearcoat:1,clearcoatRoughness:.04,vertexColors:true}),
+`float rv=fract(vUv.y/6.),sf=min(rv,1.-rv);diffuseColor.rgb*=.85+.3*fract(sin(dot(floor(vUv*700.),vec2(12.9,78.2)))*43758.5);
+if(sf>.15&&sf<.168)diffuseColor.rgb=vec3(1.,.28,0.);if(sf>.34)diffuseColor.rgb=vec3(.008)+.012*mod(floor(vUv.x*30.)+floor(vUv.y*30.),2.);
+totalEmissiveRadiance+=(sunC*.5+vec3(.1,.25,.5))*pow(1.-abs(dot(normal,E)),3.)*.6;
+if(vW.y<.9){vec2 p=vW.xz*3.+time;totalEmissiveRadiance+=sunC*pow(1.-abs(sin(p.x+sin(p.y))*sin(p.y+sin(p.x))),8.)*.4;}`);
+const std=(color,metalness,roughness,x={})=>new T.MeshStandardMaterial({color,metalness,roughness,...x});
+const dark=std(0x030405,.4,.5),chrome=std(0xbfc6cc,1,.18,{roughnessMap:flakeR}),orange=std(0xff5a00,.3,.4),
+glass=new T.MeshPhysicalMaterial({color:0x061018,metalness:.3,roughness:.03,transparent:true,opacity:.3,clearcoat:1,side:2});
+function add(g,m,x,y,z,p=body){const n=new T.Mesh(g,m);n.position.set(x,y,z);n.castShadow=n.receiveShadow=true;p.add(n);return n}
+const box=(w,h,d,m,x,y,z,p)=>add(new T.BoxGeometry(w,h,d),m,x,y,z,p);
+const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
+function loft(st,ring,m){const p=[],uv=[],col=[],ix=[],n=64,R2=49,last=st.length-1;
+for(let i=0;i<=n;i++){const q=i/n*last,k=Math.min(last-1,q|0),v=st[0].map((_,j)=>cr(st[Math.max(0,k-1)][j],st[k][j],st[k+1][j],st[Math.min(last,k+2)][j],q-k)),z=v[0];
+new T.CatmullRomCurve3(ring(v).map(([x,y])=>new V(x,y,0)),true,'catmullrom',.4).getPoints(48).forEach((c,j)=>{let y=c.y;
+for(const wz of[1.4,-1.4]){const d=.56**2-(z-wz)**2;if(d>0&&Math.abs(c.x)>v[1]*.6)y=Math.max(y,.45+Math.sqrt(d))}
+p.push(c.x,y,z);uv.push(z*2,j/48*6);const ao=.3+.7*sm(y,.25,.85);col.push(ao,ao,ao);
+if(i<n&&j<48){const e=i*R2+j;ix.push(e,e+R2,e+1,e+1,e+R2,e+R2+1)}})}
+for(const[row,dir]of[[0,1],[n,-1]]){const base=p.length/3;let cy=0;for(let j=0;j<48;j++)cy+=p[(row*R2+j)*3+1]/48;
+for(let j=0;j<R2;j++){const e=(row*R2+j)*3;p.push(p[e],p[e+1],p[e+2]);uv.push(0,3);col.push(.4,.4,.4)}
+p.push(0,cy,p[row*R2*3+2]);uv.push(0,3);col.push(.4,.4,.4);for(let j=0;j<48;j++)dir>0?ix.push(base+R2,base+j,base+j+1):ix.push(base+R2,base+j+1,base+j)}
+const g=new T.BufferGeometry();for(const[k,a,c]of[['position',p,3],['uv',uv,2],['color',col,3]])g.setAttribute(k,new T.Float32BufferAttribute(a,c));g.setIndex(ix);g.computeVertexNormals();return add(g,m,0,0,0)}
+const sym=h=>h.concat(h.slice(1,-1).reverse().map(([x,y])=>[-x,y]));
+// z, half width, centre height, shoulder height
+loft([[-2.35,.9,.9,.94],[-1.9,1.07,1.02,1.08],[-1.4,1.11,1.03,1.14],[-.6,.95,1,.88],[.1,.92,.98,.8],[.8,1.02,.92,.92],[1.4,1.09,.76,1.05],[1.95,.98,.63,.82],[2.45,.74,.46,.48]],
+([z,w,t,h])=>sym([[0,t],[w*.45,t-.04],[w*.74,h],[w,h-.16],[w*.97,.5],[w*.82,.28],[0,.28]]),paint);
+loft([[-1.45,.3,1.02],[-.8,.64,1.4],[-.15,.68,1.53],[.4,.62,1.4],[1.1,.46,.96]],([z,w,t])=>sym([[0,t],[w*.6,t-.05],[w,.98],[0,.92]]),glass);
+for(const x of[-.3,.3]){box(.32,.42,.12,dark,x,1.14,-.45).rotation.x=-.25;box(.1,.34,.02,orange,x,1.16,-.38).rotation.x=-.25}
+const wheelM=add(new T.TorusGeometry(.14,.025,8,24),dark,.3,1.14,.3);wheelM.rotation.x=-.3;box(.27,.035,.02,chrome,0,0,0,wheelM);
+// driver: suit, helmet, visor, arms on the wheel
+const suit=std(0xe8e8e8,.1,.7),limb=(a,b,w)=>{const d=b.clone().sub(a),m=add(new T.CylinderGeometry(w*.8,w,d.length(),10),suit,0,0,0);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize())};
+limb(new V(.3,.95,-.36),new V(.3,1.23,-.3),.17);for(const k of[-1,1]){const sh=new V(.3+k*.18,1.2,-.3),el=new V(.3+k*.23,1.08,-.05),hd=new V(.3+k*.13,1.15,.27);limb(sh,el,.065);limb(el,hd,.055);add(new T.SphereGeometry(.05,10,8),dark,hd.x,hd.y,hd.z)}
+const headM=add(new T.SphereGeometry(.13,24,16),orange,.3,1.36,-.28);add(new T.SphereGeometry(.134,24,8,Math.PI*.15,Math.PI*.7,Math.PI*.34,Math.PI*.22),dark,0,0,0,headM);
+box(1.75,.05,.45,carbon,0,.25,2.3);box(2.02,.05,.45,carbon,0,1.42,-2.15).rotation.x=-.07;
+const glow=(r,g,b)=>new T.MeshBasicMaterial({color:new T.Color(r,g,b)}),tail=glow(2,0,0),head=glow(5,6,7);
+for(const x of[-1,1]){box(.04,.32,.55,carbon,x*1.02,1.4,-2.15);box(.06,.5,.12,carbon,x*.55,1.15,-2.1);
+box(.06,.16,1.5,carbon,x*.99,.34,0);box(.1,.3,.65,dark,x*.9,.68,-.55).rotation.y=x*.18;
+box(.28,.04,.06,carbon,x*.92,1.08,.75);box(.2,.11,.24,paint.clone(),x*1.1,1.13,.75).material.vertexColors=false;
+box(.5,.035,.07,head,x*.52,.7,2.12).rotation.set(0,x*.45,x*.16);box(.28,.025,.05,head,x*.6,.57,2.34).rotation.y=x*.5;
+box(.42,.16,.12,dark,x*.45,.4,2.42);
+add(new T.CylinderGeometry(.16,.16,.16,24,1,true).rotateX(Math.PI/2),chrome,x*.3,.6,-2.4);add(new T.CircleGeometry(.14,24),dark,x*.3,.6,-2.39).rotation.y=Math.PI;
+for(const k of[.25,.65])box(.04,.22,.5,carbon,x*k,.3,-2.25)}
+box(1.7,.06,.06,tail,0,.86,-2.38);box(1.74,.14,.03,new T.MeshPhysicalMaterial({color:0x550000,emissive:0x440000,transparent:true,opacity:.5,roughness:.05}),0,.86,-2.39);
+for(let i=0;i<6;i++)box(1.1-i*.07,.025,.09,carbon,0,1.06,-1.45-i*.13);
+// wheels: treaded tyre, turbine rim, drilled glowing disc
+const tyre=std(0x0a0a0a,0,.85,{normalMap:dtex((x,y)=>[128,(y+Math.abs((x%128)-64)*.6)%32<7?40:128,230],6,1)});
+const holes=dtex((x,y)=>gray(Math.hypot(x%32-16,y%32-16)<6?20:150),2,2);
+const disc=std(0x777777,.9,.45,{map:holes,emissive:0xff4a10,emissiveMap:holes,emissiveIntensity:0});
+const prof=[[.3,-.2],[.4,-.2],[.45,-.14],[.45,.14],[.4,.2],[.3,.2]].map(([x,y])=>new T.Vector2(x,y));
+const wheels=[];for(const z of[1.4,-1.4])for(const x of[-1,1]){const h=new T.Group(),w=new T.Group();h.position.set(x*.98,.45,z);h.add(w);car.add(h);
+add(new T.LatheGeometry(prof,48).rotateZ(Math.PI/2),tyre,0,0,0,w);add(new T.CylinderGeometry(.24,.24,.04,32).rotateZ(Math.PI/2),disc,0,0,0,w);
+add(new T.TorusGeometry(.31,.028,8,48).rotateY(Math.PI/2),chrome,x*.17,0,0,w);add(new T.CylinderGeometry(.08,.08,.1,16).rotateZ(Math.PI/2),orange,x*.19,0,0,w);
+for(let i=0;i<11;i++){const q=new T.Group();q.rotation.x=i/11*Math.PI*2;w.add(q);box(.035,.25,.055,chrome,x*.16,.19,0,q).rotation.set(.35*x,x*.5,0)}
+box(.09,.14,.2,orange,x*.06,.13,-.16,h);wheels.push({h,w,front:z>0})}
+// soft contact occlusion under the car
+const blob=add(new T.PlaneGeometry(3,5.6).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,depthWrite:false,alphaMap:dtex((x,y)=>gray(190*sm(1-Math.hypot(x-128,y-128)/128,0,.6)))}),0,.03,0,car);blob.castShadow=blob.receiveShadow=false;
+const beam=new T.SpotLight(0xfff0cc,0,90,.5,.6);beam.position.set(0,1,2);beam.target.position.set(0,0,20);car.add(beam,beam.target);scene.add(car);
+
+// checkpoints (emissive)
+const fxm=(f)=>new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:2,blending:T.AdditiveBlending,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float time;'+f});
+const cone=(r0,h,m,z)=>{const o=new T.Mesh(new T.ConeGeometry(r0,h,32,1,true).rotateX(-Math.PI/2),m);o.position.set(0,.7,z);o.visible=false;car.add(o);return o};
+const jet=fxm('void main(){float d=pow(abs(cos(v.y*24.-time*3.)),12.),a=(1.-v.y)*(.9+.1*sin(time*60.));gl_FragColor=vec4(mix(vec3(.2,.4,2.),vec3(6.,3.,1.5),d)*a,a);}');
+const flames=[-.3,.3].map(x=>{const o=cone(.19,2.8,jet,-3.7);o.position.x=x;o.position.y=.6;return o});
+const vapor=cone(3,3.2,fxm('void main(){float s=.6+.4*sin(v.x*90.+sin(v.x*31.+time*9.)*3.);float a=smoothstep(0.,.25,v.y)*smoothstep(.8,.2,v.y)*s*.3;gl_FragColor=vec4(vec3(.8,.9,1.),a);}'),-.3);
+const TN=160,vg=new T.BufferGeometry(),vp=new Float32Array(TN*6).fill(-999);vg.setAttribute('position',new T.BufferAttribute(vp,3));let vi=0;
+const vort=new T.Points(vg,new T.PointsMaterial({color:0xcfe6ff,size:.22,transparent:true,opacity:.45,depthWrite:false}));vort.frustumCulled=false;scene.add(vort);
+const gates=[0,1,2,3].map(i=>{const k=i*150+40,p=pts[k],d=pts[k+1].clone().sub(p),m=new T.Mesh(new T.TorusGeometry(8,.3,8,48,Math.PI),glow(.2,2,4));m.position.copy(p);m.rotation.y=Math.atan2(d.x,d.z);scene.add(m);return m});
+

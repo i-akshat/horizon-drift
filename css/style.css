@@ -1,0 +1,84 @@
+
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:#101c30;color:#fff;font:italic 500 17px "Saira Condensed",sans-serif;touch-action:none;user-select:none}
+canvas{position:fixed;inset:0}#map{inset:auto auto 16px 16px;width:130px;height:130px}
+div.h{position:fixed;text-shadow:0 1px 6px #000}
+#spd{right:20px;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:right}#spd b{font-size:76px;font-weight:800;line-height:.9}
+#lap{left:16px;top:calc(12px + env(safe-area-inset-top,0px));font-size:22px}
+#wx{left:16px;top:calc(96px + env(safe-area-inset-top,0px));font-size:19px;background:#06101c8c;padding:6px 12px;border-radius:4px;border-left:3px solid #38bdf8}
+#help{right:16px;top:calc(12px + env(safe-area-inset-top,0px));text-align:right;opacity:.85}
+#lap,#spd{background:#06101c8c;padding:8px 14px;border-radius:4px;border-left:3px solid #ff7a18}#spd{border-left:0;border-right:3px solid #ff7a18}
+#pad{position:fixed;inset:auto 0 150px;display:none;justify-content:space-between;padding:0 12px}
+#pad button{width:62px;height:62px;margin:3px;border-radius:50%;border:2px solid #fff8;background:#0006;color:#fff;font:inherit}
+@media(pointer:coarse){#pad{display:flex}#help{display:none}}
+#gbtn{position:fixed;left:16px;top:142px;padding:6px 12px;background:#0b0d11cc;color:#fff;border:1px solid #fff4;border-radius:3px;cursor:pointer;z-index:9}
+#garage{position:fixed;left:16px;top:178px;width:300px;max-height:calc(100% - 204px);overflow:auto;padding:12px;background:#0b0d11ee;color:#eee;font:13px sans-serif;z-index:9;border-left:3px solid #f60}
+#garage[hidden]{display:none}#garage h2{margin:0;font-size:20px}#garage p{margin:2px 0 8px;color:#aaa}.st{display:flex;gap:8px;align-items:center}.st span{width:90px}.st i{height:6px;background:#f60}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px}.list button{padding:5px;background:#1a1e26;color:#ddd;border:0;cursor:pointer}.list button.on{background:#f60;color:#000}
+/* ---- Horizon Drift story/menu system (brand palette: graphite/steel/warm-white/signal-red) ---- */
+:root{--hd-black:#0b0d10;--hd-graphite:#171b20;--hd-panel:#0b0d11e6;--hd-steel:#c7cbd0;--hd-muted:#858d96;--hd-red:#d71920;--hd-white:#f1f0ed;--hd-sub-size:18px}
+#hd-fade{position:fixed;inset:0;background:#000;z-index:40;pointer-events:none;transition:opacity .6s}
+#hd-skip{position:absolute;right:22px;bottom:22px;background:none;border:1px solid #fff5;color:#fff;padding:8px 16px;font:inherit;letter-spacing:.2em;cursor:pointer}
+#hd-boot{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 42%,rgba(215,25,32,.10),transparent 55%),linear-gradient(160deg,#14181dcc,#05070af0);text-align:center;padding:20px}
+#hd-boot[hidden],#hd-fade[hidden],#hd-title[hidden],#hd-menu[hidden],#hd-settings[hidden],#hd-credits[hidden],#hd-panel[hidden],#hd-sub[hidden],#hd-camp[hidden],#hd-warn[hidden],#hd-replay[hidden],#hd-debug[hidden],#hd-back[hidden]{display:none!important}
+#hd-boot img{width:min(88vw,860px);filter:drop-shadow(0 22px 40px #000c)}
+#hd-boot .hd-tag,#hd-title .hd-tag{letter-spacing:.38em;color:var(--hd-steel);font-size:15px}
+#hd-start{background:var(--hd-red);color:#fff;border:0;padding:14px 42px;font:italic 800 22px "Saira Condensed",sans-serif;letter-spacing:.14em;cursor:pointer}
+#hd-start:hover{background:#f0262e}.hd-hint{color:var(--hd-muted);font-size:14px;letter-spacing:.08em}
+#hd-title{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:none;background:radial-gradient(ellipse at center,#0000,#0009)}
+#hd-title img{width:min(80vw,760px);filter:drop-shadow(0 18px 36px #000d)}
+#hd-menu,#hd-settings,#hd-credits{position:fixed;z-index:45;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,430px);background:var(--hd-panel);border:1px solid #ffffff22;border-left:3px solid var(--hd-red);padding:22px 26px;color:var(--hd-white);text-align:center;box-shadow:0 24px 60px #000c}
+#hd-settings,#hd-credits{width:min(94vw,560px);text-align:left;max-height:88vh;overflow:auto}
+#hd-menu .hd-menu-logo,#hd-credits .hd-menu-logo{width:100%;margin-bottom:14px}
+.hd-mbtns{display:flex;flex-direction:column;gap:8px}
+.hd-mbtns button,#hd-settings button,#hd-credits button,#hd-panel button,#hd-replay button,#hd-back button{background:#171b20;color:var(--hd-white);border:1px solid #fff3;padding:11px 18px;font:italic 700 19px "Saira Condensed",sans-serif;letter-spacing:.12em;cursor:pointer;text-align:center}
+.hd-mbtns button:hover:not(:disabled),#hd-settings button:hover,#hd-panel button:hover{background:#232a33;border-color:var(--hd-red)}
+button:disabled{opacity:.38;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--hd-red);outline-offset:2px}
+.hd-foot{margin-top:16px;color:var(--hd-muted);font-size:13px;letter-spacing:.14em}
+.hd-link{background:none!important;border:0!important;color:var(--hd-steel)!important;padding:2px 6px!important;font-size:13px!important;letter-spacing:.14em;text-decoration:underline}
+#hd-back{position:fixed;right:16px;top:calc(12px + env(safe-area-inset-top,0px));z-index:46}
+#hd-settings label{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:9px 0;font-size:16px}
+#hd-settings input[type=range]{width:190px;accent-color:var(--hd-red)}
+#hd-settings select{background:#171b20;color:#fff;border:1px solid #fff3;padding:5px 8px;font:inherit}
+#hd-settings .hd-check{justify-content:flex-start}
+#hd-settings h2{margin:0 0 10px;letter-spacing:.12em}
+#hd-credits p{line-height:1.45;color:#d8dade}
+.hd-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hd-note{margin-top:12px;color:var(--hd-muted);font-size:14px;line-height:1.4}
+#hd-panel{position:fixed;z-index:44;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,720px);max-height:88vh;overflow:auto;background:var(--hd-panel);border:1px solid #ffffff24;border-left:3px solid var(--hd-red);padding:24px 28px;color:var(--hd-white);box-shadow:0 24px 60px #000c}
+#hd-panel h2{margin:2px 0 4px;font-size:34px;letter-spacing:.06em}
+#hd-panel h2 small{color:var(--hd-muted);font-size:19px}
+#hd-panel h3{margin:0 0 6px;color:var(--hd-red);letter-spacing:.18em;font-size:15px}
+.hd-kick{color:var(--hd-red);letter-spacing:.3em;font-size:13px}
+.hd-sub2{color:var(--hd-muted);letter-spacing:.14em;margin-bottom:10px}
+.hd-line{font-size:calc(var(--hd-sub-size) + 1px);line-height:1.45}
+.hd-obj{border-left:3px solid var(--hd-steel);padding:8px 12px;background:#ffffff0d}
+.hd-grid{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
+.hd-grid span{background:#171b20;border:1px solid #fff2;padding:7px 12px}
+.hd-grid i{display:block;font-style:normal;color:var(--hd-muted);font-size:11px;letter-spacing:.2em}
+.hd-cond{margin-top:10px;color:var(--hd-steel)}
+.hd-cond .bad{color:#ff5a52}
+.hd-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:12px 0}
+.hd-cols p{margin:4px 0;line-height:1.4}
+.hd-sec{color:var(--hd-muted);font-size:15px}
+.hd-events{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.hd-events span{background:#ffffff10;padding:4px 9px;font-size:14px}
+.hd-decide{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.hd-decide button{text-align:left;padding:16px}
+.hd-decide b{display:block;font-size:19px;margin-bottom:8px;color:#fff}
+.hd-decide span{display:block;font:400 15px/1.45 sans-serif;color:#cfd3d8;letter-spacing:0}
+@media(max-width:640px){.hd-cols,.hd-decide{grid-template-columns:1fr}}
+#hd-sub{position:fixed;z-index:43;left:50%;bottom:calc(118px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(94vw,760px);background:var(--hd-panel);border-left:3px solid var(--hd-red);padding:14px 18px;font-size:var(--hd-sub-size);line-height:1.45}
+#hd-sub .who{display:block;color:var(--hd-red);letter-spacing:.24em;font-size:.72em;margin-bottom:4px}
+.hd-scene-btns{float:right;display:flex;gap:8px}
+.hd-scene-btns button{background:#232a33;color:#fff;border:1px solid #fff4;padding:6px 14px;font:inherit;cursor:pointer}
+.hd-dots{display:block;margin-top:8px}
+.hd-dots i{display:inline-block;width:22px;height:3px;background:#fff3;margin-right:4px}
+.hd-dots i.on{background:var(--hd-red)}
+#hd-camp{position:fixed;z-index:42;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--hd-panel);border-bottom:2px solid var(--hd-red);padding:7px 16px;letter-spacing:.06em;text-align:center;max-width:92vw}
+#hd-warn{position:fixed;z-index:42;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(92vw,640px);background:#3a0d0de8;border:1px solid #ff5a52;padding:10px 16px;text-align:center}
+#hd-replay{position:fixed;z-index:46;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--hd-panel);padding:10px 16px;border:1px solid #fff3}
+#hd-debug{position:fixed;z-index:47;right:12px;top:150px;background:#000d;border:1px solid #4da3ff66;color:#9fd0ff;font:12px monospace;padding:8px 10px;white-space:pre}
+@media(prefers-reduced-motion:reduce){#hd-fade{transition:none}}
+@media(max-width:640px){#hd-panel{padding:16px}#hd-sub{bottom:calc(170px + env(safe-area-inset-bottom,0px))}}
