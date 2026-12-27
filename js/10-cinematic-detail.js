@@ -47,7 +47,7 @@ function musicTick(){
  const board=$('mission-board'),boardOn=board&&!board.hidden;
  const spd=typeof vel!='undefined'?Math.hypot(vel.x,vel.z):0;
  let tv=0;
- if(!muted)tv=gate?.5:boardOn?.34:(spd>4?0:.22);
+ if(!muted)tv=(gate?.5:boardOn?.34:(spd>4?0:.22))*(typeof musicVolFactor!='undefined'?musicVolFactor:1);
  music.volume+=(tv-music.volume)*.05;
  if(tv>0&&music.paused)music.play().catch(()=>{});
  if(tv==0&&music.volume<.02&&!music.paused)music.pause();
@@ -66,8 +66,9 @@ function endCine(){
  if(!cineActive)return;cineActive=false;title2.hidden=true;
  fade.style.opacity='0';fade.style.pointerEvents='none';
  setTimeout(()=>fade.remove(),650);
- if(intro)intro.style.display='';
- try{locked=wasLocked;for(const k in K)K[k]=false}catch(_){}
+ if(intro)intro.style.display='none';
+ try{locked=true;for(const k in K)K[k]=false}catch(_){}
+ enterMainMenu();
 }
 fade.addEventListener('pointerdown',e=>{if(e.target.id=='hd-cine-skip'||e.target==fade)endCine()});
 fade.addEventListener('click',e=>{if(e.target.id=='hd-cine-skip')endCine()});
@@ -128,7 +129,7 @@ try{ // Kestrel #04 roundels + centre stripe decals (children of body, scale wit
   g.lineWidth=10;g.strokeStyle='#14181d';g.stroke();g.fillStyle='#14181d';g.font='italic 800 118px sans-serif';g.textAlign='center';g.fillText('04',128,168)});
  roundel.encoding=T.sRGBEncoding;
  const rMat=new T.MeshStandardMaterial({map:roundel,transparent:true,roughness:.5,metalness:.2,polygonOffset:true,polygonOffsetFactor:-2});
- for(const sx of[-1,1]){const d=new T.Mesh(new T.PlaneGeometry(.85,.85),rMat);d.position.set(sx*1.14,.78,-.15);d.rotation.y=sx*Math.PI/2;body.add(d)}
+ for(const sx of[-1,1]){const d=new T.Mesh(new T.PlaneGeometry(.48,.48),rMat);d.position.set(sx*1.13,.66,-.95);d.rotation.y=sx*Math.PI/2;body.add(d)}
 }catch(err){console.warn('[HD] decals skipped',err)}
 try{ // braking-zone boards ahead of the sharpest corners (curvature-scanned)
  const scored=[];
@@ -172,14 +173,125 @@ const baseExtras=extras;
 extras=function(){
  baseExtras();
  const now=performance.now(),dt=clamp((now-lastT)/1000,.0005,.05);lastT=now;
- cineFrame(now);
+ if(cineActive)cineFrame(now);else if(menuState=='menu')menuOrbit(now);
+ if(optReduced){try{shake=0;comp.uniforms.spd.value=0}catch(_){}}
+ else if(typeof opt!='undefined'&&opt.shake!=1){try{shake=Math.min(1,shake*opt.shake)}catch(_){}}
+ pauseBtnTick();
  musicTick();
  pollPad();
  if(++chipCd>20){chipCd=0;chipTick()}
  if(smokePuffs.length){const t=now/1000;
   for(const s of smokePuffs){const u=s.userData;let ph=(u.ph+t*.028*(1+u.ci*.15))%1;
    s.position.set(u.x+ph*10+Math.sin(t*.5+u.ph*20)*1.2,u.y+ph*13,u.z+ph*4);
-   const sc=2+ph*9;s.scale.set(sc,sc,1);s.material.opacity=.32*Math.sin(ph*Math.PI)}}
+   const sc=1.6+ph*5.5;s.scale.set(sc,sc,1);s.material.opacity=.18*Math.sin(ph*Math.PI)}}
 };
-window.HD_CINEDETAIL={endCine,get music(){return music}};
+/* ---------- MAIN MENU (hub over upstream story gate; all buttons wired to real upstream flows) ---------- */
+let menuState='cine';
+let opt={musicVol:1,quality:'high',shake:1,reduced:false};
+try{const raw=JSON.parse(localStorage.getItem('hd-menu-settings')||'null');if(raw)opt={...opt,...raw}}catch(_){}
+let optReduced=!!opt.reduced;
+function saveOpt(){try{localStorage.setItem('hd-menu-settings',JSON.stringify(opt))}catch(_){}}
+const mst=document.createElement('style');
+mst.textContent=`
+#hd-main-menu{position:fixed;z-index:55;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,400px);background:#0b0d11e8;border:1px solid #ffffff24;border-left:3px solid #d71920;padding:20px 24px;text-align:center;color:#f1f0ed;box-shadow:0 24px 60px #000c}
+#hd-main-menu[hidden],#hd-set-panel[hidden],#hd-cred-panel[hidden],#hd-to-menu[hidden]{display:none!important}
+#hd-main-menu img{width:100%;margin-bottom:12px}
+.hd-mb{display:flex;flex-direction:column;gap:8px}
+.hd-mb button,#hd-set-panel button,#hd-cred-panel button,#hd-to-menu{background:#171b20;color:#f1f0ed;border:1px solid #ffffff2a;padding:11px 16px;font:italic 700 18px "Saira Condensed",sans-serif;letter-spacing:.14em;cursor:pointer}
+.hd-mb button:hover:not(:disabled),#hd-set-panel button:hover,#hd-to-menu:hover{background:#232a33;border-color:#d71920}
+.hd-mb button:disabled{opacity:.38;cursor:not-allowed}
+#hd-main-menu button:focus-visible,#hd-set-panel button:focus-visible,#hd-set-panel input:focus-visible,#hd-set-panel select:focus-visible{outline:2px solid #d71920;outline-offset:2px}
+#hd-set-panel,#hd-cred-panel{position:fixed;z-index:56;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,540px);max-height:88vh;overflow:auto;background:#0b0d11f2;border:1px solid #ffffff24;border-left:3px solid #d71920;padding:22px 26px;color:#f1f0ed}
+#hd-set-panel label{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:9px 0}
+#hd-set-panel input[type=range]{width:180px;accent-color:#d71920}
+#hd-set-panel select{background:#171b20;color:#fff;border:1px solid #ffffff33;padding:5px 8px;font:inherit}
+#hd-cred-panel p{line-height:1.5;color:#d8dade}
+#hd-to-menu{position:fixed;left:16px;top:190px;z-index:57}
+.hd-menu-foot{margin-top:14px;color:#858d96;font-size:12px;letter-spacing:.16em}`;
+document.head.appendChild(mst);
+function mkDiv(id,html){const e=document.createElement('div');e.id=id;e.innerHTML=html;e.hidden=true;document.body.appendChild(e);return e}
+const mMenu=mkDiv('hd-main-menu',`<img src="assets/brand/logo.png" alt="Horizon Drift">
+ <div class="hd-mb">
+  <button data-mm="continue" id="hd-mm-continue">CONTINUE</button>
+  <button data-mm="story" data-focus>STORY CAMPAIGN</button>
+  <button data-mm="free">FREE DRIVE · PRACTICE</button>
+  <button data-mm="garage">GARAGE · 46 CARS</button>
+  <button data-mm="settings">SETTINGS</button>
+  <button data-mm="credits">CREDITS</button>
+ </div><div class="hd-menu-foot">VANGUARD MOTORS · PLANT 4 — PROJECT KESTREL #04</div>`);
+const mSet=mkDiv('hd-set-panel',`<h2 style="margin-top:0;letter-spacing:.12em">SETTINGS</h2>
+ <label>Music volume <input type="range" id="hd-o-music" min="0" max="1" step=".05"></label>
+ <label>Camera shake <input type="range" id="hd-o-shake" min="0" max="1.5" step=".1"></label>
+ <label>Graphics quality <select id="hd-o-q"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+ <label style="justify-content:flex-start"><input type="checkbox" id="hd-o-reduced"> Reduced motion (skip opening, calmer camera)</label>
+ <button data-mm="back">BACK</button><p style="color:#858d96;font-size:13px">Engine audio uses the AUDIO ON/OFF toggle (top right). Settings persist locally.</p>`);
+const mCred=mkDiv('hd-cred-panel',`<img src="assets/brand/logo.png" alt="Horizon Drift" style="width:100%">
+ <p>HORIZON DRIFT — five linked sectors on the Deccan Ridge before Plant 4 closes at six.</p>
+ <p>Built with Three.js on original procedural systems. Engine recordings supplied for this project (see sounds/engines/README.txt). Soundtrack: "The Last Horizon" — confirm licensing before commercial release.</p>
+ <p>Brand mark: project-supplied artwork, palette deep black / graphite / steel / signal red. All cinematics are real-time 3D — no video cutscenes.</p>
+ <button data-mm="back" data-focus>BACK</button>`);
+const toMenuBtn=document.createElement('button');toMenuBtn.id='hd-to-menu';toMenuBtn.type='button';toMenuBtn.textContent='MAIN MENU';toMenuBtn.hidden=true;document.body.appendChild(toMenuBtn);
+try{const sp=document.querySelector('.story-panel .story-actions');
+ if(sp&&!document.getElementById('hd-story-back')){const bb=document.createElement('button');bb.id='hd-story-back';bb.type='button';bb.textContent='← MAIN MENU';
+  bb.style.cssText='background:#171b20;color:#f1f0ed;border:1px solid #ffffff2a;padding:11px 16px;font:italic 700 18px "Saira Condensed",sans-serif;letter-spacing:.14em;cursor:pointer';
+  bb.addEventListener('click',()=>enterMainMenu());sp.appendChild(bb)}}catch(_){}
+function progCount(){try{return +localStorage.getItem('hd-menu-progress')||0}catch(_){return 0}}
+addEventListener('hd:mission-complete',()=>{try{localStorage.setItem('hd-menu-progress',String(progCount()+1))}catch(_){}});
+function syncContinue(){const b=document.getElementById('hd-mm-continue');if(b){const has=progCount()>0;b.disabled=!has;b.title=has?'':'Finish at least one race first — progress is kept on this device'}}
+function showOnly(el){[mMenu,mSet,mCred].forEach(e=>e.hidden=e!==el);if(el){const f=el.querySelector('[data-focus],button');if(f)f.focus()}}
+function enterMainMenu(){
+ menuState='menu';
+ if(intro){intro.style.display='none'}
+ document.body.classList.add('gate-open');
+ try{locked=true;for(const k in K)K[k]=false}catch(_){}
+ syncContinue();showOnly(mMenu);
+}
+function leaveToStory(){
+ menuState='game';showOnly(null);
+ if(intro){intro.hidden=false;intro.style.display='';intro.classList.remove('closed')}
+ document.body.classList.add('gate-open');
+ const s=document.getElementById('story-start');if(s)s.focus();
+}
+function leaveToPractice(garage){
+ menuState='game';showOnly(null);
+ const f=document.getElementById('free-drive');if(f)f.click();
+}
+document.querySelectorAll('[data-mm]').forEach(b=>b.addEventListener('click',()=>{
+ const a=b.dataset.mm;
+ if(a=='story'||a=='continue')leaveToStory();
+ else if(a=='free')leaveToPractice(false);
+ else if(a=='garage')leaveToPractice(true);
+ else if(a=='settings'){showOnly(mSet)}
+ else if(a=='credits'){showOnly(mCred)}
+ else if(a=='back'){showOnly(mMenu)}
+}));
+toMenuBtn.addEventListener('click',()=>{
+ dispatchEvent(new KeyboardEvent('keydown',{key:'p'}));dispatchEvent(new KeyboardEvent('keyup',{key:'p'}));
+ setTimeout(enterMainMenu,80);
+});
+function pauseBtnTick(){try{toMenuBtn.hidden=!(menuState=='game'&&typeof paused!='undefined'&&paused)}catch(_){toMenuBtn.hidden=true}}
+function menuOrbit(now){
+ const an=now*.00008;
+ cam.position.set(pos.x+Math.sin(an)*8.5,pos.y+2.2,pos.z+Math.cos(an)*8.5);
+ cam.lookAt(pos.x,pos.y+.9,pos.z);cam.fov=52;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+}
+/* settings wiring */
+function applyOpt(){
+ try{musicVolFactor=opt.musicVol}catch(_){}
+ try{const pr=opt.quality=='high'?Math.min(devicePixelRatio,1.75):opt.quality=='medium'?1.25:.8;R.setPixelRatio(pr);size()}catch(_){}
+ try{const sz=opt.quality=='high'?4096:opt.quality=='medium'?2048:1024;if(sun.shadow.mapSize.x!=sz){sun.shadow.mapSize.set(sz,sz);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}catch(_){}
+ try{fog.uniforms.hq.value=opt.quality=='low'?0:1}catch(_){}
+ optReduced=!!opt.reduced;
+}
+let musicVolFactor=opt.musicVol==null?1:opt.musicVol;
+['hd-o-music','hd-o-shake','hd-o-q'].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener('input',()=>{
+ opt.musicVol=+document.getElementById('hd-o-music').value;opt.shake=+document.getElementById('hd-o-shake').value;opt.quality=document.getElementById('hd-o-q').value;saveOpt();applyOpt()})});
+const redBox=document.getElementById('hd-o-reduced');if(redBox)redBox.addEventListener('change',()=>{opt.reduced=redBox.checked;saveOpt();applyOpt()});
+(function syncOptUI(){const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v};
+ set('hd-o-music',opt.musicVol??1);set('hd-o-shake',opt.shake??1);set('hd-o-q',opt.quality||'high');
+ const r=document.getElementById('hd-o-reduced');if(r)r.checked=!!opt.reduced})();
+applyOpt();
+// paint sheen: raise env reflection on the visible story car bodywork
+try{body.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshPhysicalMaterial&&o.visible){o.material.envMapIntensity=1.25}})}catch(_){}
+window.HD_CINEDETAIL={endCine,enterMainMenu,get music(){return music},get menuState(){return menuState}};
 })();
