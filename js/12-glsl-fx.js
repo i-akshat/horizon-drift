@@ -3,7 +3,9 @@
   if (typeof THREE === 'undefined' || typeof scene === 'undefined') return;
   const T = THREE, V = T.Vector3;
 
-  // ---- 0. Car Bodywork Clearcoat & Specular Polish ----
+  // ---- 0. Car Bodywork Clearcoat, Headlight Cones & Under-Car Brake/Boost Glow ----
+  let underGlow = null;
+  const headCones = [];
   try {
     if (typeof paint !== 'undefined' && paint.isMeshPhysicalMaterial) {
       paint.clearcoat = 1.0;
@@ -12,6 +14,25 @@
       paint.roughness = 0.22;
       paint.envMapIntensity = 1.45;
       paint.needsUpdate = true;
+    }
+    if (typeof car !== 'undefined') {
+      underGlow = new T.PointLight(0xff3b1f, 0, 7.5);
+      underGlow.position.set(0, 0.35, 0.6);
+      car.add(underGlow);
+
+      const coneMat = new T.ShaderMaterial({
+        uniforms: { color: { value: new T.Color(0xfff1d6) }, opacity: { value: 0.14 } },
+        transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
+        vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: 'uniform vec3 color;uniform float opacity;varying vec2 vUv;void main(){float a=(1.-vUv.y)*smoothstep(0.,.2,vUv.y)*opacity;gl_FragColor=vec4(color,a);}'
+      });
+      for (const sx of [-0.62, 0.62]) {
+        const hc = new T.Mesh(new T.ConeGeometry(1.4, 9.5, 16, 1, true).rotateX(Math.PI / 2), coneMat);
+        hc.position.set(sx, 0.55, 7.1);
+        hc.visible = false;
+        car.add(hc);
+        headCones.push(hc);
+      }
     }
   } catch (_) {}
 
@@ -165,6 +186,20 @@
       }
       perfFrames = 0;
       perfT0 = now;
+    }
+
+    // Update headlight volumetric cones & under-car brake/boost glow
+    const showHeads = typeof tod !== 'undefined' ? (tod === 2 || tod === 0 || rainAmt > 0.4) : true;
+    for (const hc of headCones) hc.visible = showHeads;
+    if (underGlow && typeof vel !== 'undefined') {
+      const spd = Math.hypot(vel.x, vel.z);
+      const braking = typeof K !== 'undefined' && K.s && spd > 4;
+      const boosting = typeof K !== 'undefined' && K.shift && K.w;
+      const fault = typeof frontLeftBrakeFailed !== 'undefined' && frontLeftBrakeFailed;
+      if (fault && braking) { underGlow.color.setHex(0xff2200); underGlow.intensity = 2.6; }
+      else if (boosting) { underGlow.color.setHex(0x38bdf8); underGlow.intensity = 1.8; }
+      else if (braking) { underGlow.color.setHex(0xff3b1f); underGlow.intensity = 1.3; }
+      else { underGlow.intensity *= 0.88; }
     }
 
     // Exhaust upshift backfire flash

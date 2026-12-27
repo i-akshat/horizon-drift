@@ -182,24 +182,35 @@
       <div class="hd-mm-live-pill"><i></i><span>LIVE ENGINE · VANGUARD PLANT 4</span><span class="hd-eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
       <div id="hd-mm-clock">16:15:00 · HOMOLOGATION WINDOW OPEN</div>
     </div>
-    <div class="hd-mm-body">
-      <img class="hd-mm-logo" src="assets/brand/logo.png" alt="Horizon Drift">
-      <div class="hd-mm-kicker">PROJECT KESTREL #04 · THE LAST SIGNAL</div>
-      <h1 class="hd-mm-title">THE FACTORY’S<br><em>FINAL LAP</em></h1>
-      <p class="hd-mm-sub">Complete all five sectors cleanly. Every race finishes uninterrupted; consequences and cutscenes unfold after the chequered flag.</p>
-      <div class="hd-mm-sectors" aria-label="Campaign sectors">
-        <span>01 LAST SHIFT</span><span>02 BENCHMARK</span><span>03 WARNING</span><span>04 QUARRY</span><span>05 GANTRY</span>
-      </div>
-      <nav class="hd-mm-nav" aria-label="Main Menu">
-        <button class="hd-mm-btn primary" data-hd-action="story"><span>${hasSaved ? 'CONTINUE / STORY CAMPAIGN' : 'LAUNCH STORY CAMPAIGN'}</span><small>5 SECTORS →</small></button>
-        <button class="hd-mm-btn" data-hd-action="prologue"><span>WATCH PROLOGUE CUTSCENE</span><small>3D CINEMATIC</small></button>
-        <button class="hd-mm-btn" data-hd-action="practice"><span>FREE DRIVE &amp; 46-CAR GARAGE</span><small>ALL MODES</small></button>
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:390px;">
-          <button class="hd-mm-btn" style="padding:12px 10px;font-size:10px;gap:4px;" data-hd-action="dossier"><span>CASE FILE</span><small>CREW</small></button>
-          <button class="hd-mm-btn" style="padding:12px 10px;font-size:10px;gap:4px;" data-hd-action="settings"><span>SETTINGS</span><small>GFX</small></button>
-          <button class="hd-mm-btn" style="padding:12px 10px;font-size:10px;gap:4px;" data-hd-action="credits"><span>CREDITS</span><small>INFO</small></button>
+    <div class="hd-mm-grid">
+      <div class="hd-mm-body">
+        <img class="hd-mm-logo" src="assets/brand/logo.png" alt="Horizon Drift">
+        <div class="hd-mm-kicker">PROJECT KESTREL #04 · THE LAST SIGNAL</div>
+        <h1 class="hd-mm-title">THE FACTORY’S<br><em>FINAL LAP</em></h1>
+        <p class="hd-mm-sub">Complete all five sectors cleanly. Every race finishes uninterrupted; consequences and cutscenes unfold after the chequered flag.</p>
+        <div class="hd-mm-sectors" aria-label="Campaign sectors">
+          <span>01 LAST SHIFT</span><span>02 BENCHMARK</span><span>03 WARNING</span><span>04 QUARRY</span><span>05 GANTRY</span>
         </div>
-      </nav>
+        <nav class="hd-mm-nav" aria-label="Main Menu">
+          <button class="hd-mm-btn primary" data-hd-action="story"><span>${hasSaved ? 'CONTINUE / STORY CAMPAIGN' : 'LAUNCH STORY CAMPAIGN'}</span><small>5 SECTORS →</small></button>
+          <button class="hd-mm-btn" data-hd-action="prologue"><span>WATCH PROLOGUE CUTSCENE</span><small>3D CINEMATIC</small></button>
+          <button class="hd-mm-btn" data-hd-action="practice"><span>FREE DRIVE &amp; 46-CAR GARAGE</span><small>ALL MODES</small></button>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:390px;">
+            <button class="hd-mm-btn" style="padding:12px 10px;font-size:10px;gap:4px;" data-hd-action="dossier"><span>CASE FILE</span><small>CREW</small></button>
+            <button class="hd-mm-btn" style="padding:12px 10px;font-size:10px;gap:4px;" data-hd-action="settings"><span>SETTINGS</span><small>GFX</small></button>
+            <button class="hd-mm-btn" style="padding:12px 10px;font-size:10px;gap:4px;" data-hd-action="credits"><span>CREDITS</span><small>INFO</small></button>
+          </div>
+        </nav>
+      </div>
+      <aside class="hd-mm-spec-card" aria-label="Active vehicle and campaign telemetry">
+        <h3><span>KESTREL #04</span><em>BAY 7 SPEC</em></h3>
+        <div class="hd-spec-row"><span>CHASSIS</span><b>SALVAGED PROTOTYPE</b></div>
+        <div class="hd-spec-row"><span>DEADLINE</span><b>18:00 HRS · PLANT 4</b></div>
+        <div class="hd-spec-row"><span>FL ASSEMBLY</span><b style="color:#ff7852">UNVERIFIED BRACKET</b></div>
+        <div class="hd-spec-row"><span>BEST LAP</span><b id="hd-mm-best">--:--.-</b></div>
+        <div class="hd-spec-row"><span>SOUNDTRACK</span><b>THE LAST HORIZON</b></div>
+        <div class="hd-spec-row"><span>GARAGE ROSTER</span><b>46 VEHICLES READY</b></div>
+      </aside>
     </div>
     <div class="hd-mm-foot">
       <div class="hd-mm-env-wrap">
@@ -551,10 +562,63 @@
   // Live perf readout in menu clock
   setInterval(() => {
     const clk = $('hd-mm-clock');
-    if (!clk || menuShell.hidden) return;
-    const p = window.HD_PERF;
-    clk.textContent = p && p.fps ? `16:15:00 · ${p.fps} FPS · ${p.drawCalls} DRAWS` : '16:15:00 · HOMOLOGATION WINDOW OPEN';
+    if (clk && !menuShell.hidden) {
+      const p = window.HD_PERF;
+      clk.textContent = p && p.fps ? `16:15:00 · ${p.fps} FPS · ${p.drawCalls} DRAWS` : '16:15:00 · HOMOLOGATION WINDOW OPEN';
+    }
+    const bEl = $('hd-mm-best');
+    if (bEl) {
+      try {
+        const b = parseFloat(localStorage.getItem('hd-best') || '0');
+        bEl.textContent = b > 0 ? `${(b / 60 | 0)}:${(b % 60).toFixed(1).padStart(4, '0')}` : 'NO RECORD';
+      } catch (_) {}
+    }
   }, 1000);
+
+  // ---- 9. Motorsport Pause Overlay ----
+  const pauseEl = document.createElement('section');
+  pauseEl.id = 'hd-pause-overlay';
+  pauseEl.hidden = true;
+  pauseEl.innerHTML = `
+    <div class="hd-pause-card">
+      <h2>RACE PAUSED</h2>
+      <div class="hd-pause-sub">TELEMETRY SUSPENDED · VANGUARD PLANT 4</div>
+      <div class="hd-pause-actions">
+        <button type="button" class="hd-mm-btn primary" id="hd-p-resume"><span>RESUME RACE</span><small>ESC / P</small></button>
+        <button type="button" class="hd-mm-btn" id="hd-p-restart"><span>RESTART CURRENT RUN</span><small>GRID</small></button>
+        <button type="button" class="hd-mm-btn" id="hd-p-settings"><span>AUDIO &amp; GRAPHICS SETTINGS</span><small>LIVE</small></button>
+        <button type="button" class="hd-mm-btn" id="hd-p-menu"><span>RETURN TO MAIN MENU</span><small>EXIT</small></button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(pauseEl);
+
+  $('hd-p-resume')?.addEventListener('click', () => {
+    try { paused = false; if (typeof msg !== 'undefined' && msg) msg.textContent = ''; window.HD_AUDIO?.pause(false); } catch (_) {}
+    pauseEl.hidden = true;
+  });
+  $('hd-p-restart')?.addEventListener('click', () => {
+    pauseEl.hidden = true;
+    try {
+      if (window.HD_STORY_MODE && typeof campaignMission !== 'undefined' && campaignMission >= 0) {
+        window.HD_RACE?.startStoryMission(campaignMission);
+      } else {
+        window.HD_RACE?.startPractice(typeof raceMode !== 'undefined' ? raceMode : 'circuit');
+      }
+    } catch (_) {}
+  });
+  $('hd-p-settings')?.addEventListener('click', openSettings);
+  $('hd-p-menu')?.addEventListener('click', () => {
+    pauseEl.hidden = true;
+    try { paused = true; locked = true; if (typeof msg !== 'undefined' && msg) msg.textContent = ''; window.HD_AUDIO?.pause(true); } catch (_) {}
+    showMenu();
+  });
+
+  setInterval(() => {
+    const inRacePause = typeof paused !== 'undefined' && paused && !window.HD_PRESENTATION_ACTIVE() && $('mission-board')?.hidden && $('garage')?.hidden && modalPanel.hidden && !(typeof done !== 'undefined' && done);
+    pauseEl.hidden = !inRacePause;
+    if (inRacePause && typeof msg !== 'undefined' && msg) msg.textContent = '';
+  }, 120);
 
   // Scramble title kicker on menu entry
   const origShowMenu = showMenu;

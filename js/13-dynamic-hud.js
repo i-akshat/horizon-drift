@@ -77,11 +77,38 @@
     tools.className = 'hd-garage-tools';
     tools.innerHTML = `
       <button type="button" class="on" data-gcam="hero">3/4 HERO</button>
-      <button type="button" data-gcam="brake">FL BRAKE</button>
-      <button type="button" data-gcam="rear">REAR AERO</button>
+      <button type="button" class="gcam" data-gcam="brake">FL BRAKE</button>
+      <button type="button" class="gcam" data-gcam="rear">REAR AERO</button>
       <button type="button" class="rev" data-grev="1">REV ENGINE</button>
     `;
     stage.parentNode.insertBefore(tools, stage);
+
+    const paintRow = document.createElement('div');
+    paintRow.className = 'hd-paint-row';
+    const swatches = [
+      ['FACTORY TEAL', '#0e6d74'],
+      ['SIGNAL RED', '#d7261e'],
+      ['STEALTH GRAPHITE', '#1c232b'],
+      ['SOLAR AMBER', '#e88b28'],
+      ['ALPINE WHITE', '#e8edf2'],
+      ['COBALT BLUE', '#1d4ed8']
+    ];
+    paintRow.innerHTML = `<span>PAINT FINISH</span>` + swatches.map(([lbl, hex]) => `<button type="button" class="hd-swatch" title="${lbl}" data-hex="${hex}" style="background:${hex}"></button>`).join('');
+    stage.parentNode.insertBefore(paintRow, stage);
+
+    paintRow.querySelectorAll('.hd-swatch').forEach(sw => {
+      sw.addEventListener('click', () => {
+        paintRow.querySelectorAll('.hd-swatch').forEach(x => x.classList.remove('on'));
+        sw.classList.add('on');
+        try {
+          if (typeof paint !== 'undefined') {
+            paint.color.set(sw.dataset.hex).convertSRGBToLinear();
+            paint.needsUpdate = true;
+            window.dispatchEvent(new CustomEvent('hd:car-change', { detail: window.CAR }));
+          }
+        } catch (_) {}
+      });
+    });
 
     tools.querySelectorAll('[data-gcam]').forEach(b => {
       b.addEventListener('click', () => {
