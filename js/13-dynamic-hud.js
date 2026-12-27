@@ -50,11 +50,16 @@
   `;
   document.body.appendChild(brakeBox);
 
-  // ---- 3. Drift Angle & Score Banner ----
+  // ---- 3. Drift Angle & Score Banner + Live Race Telemetry Pill ----
   const driftBanner = document.createElement('div');
   driftBanner.id = 'hd-drift-banner';
   driftBanner.textContent = 'DRIFT · 0°';
   document.body.appendChild(driftBanner);
+
+  const racePill = document.createElement('div');
+  racePill.id = 'hd-race-pill';
+  racePill.innerHTML = `<b id="hd-rp-pos">P1 / 12</b><span>·</span><span id="hd-rp-mode">SECTOR 01 / 05</span><span id="hd-rp-elena" class="elena"></span><span>·</span><span id="hd-rp-cam">LOW CHASE</span>`;
+  document.body.appendChild(racePill);
 
   // ---- 4. Garage Camera Presets & Live Engine Rev ----
   const garageEl = $('garage');
@@ -114,6 +119,29 @@
     const inOverlay = document.body.classList.contains('hd-in-menu') || document.body.classList.contains('hd-in-cutscene');
     tach.style.display = inOverlay ? 'none' : '';
     brakeBox.style.display = inOverlay ? 'none' : '';
+    racePill.style.display = inOverlay ? 'none' : '';
+
+    // Update Race Telemetry Pill
+    if (!inOverlay) {
+      const totalCars = typeof rivals !== 'undefined' ? rivals.length + 1 : 12;
+      const pNow = typeof place !== 'undefined' ? place : 1;
+      $('hd-rp-pos').textContent = `P${pNow} / ${totalCars}`;
+      const isStory = !!window.HD_STORY_MODE;
+      const mIdx = typeof campaignMission !== 'undefined' ? Math.max(0, campaignMission) : 0;
+      const runNow = (typeof mine !== 'undefined' && typeof begin !== 'undefined') ? (mine - begin) : 0;
+      const lapNow = Math.min(3, Math.max(1, 1 + (runNow / 600 | 0)));
+      const rm = typeof raceMode !== 'undefined' ? raceMode : 'circuit';
+      $('hd-rp-mode').textContent = isStory ? `SECTOR 0${mIdx + 1} / 05` : rm === 'circuit' ? `LAP ${lapNow} / 3` : rm === 'time' ? 'TIME ATTACK' : `DRIFT ${typeof drift !== 'undefined' ? (drift | 0) : 0} PTS`;
+      const elenaEl = $('hd-rp-elena');
+      if (isStory && typeof rivals !== 'undefined' && rivals[0] && typeof len !== 'undefined' && typeof mine !== 'undefined') {
+        const egap = (rivals[0].i - mine) * len / 600;
+        elenaEl.textContent = `· ELENA ${egap >= 0 ? '+' : '-'}${Math.abs(egap).toFixed(0)}m`;
+      } else {
+        elenaEl.textContent = '';
+      }
+      const camNames = ['LOW CHASE', 'FAR CHASE', 'HOOD CAM', 'ROOF CAM'];
+      $('hd-rp-cam').textContent = camNames[typeof view !== 'undefined' ? view : 0] || 'LOW CHASE';
+    }
 
     if (typeof vel === 'undefined' || typeof yaw === 'undefined') return;
     const fwX = Math.sin(yaw), fwZ = Math.cos(yaw);

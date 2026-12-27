@@ -151,10 +151,7 @@ try{ // braking-zone boards ahead of the sharpest corners (curvature-scanned)
 const chip=document.createElement('div');chip.id='hd-obj-chip';chip.hidden=true;document.body.appendChild(chip);
 let chipCd=0;
 function chipTick(){
- const board=$('mission-board'),on=board&&!board.hidden;
- const t=$('mission-title');
- if(window.HD_STORY_MODE&&!on&&t&&t.textContent){chip.hidden=false;const txt=t.textContent.trim();if(chip.textContent!=txt)chip.textContent=txt}
- else chip.hidden=true;
+ chip.hidden=true;
 }
 
 /* gamepad (centralized poll; keyboard state untouched when no pad) */
@@ -272,10 +269,11 @@ document.querySelectorAll('[data-mm]').forEach(b=>b.addEventListener('click',()=
  else if(a=='back'){showOnly(mMenu)}
 }));
 toMenuBtn.addEventListener('click',()=>{
- dispatchEvent(new KeyboardEvent('keydown',{key:'p'}));dispatchEvent(new KeyboardEvent('keyup',{key:'p'}));
- setTimeout(enterMainMenu,80);
+ try{paused=true;locked=true;if(typeof msg!='undefined'&&msg)msg.textContent='';const mb=$('mission-board');if(mb)mb.hidden=true;const g=$('garage');if(g)g.hidden=true;window.HD_AUDIO?.pause(true)}catch(_){}
+ if(window.HD_CINEMATICS?.showMenu)window.HD_CINEMATICS.showMenu();
+ else setTimeout(enterMainMenu,80);
 });
-function pauseBtnTick(){try{toMenuBtn.hidden=!(menuState=='game'&&typeof paused!='undefined'&&paused)}catch(_){toMenuBtn.hidden=true}}
+function pauseBtnTick(){try{const inOvl=document.body.classList.contains('hd-in-menu')||document.body.classList.contains('hd-in-cutscene')||!$('mission-board')?.hidden||!$('garage')?.hidden;toMenuBtn.hidden=!(typeof paused!='undefined'&&paused&&!inOvl)}catch(_){toMenuBtn.hidden=true}}
 function menuOrbit(now){
  const an=now*.00008;
  cam.position.set(pos.x+Math.sin(an)*8.5,pos.y+2.2,pos.z+Math.cos(an)*8.5);

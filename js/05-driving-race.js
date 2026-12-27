@@ -3,7 +3,7 @@ const K={},alias={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'},hudMod
 try{const savedHud=localStorage.getItem('hd-hud'),savedMode=hudModes.indexOf(savedHud);if(savedMode>=0)hudMode=savedMode}catch(_){}
 if(hudMode)document.body.dataset.hud=hudModes[hudMode];
 function cycleHud(){hudMode=(hudMode+1)%3;const el=document.getElementById('hud-mode');if(hudMode)document.body.dataset.hud=hudModes[hudMode];else delete document.body.dataset.hud;try{localStorage.setItem('hd-hud',hudModes[hudMode])}catch(_){}if(el){el.textContent=hudLabels[hudMode];el.classList.add('show');clearTimeout(hudTimer);hudTimer=setTimeout(()=>el.classList.remove('show'),1400)}}
-function key(k,on){k=alias[k]||k;if(on&&!K[k]){if(k=='t'){tod=(tod+1)%3;setTime()}if(k=='c'){view=(view+1)%3;oy=op=0;dragT=performance.now()}if(k=='u')cycleHud();if(k=='r')reset();if(k=='g'){pos.set(TX-95,5,TZ);yaw=Math.PI/2;camYaw=yaw;vel.set(0,0,0)}}K[k]=on}
+function key(k,on){k=alias[k]||k;if(on&&!K[k]){if(k=='t'){tod=(tod+1)%3;setTime()}if(k=='c'){view=(view+1)%4;oy=op=0;dragT=performance.now()}if(k=='u')cycleHud();if(k=='r')reset();if(k=='g'){pos.set(TX-95,5,TZ);yaw=Math.PI/2;camYaw=yaw;vel.set(0,0,0)}}K[k]=on}
 onkeydown=ev=>{if(document.body.classList.contains('gate-open')){if(ev.key==='Enter')document.getElementById('story-start')?.click();return}if(ev.key.startsWith('Arrow')||ev.key==' ')ev.preventDefault();key(ev.key.toLowerCase(),true)};onkeyup=ev=>key(ev.key.toLowerCase(),false);onblur=()=>{for(const k in K)K[k]=false};
 for(const n of document.querySelectorAll('[data-k]')){n.onpointerdown=()=>key(n.dataset.k,true);n.onpointerup=n.onpointerleave=n.onpointercancel=()=>key(n.dataset.k,false)}
 let place=1,pos=new V(),yaw=0,camYaw=0,camFov=65,vel=new V(),steer=0,next=0,start=0,drift=0,best=0,tireTemp=24,brakeTemp=24,frontLeftBrakeFailed=false;
@@ -31,11 +31,16 @@ body.rotation.z=l*.006;for(const w of wheels){w.w.rotation.x+=s*dt/.45;if(w.fron
 tail.color.r=K.s?7:1.5;disc.emissiveIntensity+=((K.s&&Math.abs(s)>5?2.5:0)-disc.emissiveIntensity)*Math.min(1,dt*3);for(const w of wheels){const failed=frontLeftBrakeFailed&&w.front&&w.side<0,target=failed?3.4:T.MathUtils.clamp((brakeTemp-145)/110,0,1.5);w.brake.emissiveIntensity+=(target-w.brake.emissiveIntensity)*Math.min(1,dt*3);if(failed)w.brake.emissive.setRGB(2.8,.14,.015);else w.brake.emissive.setRGB(.95,.12,.025)}
 document.querySelector('#spd b').textContent=Math.round(Math.abs(s)*3.6);
 if(!drag&&now-dragT>1800){oy*=Math.exp(-dt*3.2);op*=Math.exp(-dt*3.2)}
-const speed=Math.abs(s),targetYaw=yaw+oy,yawDelta=Math.atan2(Math.sin(targetYaw-camYaw),Math.cos(targetYaw-camYaw));camYaw+=yawDelta*(1-Math.exp(-dt*(drag?10:4.2)));
-const cf=new V(Math.sin(camYaw),0,Math.cos(camYaw)),baseDist=[10.5,18,.72][view],dist=view===0?baseDist+Math.min(3,speed*.035):baseDist,up=[3.8,8,1.65][view],lookAhead=[3.8,6,22][view],want=pos.clone().addScaledVector(cf,-dist*Math.cos(op));
-want.y=Math.max(pos.y+up+dist*Math.sin(op),height(want.x,want.z)+1.6,.8);
-cam.position.lerp(want,1-Math.exp(-dt*(view===2?13:drag?9:5.2)));cam.lookAt(pos.clone().addScaledVector(cf,lookAhead).add(new V(0,1.2-(view===2?op*5:0),0)));
-if(Math.abs(cam.fov-camFov)>8)camFov=cam.fov;const targetFov=61+Math.min(speed,90)*.16;camFov+=(targetFov-camFov)*(1-Math.exp(-dt*2.4));if(Math.abs(cam.fov-camFov)>.15){cam.fov=camFov;cam.updateProjectionMatrix()}}
+const speed=Math.abs(s),targetYaw=yaw+oy,yawDelta=Math.atan2(Math.sin(targetYaw-camYaw),Math.cos(targetYaw-camYaw));camYaw+=yawDelta*(1-Math.exp(-dt*(drag?10:5.5)));
+const cf=new V(Math.sin(camYaw),0,Math.cos(camYaw)),cr=new V(cf.z,0,-cf.x);
+const baseDist=[6.6,13.5,-0.35,1.6][view],dist=view===0?baseDist+Math.min(2.2,speed*.025):baseDist,up=[2.25,5.4,1.38,2.15][view],lookAhead=[12,8,24,18][view],lookY=[.95,1.15,1.18,1.35][view];
+const latSwing=view<2?T.MathUtils.clamp(-l*.055,-1.1,1.1):0;
+const want=pos.clone().addScaledVector(cf,-dist*Math.cos(op)).addScaledVector(cr,latSwing);
+want.y=Math.max(pos.y+up+dist*Math.sin(op),height(want.x,want.z)+1.3,.75);
+cam.position.lerp(want,1-Math.exp(-dt*(view>=2?15:drag?9:7.5)));
+cam.lookAt(pos.clone().addScaledVector(cf,lookAhead).add(new V(0,lookY-(view>=2?op*5:0),0)));
+if(view===0)cam.rotateZ(T.MathUtils.clamp(-steer*.018-l*.0015,-.045,.045));
+if(Math.abs(cam.fov-camFov)>8)camFov=cam.fov;const targetFov=62+Math.min(speed,90)*.18+(boost?3.5:0);camFov+=(targetFov-camFov)*(1-Math.exp(-dt*3.2));if(Math.abs(cam.fov-camFov)>.15){cam.fov=camFov;cam.updateProjectionMatrix()}}
 
 // grass tufts that follow the car
 const blades=paintTex(128,128,g=>{for(let i=0;i<60;i++){const x=10+hash(i,51)*108,v=110+hash(i,52)*130|0;g.fillStyle=`rgb(${v*.66|0},${v*.82|0},${v*.34|0})`;g.beginPath();g.moveTo(x-4,128);g.lineTo(x+(hash(i,53)-.5)*40,10+hash(i,54)*70);g.lineTo(x+4,128);g.fill()}});

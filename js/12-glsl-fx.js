@@ -127,13 +127,25 @@
   addEventListener('resize', resizeFx);
 
   // ---- 4. Per-Frame Update Hook ----
-  let lastT = performance.now();
+  let lastT = performance.now(), lastGear = 0, shiftFlash = 0;
   const prevExtras = window.extras;
   window.extras = function () {
     if (typeof prevExtras === 'function') prevExtras();
     const now = performance.now();
     const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
     lastT = now;
+
+    // Exhaust upshift backfire flash
+    if (typeof vel !== 'undefined' && typeof flames !== 'undefined' && typeof locked !== 'undefined' && !locked) {
+      const spd = Math.hypot(vel.x, vel.z);
+      const gearNow = spd < 1.2 ? 0 : Math.min(6, Math.floor(spd / 15) + 1);
+      if (gearNow > lastGear && spd > 12) shiftFlash = 0.14;
+      lastGear = gearNow;
+      if (shiftFlash > 0) {
+        shiftFlash -= dt;
+        for (const f of flames) { f.visible = true; f.scale.z = 0.45 + Math.random() * 0.4; }
+      }
+    }
 
     const tSec = now * 0.001;
     const isNightOrDusk = typeof tod !== 'undefined' ? (tod === 2 ? 0.58 : tod === 0 ? 0.36 : 0.08) : 0.34;

@@ -143,11 +143,20 @@
   `;
   document.body.appendChild(landing);
 
+  let landingTimer = 0;
+  const landingShots = ['plant', 'hero', 'bracket'];
+  let landingShotIdx = 0;
   function revealLanding() {
     landing.hidden = false;
     document.body.classList.add('hd-in-menu');
     syncLegacyOverlays(true);
     setCamPreset('plant', true);
+    clearInterval(landingTimer);
+    landingTimer = setInterval(() => {
+      if (landing.hidden) { clearInterval(landingTimer); return; }
+      landingShotIdx = (landingShotIdx + 1) % landingShots.length;
+      setCamPreset(landingShots[landingShotIdx]);
+    }, 4200);
     if (window.gsap) {
       gsap.fromTo(landing.querySelectorAll('.hd-land-eyebrow, .hd-land-title, .hd-land-copy, .hd-land-cta-row'),
         { y: 28, opacity: 0 },
@@ -157,6 +166,7 @@
   }
 
   $('hd-land-enter')?.addEventListener('click', () => {
+    clearInterval(landingTimer);
     if (window.sound) window.sound();
     landing.classList.add('exit');
     setTimeout(() => { landing.hidden = true; showMenu(); }, 480);
@@ -177,6 +187,9 @@
       <div class="hd-mm-kicker">PROJECT KESTREL #04 · THE LAST SIGNAL</div>
       <h1 class="hd-mm-title">THE FACTORY’S<br><em>FINAL LAP</em></h1>
       <p class="hd-mm-sub">Complete all five sectors cleanly. Every race finishes uninterrupted; consequences and cutscenes unfold after the chequered flag.</p>
+      <div class="hd-mm-sectors" aria-label="Campaign sectors">
+        <span>01 LAST SHIFT</span><span>02 BENCHMARK</span><span>03 WARNING</span><span>04 QUARRY</span><span>05 GANTRY</span>
+      </div>
       <nav class="hd-mm-nav" aria-label="Main Menu">
         <button class="hd-mm-btn primary" data-hd-action="story"><span>${hasSaved ? 'CONTINUE / STORY CAMPAIGN' : 'LAUNCH STORY CAMPAIGN'}</span><small>5 SECTORS →</small></button>
         <button class="hd-mm-btn" data-hd-action="prologue"><span>WATCH PROLOGUE CUTSCENE</span><small>3D CINEMATIC</small></button>
@@ -404,10 +417,11 @@
     }
   }
 
-  function playCutscene(chapterIdx, onDone) {
+  function playCutscene(chapterIdx, onDone, raceMeta = null) {
     const cs = CUTSCENES[chapterIdx];
     if (!cs) { if (onDone) onDone(); return; }
     activeCutscene = cs;
+    activeCutscene._meta = raceMeta;
     cutsceneBeat = 0;
     cutsceneDoneCb = onDone || null;
     document.body.classList.add('hd-in-cutscene');
@@ -419,6 +433,9 @@
     } catch (_) {}
     cineEl.hidden = false;
     renderCutsceneBeat();
+    if (raceMeta && raceMeta.elapsed) {
+      $('hd-c-title').textContent = `${cs.title} · P${raceMeta.place || 1} (${raceMeta.elapsed.toFixed(1)}s)`;
+    }
   }
 
   function endCutscene() {
@@ -466,15 +483,9 @@
     });
   });
 
-  // ---- 7. Post-Race Story & Consequence Hooks (Nothing in between races) ----
-  window.addEventListener('hd:mission-complete', e => {
-    const idx = e.detail?.index;
-    if (idx !== undefined && CUTSCENES[idx + 1]) {
-      setTimeout(() => playCutscene(idx + 1), 350);
-    }
-  });
-  window.addEventListener('hd:story-finish', () => {
-    setTimeout(() => playCutscene(5), 450);
+  // ---- 7. Escape closes open modals cleanly ----
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !modalPanel.hidden) modalPanel.hidden = true;
   });
 
   // ---- 8. Per-Frame Camera Hook via extras() ----

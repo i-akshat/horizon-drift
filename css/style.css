@@ -770,3 +770,72 @@ body.hd-in-cutscene #hd-obj-chip {
 }
 .hd-tach-bg { stroke:rgba(255,255,255,0.1); stroke-dasharray:148 200; }
 .hd-tach-fg { stroke:url(#hdRpmGrad); stroke-dasharray:0 200; transition:stroke-dasharray 0.07s linear; }
+
+/* ---- v1.16.0 RACE TELEMETRY PILL, RADAR MINIMAP, SECTOR STRIP & GARAGE POLISH ---- */
+.hd-mm-sectors {
+  display:grid;
+  grid-template-columns:repeat(5, minmax(0, 1fr));
+  gap:5px;
+  margin:0 0 18px;
+}
+.hd-mm-sectors span {
+  padding:6px 4px;
+  background:rgba(12,18,26,0.72);
+  border:1px solid rgba(255,255,255,0.12);
+  border-top:2px solid var(--hd-amber);
+  font-family:var(--hd-font-mono);
+  font-size:8px;
+  letter-spacing:0.08em;
+  text-align:center;
+  color:#cbd5e1;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+#hd-race-pill {
+  position:fixed;
+  top:calc(14px + env(safe-area-inset-top, 0px));
+  left:50%;
+  transform:translateX(-50%);
+  z-index:7;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:8px 18px;
+  background:rgba(7,12,19,0.82);
+  border:1px solid rgba(255,255,255,0.14);
+  border-top:2px solid var(--hd-accent);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  font-family:var(--hd-font-mono);
+  font-size:11px;
+  letter-spacing:0.12em;
+  color:#eef2f5;
+  pointer-events:none;
+  white-space:nowrap;
+}
+#hd-race-pill b { color:var(--hd-amber); font-size:13px; }
+#hd-race-pill .elena { color:var(--hd-cyan); }
+body.hd-in-menu #hd-race-pill,
+body.hd-in-cutscene #hd-race-pill,
+body[data-hud="minimal"] #hd-race-pill { display:none !important; }
+
+/* Radar Minimap Frame */
+#map {
+  border-radius:50% !important;
+  background:radial-gradient(circle, rgba(10,18,28,0.86) 55%, rgba(6,10,16,0.94) 100%) !important;
+  border:1px solid rgba(255,255,255,0.18) !important;
+  box-shadow:0 10px 30px rgba(0,0,0,0.65), inset 0 0 18px rgba(56,189,248,0.12) !important;
+}
+
+/* Garage Typography & Stage Polish */
+#garage { font-family:var(--hd-font-ui) !important; }
+.garage-stage { flex:0 0 160px !important; height:160px !important; }
+@media(max-width:600px){
+  #hd-race-pill { gap:8px; padding:6px 10px; font-size:9px; }
+}
+
+/* Ensure #mission-board sits cleanly above in-race HUD and music button */
+#mission-board { z-index:50 !important; }
+#hd-to-menu { z-index:48 !important; }
