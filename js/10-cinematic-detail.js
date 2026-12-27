@@ -13,8 +13,8 @@ st.textContent=`
 #hd-cine-skip{position:absolute;right:22px;bottom:22px;background:none;border:1px solid #ffffff66;color:#fff;padding:9px 18px;font:italic 700 16px "Saira Condensed",sans-serif;letter-spacing:.22em;cursor:pointer;pointer-events:auto}
 #hd-cine-title{position:fixed;inset:0;z-index:59;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:none;background:radial-gradient(ellipse at center,#0000,#000a)}
 #hd-cine-title[hidden]{display:none}
-#hd-cine-title img{width:min(80vw,720px);filter:drop-shadow(0 18px 36px #000d)}
-#hd-cine-title .t{letter-spacing:.4em;color:#c7cbd0;font-size:15px}
+#hd-cine-title img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.94}
+#hd-cine-title .t{position:absolute;bottom:6%;left:0;right:0;text-align:center;letter-spacing:.4em;color:#f1f0ed;font-size:15px;text-shadow:0 2px 12px #000}
 .story-panel .hd-brand-logo{width:100%;max-width:520px;display:block;margin:0 auto 10px}
 #hd-music-btn{position:fixed;right:16px;top:58px;z-index:35;background:#0b0d11cc;color:#fff;border:1px solid #ffffff33;padding:6px 12px;font:italic 700 14px "Saira Condensed",sans-serif;letter-spacing:.12em;cursor:pointer}
 #hd-obj-chip{position:fixed;z-index:34;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#0b0d11d9;border-bottom:2px solid #d71920;padding:7px 16px;color:#f1f0ed;letter-spacing:.08em;text-align:center;max-width:92vw}
@@ -57,7 +57,7 @@ function musicTick(){
 const intro=$('story-intro');
 const fade=document.createElement('div');fade.id='hd-cine-fade';fade.innerHTML='<button id="hd-cine-skip" type="button">SKIP ▸▸</button>';document.body.appendChild(fade);
 const title2=document.createElement('div');title2.id='hd-cine-title';title2.hidden=true;
-title2.innerHTML='<img src="assets/brand/logo.png" alt="Horizon Drift"><div class="t">THE FACTORY’S FINAL LAP</div>';document.body.appendChild(title2);
+title2.innerHTML='<img src="assets/brand/poster.jpg" alt="Horizon Drift"><div class="t">THE FACTORY’S FINAL LAP</div>';document.body.appendChild(title2);
 let cineActive=false,cineT0=performance.now(),wasLocked=false;
 try{let gLoop=0;while(typeof tod!='undefined'&&tod!=2&&gLoop++<3){dispatchEvent(new KeyboardEvent('keydown',{key:'t'}));dispatchEvent(new KeyboardEvent('keyup',{key:'t'}))}}catch(_){}
 if(intro&&!reduced){cineActive=true;try{wasLocked=locked;locked=true}catch(_){}intro.style.display='none';fade.style.opacity='.97';fade.style.pointerEvents='auto'}
@@ -211,7 +211,7 @@ mst.textContent=`
 .hd-menu-foot{margin-top:14px;color:#858d96;font-size:12px;letter-spacing:.16em}`;
 document.head.appendChild(mst);
 function mkDiv(id,html){const e=document.createElement('div');e.id=id;e.innerHTML=html;e.hidden=true;document.body.appendChild(e);return e}
-const mMenu=mkDiv('hd-main-menu',`<img src="assets/brand/logo.png" alt="Horizon Drift">
+const mMenu=mkDiv('hd-main-menu',`<img src="assets/brand/poster.jpg" alt="Horizon Drift" style="width:100%;border-radius:6px;margin-bottom:12px">
  <div class="hd-mb">
   <button data-mm="continue" id="hd-mm-continue">CONTINUE</button>
   <button data-mm="story" data-focus>STORY CAMPAIGN</button>
@@ -332,7 +332,7 @@ function applyCarIdentity(c){
  if(!c)return;
  try{
   let h=0;const nm=(c.name||'CAR')+'';for(const ch of nm)h=(h*31+ch.charCodeAt(0))>>>0;
-  const col=new T.Color().setHSL((h%360)/360,.78,.52);
+  const col=new T.Color().setHSL((h%360)/360,.55,.42);
   accentMat.color.copy(col);
   hubMats.forEach(m=>{m.color.copy(col).lerp(new T.Color(0xffffff),.25)});
   body.position.y=((h%100)/100-.4)*.07;
