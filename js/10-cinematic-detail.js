@@ -10,13 +10,13 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const st=document.createElement('style');
 st.textContent=`
 #hd-cine-fade{position:fixed;inset:0;background:#000;z-index:60;pointer-events:none;transition:opacity .5s}
-#hd-cine-skip{position:absolute;right:22px;bottom:22px;background:none;border:1px solid #ffffff66;color:#fff;padding:9px 18px;font:italic 700 16px "Saira Condensed",sans-serif;letter-spacing:.22em;cursor:pointer;pointer-events:auto}
+#hd-cine-skip{position:fixed;right:22px;bottom:132px;z-index:61;background:none;border:1px solid #ffffff66;color:#fff;padding:9px 18px;font:italic 700 16px "Saira Condensed",sans-serif;letter-spacing:.22em;cursor:pointer;pointer-events:auto}
 #hd-cine-title{position:fixed;inset:0;z-index:59;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:none;background:radial-gradient(ellipse at center,#0000,#000a)}
 #hd-cine-title[hidden]{display:none}
 #hd-cine-title img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.94}
 #hd-cine-title .t{position:absolute;bottom:6%;left:0;right:0;text-align:center;letter-spacing:.4em;color:#f1f0ed;font-size:15px;text-shadow:0 2px 12px #000}
 .story-panel .hd-brand-logo{width:100%;max-width:520px;display:block;margin:0 auto 10px}
-#hd-music-btn{position:fixed;right:16px;top:58px;z-index:35;background:#0b0d11cc;color:#fff;border:1px solid #ffffff33;padding:6px 12px;font:italic 700 14px "Saira Condensed",sans-serif;letter-spacing:.12em;cursor:pointer}
+#hd-music-btn{position:fixed;right:128px;top:142px;z-index:35;background:#0b0d11cc;color:#fff;border:1px solid #ffffff33;padding:6px 12px;font:italic 700 14px "Saira Condensed",sans-serif;letter-spacing:.12em;cursor:pointer}
 #hd-obj-chip{position:fixed;z-index:34;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#0b0d11d9;border-bottom:2px solid #d71920;padding:7px 16px;color:#f1f0ed;letter-spacing:.08em;text-align:center;max-width:92vw}
 #hd-obj-chip[hidden]{display:none}`;
 document.head.appendChild(st);
@@ -55,30 +55,32 @@ function musicTick(){
 
 /* ---------- cinematic opening (Sequences A–E), then upstream story panel ---------- */
 const intro=$('story-intro');
-const fade=document.createElement('div');fade.id='hd-cine-fade';fade.innerHTML='<button id="hd-cine-skip" type="button">SKIP ▸▸</button>';document.body.appendChild(fade);
+const fade=document.createElement('div');fade.id='hd-cine-fade';document.body.appendChild(fade);
+const skipBtn=document.createElement('button');skipBtn.id='hd-cine-skip';skipBtn.type='button';skipBtn.textContent='SKIP ▸▸';skipBtn.hidden=true;document.body.appendChild(skipBtn);
 const title2=document.createElement('div');title2.id='hd-cine-title';title2.hidden=true;
 title2.innerHTML='<img src="assets/brand/poster.jpg" alt="Horizon Drift"><div class="t">THE FACTORY’S FINAL LAP</div>';document.body.appendChild(title2);
 let cineActive=false,cineT0=performance.now(),wasLocked=false;
 try{let gLoop=0;while(typeof tod!='undefined'&&tod!=2&&gLoop++<3){dispatchEvent(new KeyboardEvent('keydown',{key:'t'}));dispatchEvent(new KeyboardEvent('keyup',{key:'t'}))}}catch(_){}
-if(intro&&!reduced){cineActive=true;try{wasLocked=locked;locked=true}catch(_){}intro.style.display='none';fade.style.opacity='.97';fade.style.pointerEvents='auto'}
-else{fade.remove()}
+let savedRed=false;try{savedRed=!!JSON.parse(localStorage.getItem('hd-menu-settings')||'{}').reduced}catch(_){}
+if(intro&&!reduced&&!savedRed){cineActive=true;try{wasLocked=locked;locked=true}catch(_){}intro.style.display='none';fade.style.opacity='.97';skipBtn.hidden=false}
+else{fade.remove();skipBtn.remove()}
 function endCine(){
- if(!cineActive)return;cineActive=false;title2.hidden=true;
+ if(!cineActive)return;cineActive=false;title2.hidden=true;skipBtn.hidden=true;
  fade.style.opacity='0';fade.style.pointerEvents='none';
  setTimeout(()=>fade.remove(),650);
  if(intro)intro.style.display='none';
  try{locked=true;for(const k in K)K[k]=false}catch(_){}
  enterMainMenu();
 }
-fade.addEventListener('pointerdown',e=>{if(e.target.id=='hd-cine-skip'||e.target==fade)endCine()});
-fade.addEventListener('click',e=>{if(e.target.id=='hd-cine-skip')endCine()});
+skipBtn.addEventListener('pointerdown',e=>{e.stopPropagation();endCine()});
+skipBtn.addEventListener('click',()=>endCine());
 addEventListener('keydown',e=>{if(cineActive&&performance.now()-cineT0>700&&!e.metaKey&&!e.ctrlKey&&!e.altKey)endCine()});
 const gy=(x,z)=>height(x,z);
 function cineFrame(now){
  if(!cineActive)return;
  const t=(now-cineT0)/1000;
- if(t<3.5){fade.style.opacity=String(.97-t*.045);const f=t/3.5;cam.position.set(TX-150+f*55,gy(TX,TZ)+16+f*4,TZ+110-f*45);cam.lookAt(TX,gy(TX,TZ)+10,TZ)}
- else if(t<8){const f=(t-3.5)/4.5;cam.position.set(TX-95+f*40,gy(TX,TZ)+11-f*3,TZ+65-f*35);cam.lookAt(TX,gy(TX,TZ)+9,TZ);fade.style.opacity='0'}
+ if(t<3.5){fade.style.opacity=String(.97-t*.045);const f=t/3.5;const an=2.5+f*.18;cam.position.set(TX+Math.sin(an)*215,gy(TX,TZ)+54,TZ+Math.cos(an)*215);cam.lookAt(TX,gy(TX,TZ)+12,TZ)}
+ else if(t<8){const f=(t-3.5)/4.5;const an=2.68+f*.38;cam.position.set(TX+Math.sin(an)*(215-f*55),gy(TX,TZ)+54-f*16,TZ+Math.cos(an)*(215-f*55));cam.lookAt(TX,gy(TX,TZ)+11,TZ);fade.style.opacity='0'}
  else if(t<12.5){const an=.9+(t-8)*.24;cam.position.set(pos.x+Math.sin(an)*7.6,pos.y+1.5,pos.z+Math.cos(an)*7.6);cam.lookAt(pos.x,pos.y+.8,pos.z)}
  else if(t<15.5){const k=Math.floor(20+(t-12.5)*5)%600,p=pts[k],q=pts[(k+24)%600];cam.position.set(p.x+14,p.y+17,p.z+8);cam.lookAt(q.x,q.y+1,q.z)}
  else if(t<17.5){title2.hidden=false;const p=pts[42],q=pts[66];cam.position.set(p.x+12,p.y+15,p.z+7);cam.lookAt(q.x,q.y+1,q.z)}
@@ -179,6 +181,7 @@ extras=function(){
  else if(typeof opt!='undefined'&&opt.shake!=1){try{shake=Math.min(1,shake*opt.shake)}catch(_){}}
  pauseBtnTick();
  musicTick();
+ try{const ge=document.getElementById('garage');if(ge&&!ge.hidden)comp.uniforms.spd.value=0}catch(_){}
  pollPad();
  if(++chipCd>20){chipCd=0;chipTick()}
  if(smokePuffs.length){const t=now/1000;
@@ -208,7 +211,9 @@ mst.textContent=`
 #hd-set-panel select{background:#171b20;color:#fff;border:1px solid #ffffff33;padding:5px 8px;font:inherit}
 #hd-cred-panel p{line-height:1.5;color:#d8dade}
 #hd-to-menu{position:fixed;left:16px;top:190px;z-index:57}
-.hd-menu-foot{margin-top:14px;color:#858d96;font-size:12px;letter-spacing:.16em}`;
+.hd-menu-foot{margin-top:14px;color:#858d96;font-size:12px;letter-spacing:.16em}
+#hd-main-menu{max-height:94vh;overflow:auto}
+#hd-main-menu img{max-height:34vh;object-fit:cover}`;
 document.head.appendChild(mst);
 function mkDiv(id,html){const e=document.createElement('div');e.id=id;e.innerHTML=html;e.hidden=true;document.body.appendChild(e);return e}
 const mMenu=mkDiv('hd-main-menu',`<img src="assets/brand/poster.jpg" alt="Horizon Drift" style="width:100%;border-radius:6px;margin-bottom:12px">
@@ -345,7 +350,7 @@ addEventListener('hd:car-change',e=>{enforceSingleBody();applyCarIdentity(e.deta
 // behind the panel. The garage only opens at the stationary grid (HD_RACE_ACTIVE guard),
 // so keep rendering while it's open: the world car then updates live with each pick.
 try{const ge=document.getElementById('garage');
- if(ge)new MutationObserver(()=>{if(!ge.hidden){try{paused=false}catch(_){}}}).observe(ge,{attributes:true,childList:true,subtree:true});
+ if(ge)new MutationObserver(()=>{if(!ge.hidden){try{if(typeof locked=='undefined'||locked)paused=false}catch(_){}}}).observe(ge,{attributes:true,childList:true,subtree:true});
 }catch(_){}
 enforceSingleBody();
 if(window.CAR)applyCarIdentity(window.CAR);
