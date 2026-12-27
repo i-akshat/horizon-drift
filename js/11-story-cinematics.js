@@ -1,7 +1,6 @@
-// ---- 3D Loading Curtain, Main Menu, GSAP Choreography & Canon Story Cinematics (Sec. 3-17) ----
+// ---- v1.15.0 Grand Landing Page, Live 3D Main Menu, SVG Portraits & Pure-Race Story Cinematics ----
 (()=>{
   const $ = id => document.getElementById(id);
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const hasThree = () => typeof cam !== 'undefined' && typeof pos !== 'undefined' && typeof car !== 'undefined';
 
   // ---- 0. Cinematic Loading Curtain ----
@@ -15,37 +14,45 @@
   document.body.appendChild(loader);
   const loadFill = $('hd-load-fill');
   const loadTxt = $('hd-load-txt');
-  let loadPct = 18;
   const loadSteps = [
-    [42, 'BUILDING DECCAN RIDGE TERRAIN & EROSION'],
-    [72, 'CALIBRATING PROJECT KESTREL #04 TELEMETRY'],
-    [100, 'HOMOLOGATION WINDOW OPEN · 4:15 PM']
+    [38, 'ERODING DECCAN RIDGE HEIGHTFIELD'],
+    [70, 'CALIBRATING PROJECT KESTREL #04'],
+    [100, 'VANGUARD PLANT 4 · 4:15 PM']
   ];
   let stepIdx = 0;
   const loadIv = setInterval(() => {
     if (stepIdx < loadSteps.length) {
-      loadPct = loadSteps[stepIdx][0];
-      if (loadFill) loadFill.style.width = loadPct + '%';
+      if (loadFill) loadFill.style.width = loadSteps[stepIdx][0] + '%';
       if (loadTxt) loadTxt.textContent = loadSteps[stepIdx][1];
       stepIdx++;
     } else {
       clearInterval(loadIv);
       loader.classList.add('done');
-      setTimeout(() => loader.remove(), 700);
+      setTimeout(() => { loader.remove(); revealLanding(); }, 550);
     }
-  }, 280);
+  }, 240);
 
-  // ---- 1. Canon Cast & Storyline (Section 17) ----
+  // ---- 1. Canon Cast with Stylized SVG Portraits ----
+  const svgAvatar = (accent, visorColor, badge) => `
+    <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <rect width="48" height="48" fill="#0b121a"/>
+      <circle cx="24" cy="18" r="9" fill="#1e293b" stroke="${accent}" stroke-width="1.6"/>
+      <path d="M16 17h16l-2 5H18z" fill="${visorColor}" opacity="0.85"/>
+      <path d="M8 44c2-9 9-13 16-13s14 4 16 13" fill="#15202b" stroke="${accent}" stroke-width="1.4"/>
+      <text x="24" y="42" text-anchor="middle" fill="${accent}" font-family="monospace" font-size="7" font-weight="700">${badge}</text>
+    </svg>`;
+
   const CAST = {
-    AR: { code: 'AR', name: 'ARJUN MEHTA', role: 'TEST DRIVER · KESTREL #04', color: '#ff5733' },
-    RG: { code: 'RG', name: 'RAGHAV NAIR', role: 'MASTER FABRICATOR · BAY 7', color: '#f3b56c' },
-    EL: { code: 'EL', name: 'ELENA VANCE', role: 'HOMOLOGATION AUDITOR · PACE CAR', color: '#38bdf8' },
-    MR: { code: 'MR', name: 'MEERA JOSHI', role: 'PLANT 4 OPERATIONS LEAD', color: '#34d399' },
-    KV: { code: 'KV', name: 'KAVITA MENON', role: 'QUALITY & ARCHIVE INSPECTOR', color: '#a78bfa' },
-    DR: { code: 'DR', name: 'DEVENDRA RAO', role: 'MAINTENANCE ELECTRICIAN', color: '#60a5fa' },
-    NK: { code: 'NK', name: 'NIKHIL', role: 'TELEMETRY ENGINEER', color: '#fbbf24' }
+    AR: { code: 'AR', name: 'ARJUN MEHTA', role: 'TEST DRIVER · KESTREL #04', color: '#ff5733', svg: svgAvatar('#ff5733', '#38bdf8', 'KESTREL') },
+    RG: { code: 'RG', name: 'RAGHAV NAIR', role: 'MASTER FABRICATOR · BAY 7', color: '#f3b56c', svg: svgAvatar('#f3b56c', '#94a3b8', 'BAY 07') },
+    EL: { code: 'EL', name: 'ELENA VANCE', role: 'HOMOLOGATION AUDITOR · PACE CAR', color: '#38bdf8', svg: svgAvatar('#38bdf8', '#e2e8f0', 'AUDIT') },
+    MR: { code: 'MR', name: 'MEERA JOSHI', role: 'PLANT 4 OPERATIONS LEAD', color: '#34d399', svg: svgAvatar('#34d399', '#cbd5e1', 'PLANT 4') },
+    KV: { code: 'KV', name: 'KAVITA MENON', role: 'QUALITY & ARCHIVE INSPECTOR', color: '#a78bfa', svg: svgAvatar('#a78bfa', '#e2e8f0', 'ARCHIVE') },
+    DR: { code: 'DR', name: 'DEVENDRA RAO', role: 'MAINTENANCE ELECTRICIAN', color: '#60a5fa', svg: svgAvatar('#60a5fa', '#94a3b8', 'POWER') },
+    NK: { code: 'NK', name: 'NIKHIL', role: 'TELEMETRY ENGINEER', color: '#fbbf24', svg: svgAvatar('#fbbf24', '#38bdf8', 'TRACE') }
   };
 
+  // Pure-race storyline: zero mid-race interruptions. All story & consequences play between races.
   const CUTSCENES = {
     0: {
       id: 'C00 · PROLOGUE',
@@ -53,90 +60,113 @@
       tod: 0, rain: 0,
       beats: [
         { who: 'MR', cam: 'plant', sub: 'VANGUARD PLANT 4 · 4:15 PM · DECOMMISSIONING NOTICE', line: 'The gate closes at six. The review team gets the run, the trace, and the inspection record. If they like what they see, they consider the specialist unit. That is all I can promise.' },
-        { who: 'RG', cam: 'bracket', sub: 'BAY 7 · SALVAGED FRONT-LEFT ASSEMBLY', line: 'Cold slicks on the apron. You always did ask for the part of the answer nobody can give—just bring the car and the trace back in one piece.' },
-        { who: 'EL', cam: 'hero', sub: 'AUDIT TABLET · HOMOLOGATION BENCHMARK', line: 'Five connected sectors, raw telemetry logged from the first beam. I am not here to save Plant 4, Arjun. I am here to sign what the data proves.' },
-        { who: 'AR', cam: 'cockpit', sub: 'PROJECT KESTREL #04 · FATHER’S BRASS KEY', line: 'Telemetry is live. Five laps before six o’clock. Let’s put the whole car on the record.' }
+        { who: 'RG', cam: 'bracket', sub: 'BAY 7 · SALVAGED FRONT-LEFT ASSEMBLY', line: 'I fabricated this front-left bracket from the bench drawing we had. Scrap steel’s tougher than their spreadsheets—just bring the car and the trace back in one piece.' },
+        { who: 'EL', cam: 'hero', sub: 'AUDIT TABLET · HOMOLOGATION BENCHMARK', line: 'Five connected one-lap sectors, raw telemetry logged from the first timing beam. I am not here to save Plant 4, Arjun. I am here to sign what the data proves.' },
+        { who: 'AR', cam: 'cockpit', sub: 'PROJECT KESTREL #04 · FATHER’S BRASS KEY', line: 'Telemetry is live. Five sectors before six o’clock. Let’s put the whole car on the record.' }
       ]
     },
     1: {
-      id: 'C01 · ACT I',
+      id: 'C01 · POST-RACE 01 CONSEQUENCE',
       title: 'A NUMBER IN THE MARGIN',
       tod: 0, rain: 0.08,
       beats: [
-        { who: 'AR', cam: 'bracket', sub: 'SERVICE APRON · FIRST TRACE SAVED', line: 'That number on the trace—it is the same reference stamped on the front-left bracket.' },
+        { who: 'NK', cam: 'hero', sub: 'SERVICE APRON · TRACE 01 ARCHIVED', line: 'First sector trace is locked. Wait—there is a component reference in the margin that doesn’t match the build summary.' },
+        { who: 'AR', cam: 'bracket', sub: 'FRONT-LEFT CORNER · STAMPED REFERENCE', line: 'That number on the trace—it is the same reference stamped on the front-left bracket.' },
         { who: 'EL', cam: 'chase', sub: 'DECCAN RIDGE · AUDIT COMPARISON', line: 'The dimensions agree with the sheet. I asked about the reference. Raghav, we are settling this on the ridge.' }
       ]
     },
     2: {
-      id: 'C02 · ACT II',
+      id: 'C02 · POST-RACE 02 CONSEQUENCE',
       title: 'THE OLD PHOTOGRAPH',
       tod: 1, rain: 0.32,
       beats: [
         { who: 'EL', cam: 'hero', sub: 'ARCHIVED TEST FILE · DEV MALIK', line: 'I signed the old clearance that was put in front of me three years ago. I should have asked why the wet-brake discrepancy was never attached.' },
-        { who: 'RG', cam: 'bracket', sub: 'BAY 7 · FABRICATION BENCH', line: 'I built to the drawing number I was handed. Pull the original parts ledger—if the revision was buried, the fog on Cloud Line will show it.' }
+        { who: 'AR', cam: 'cockpit', sub: 'DECCAN RIDGE · SERVICE TURN-OUT', line: 'You signed it knowing the trace was still open. That’s not the same as answering me.' },
+        { who: 'RG', cam: 'bracket', sub: 'BAY 7 · FABRICATION BENCH', line: 'I used the drawing number I was handed. Pull the original parts ledger—if the revision was buried, Cloud Line will show it.' }
       ]
     },
     3: {
-      id: 'C03 · ACT III',
+      id: 'C03 · POST-RACE 03 CONSEQUENCE',
       title: 'WHAT THE LEDGER SAYS',
       tod: 2, rain: 0.85,
       beats: [
         { who: 'KV', cam: 'plant', sub: 'QUALITY ARCHIVE · LEDGER MISMATCH', line: 'The amended inspection sheet carries one number; the archived parts ledger carries another. Someone backdated the sign-off.' },
-        { who: 'RG', cam: 'bracket', sub: 'BAY 7 · ADMISSION', line: 'I checked the bracket. I didn’t check the history. And Devendra just called—backup power in Bay 3 is already being cut early.' }
+        { who: 'RG', cam: 'bracket', sub: 'BAY 7 · ADMISSION', line: 'I checked the bracket. I didn’t check the history.' },
+        { who: 'DR', cam: 'chase', sub: 'NORTH QUARRY APPROACH · POWER CUTOVER', line: 'Backup generators in Bay 3 are already being disconnected ahead of six. If you’re running the wet quarry descent, run it now.' }
       ]
     },
     4: {
-      id: 'C04 · ACT IV · EMERGENCY BAY 4',
+      id: 'C04 · POST-RACE 04 CONSEQUENCE · EMERGENCY BAY 4',
       title: 'THE LINE YOU DO NOT CROSS',
       tod: 2, rain: 0.95,
       beats: [
-        { who: 'EL', cam: 'bracket', sub: 'NORTH QUARRY · FRONT-LEFT BRAKE FAULT', line: 'I signed the old clearance. The front-left trace just dropped under wet load—I cannot tell you this car is safe.' },
-        { who: 'RG', cam: 'hero', sub: 'EMERGENCY BAY 4 · DECISION POINT', line: 'I built the replacement. File the fault right here and stop the test, or carry the warning to the gantry. Nothing erases what the trace already shows.' }
+        { who: 'EL', cam: 'bracket', sub: 'NORTH QUARRY · FRONT-LEFT BRAKE FAULT', line: 'The front-left trace dropped under wet braking. I signed the old clearance—I cannot tell you this car is safe for the gantry.' },
+        { who: 'RG', cam: 'hero', sub: 'EMERGENCY BAY 4 · ACCOUNTABILITY', line: 'I built the replacement without verifying the archive. I should have stopped the work.' },
+        { who: 'AR', cam: 'cockpit', sub: 'EMERGENCY BAY 4 · FINAL DECISION', line: 'Then we stop pretending the report is finished. Either we file the fault right here, or we carry the warning onto the gantry with everything attached.' }
       ]
     },
     5: {
-      id: 'E00 · EPILOGUE',
+      id: 'E00 · FINAL CONSEQUENCE & EPILOGUE',
       title: 'AFTER THE NOISE',
       tod: 0, rain: 0.15,
       beats: [
-        { who: 'EL', cam: 'hero', sub: 'SIGNED RECORD · INDEPENDENT REVIEW', line: 'The pace result, the front-left fault, and my old clearance are all on the same page now. Nobody gets to call that assembly safe.' },
-        { who: 'NK', cam: 'plant', sub: 'BAY 7 · 6:00 PM · PLANT CLOSURE', line: 'Plant 4 closes on schedule. What we know, what we don’t, and what we must never assume—at least this time, the record is true.' }
+        { who: 'EL', cam: 'hero', sub: 'REVIEW TERMINAL · COMPLETE RECORD', line: 'The pace result, the front-left fault, and my old clearance are all on the same page. Nobody gets to call that assembly safe.' },
+        { who: 'RG', cam: 'bracket', sub: 'BAY 7 · LABELLED ASSEMBLY', line: 'The corner is tagged and archived with the original ledger. No more buried drawings.' },
+        { who: 'NK', cam: 'plant', sub: 'PLANT 4 · 6:00 PM · CLOSURE', line: 'The gate closes on schedule. What we know, what we don’t, and what we must never assume—at least this time, the record is true.' }
       ]
     }
   };
 
-  const IN_RACE_RADIO = [
-    [
-      { at: 0.22, who: 'RG', line: 'Cold slicks. Get the car settled before we ask the brakes for anything.' },
-      { at: 0.54, who: 'NK', line: 'First timing beam clean. Elena’s pace car is logging every sector.' },
-      { at: 0.82, who: 'MR', line: 'Bring it cleanly through the service apron. The review window is open.' }
-    ],
-    [
-      { at: 0.22, who: 'EL', line: 'Crosswind on Deccan Ridge. Keep your steering inputs smooth.' },
-      { at: 0.55, who: 'RG', line: 'Your bracket matches a drawing I was told had been retired. Hold your line.' },
-      { at: 0.82, who: 'NK', line: 'Gap is razor-thin—carry speed out of the ridge cut.' }
-    ],
-    [
-      { at: 0.22, who: 'KV', line: 'Fog bank at Cloud Line. I’ve attached the ledger mismatch to your packet.' },
-      { at: 0.55, who: 'DR', line: 'Backup generators in Bay 3 just tripped early. Keep the telemetry link up.' },
-      { at: 0.82, who: 'RG', line: 'Coolant pressure is dipping—short-shift through the forest edge.' }
-    ],
-    [
-      { at: 0.22, who: 'EL', line: 'Standing water in North Quarry. Brake earlier than the dry line.' },
-      { at: 0.55, who: 'NK', line: 'Front-left brake trace dropped! Watch for pull under heavy braking!' },
-      { at: 0.82, who: 'RG', line: 'Emergency Bay 4 is ahead. Bring Kestrel in one piece.' }
-    ],
-    [
-      { at: 0.22, who: 'MR', line: '5:54 PM. Six minutes to shutdown. The buyer’s terminal is listening.' },
-      { at: 0.55, who: 'EL', line: 'Full trace packet is streaming live. Keep the front-left off the kerbs.' },
-      { at: 0.82, who: 'AR', line: 'Gantry lights in sight. Putting the complete record on the line.' }
-    ]
-  ];
+  // ---- 2. Grand Interactive Landing Page (#hd-landing-hero) ----
+  const landing = document.createElement('section');
+  landing.id = 'hd-landing-hero';
+  landing.hidden = true;
+  landing.innerHTML = `
+    <div class="hd-land-top">
+      <span>VANGUARD PLANT 4 · DECCAN RIDGE CIRCUIT</span>
+      <span>BUILD v1.15 · LIVE WEBGL ENGINE</span>
+    </div>
+    <div class="hd-land-center">
+      <div class="hd-land-eyebrow"><i></i><span>BAY 7 · 4:15 PM · HOMOLOGATION WINDOW OPEN</span></div>
+      <h1 class="hd-land-title">HORIZON<br><em>DRIFT</em></h1>
+      <p class="hd-land-copy">One final evaluation before Plant 4 closes at six. Five connected sectors, dynamic weather, real-time brake telemetry, and 46 cars built to be driven at the limit.</p>
+      <div class="hd-land-cta-row">
+        <button type="button" class="hd-land-enter" id="hd-land-enter">ENTER VANGUARD PLANT 4 →</button>
+      </div>
+    </div>
+    <div class="hd-land-specs">
+      <span><b>46</b> VEHICLES</span>
+      <span><b>5</b> STORY SECTORS</span>
+      <span><b>GLSL</b> VOLUMETRIC SHADERS</span>
+      <span><b>WEB AUDIO</b> SAMPLED ENGINES</span>
+    </div>
+  `;
+  document.body.appendChild(landing);
 
-  // ---- 2. Live 3D Menu Shell ----
+  function revealLanding() {
+    landing.hidden = false;
+    document.body.classList.add('hd-in-menu');
+    syncLegacyOverlays(true);
+    setCamPreset('plant', true);
+    if (window.gsap) {
+      gsap.fromTo(landing.querySelectorAll('.hd-land-eyebrow, .hd-land-title, .hd-land-copy, .hd-land-cta-row'),
+        { y: 28, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.75, stagger: 0.09, ease: 'power3.out', clearProps: 'transform' }
+      );
+    }
+  }
+
+  $('hd-land-enter')?.addEventListener('click', () => {
+    if (window.sound) window.sound();
+    landing.classList.add('exit');
+    setTimeout(() => { landing.hidden = true; showMenu(); }, 480);
+  });
+
+  // ---- 3. Live 3D Main Menu (#hd-menu-shell) ----
   const hasSaved = (() => { try { return !!(localStorage.getItem('hd-best') || localStorage.getItem('hd-campaign-v1')); } catch (_) { return false; } })();
   const menuShell = document.createElement('section');
   menuShell.id = 'hd-menu-shell';
+  menuShell.hidden = true;
   menuShell.innerHTML = `
     <div class="hd-mm-top">
       <div class="hd-mm-live-pill"><i></i><span>LIVE ENGINE · VANGUARD PLANT 4 / BAY 7</span></div>
@@ -146,37 +176,59 @@
       <img class="hd-mm-logo" src="assets/brand/logo.png" alt="Horizon Drift">
       <div class="hd-mm-kicker">PROJECT KESTREL #04 · THE LAST SIGNAL</div>
       <h1 class="hd-mm-title">THE FACTORY’S<br><em>FINAL LAP</em></h1>
-      <p class="hd-mm-sub">Plant 4 closes at six. Five connected sectors, dynamic weather, live brake telemetry, and 46 cars built to be driven at the limit.</p>
+      <p class="hd-mm-sub">Complete all five sectors cleanly. Every race finishes uninterrupted; consequences and cutscenes unfold after the chequered flag.</p>
       <nav class="hd-mm-nav" aria-label="Main Menu">
-        ${hasSaved ? '<button class="hd-mm-btn primary" data-hd-action="story"><span>CONTINUE / STORY CAMPAIGN</span><small>5 CHAPTERS →</small></button>' : '<button class="hd-mm-btn primary" data-hd-action="story"><span>LAUNCH STORY CAMPAIGN</span><small>5 CHAPTERS →</small></button>'}
+        <button class="hd-mm-btn primary" data-hd-action="story"><span>${hasSaved ? 'CONTINUE / STORY CAMPAIGN' : 'LAUNCH STORY CAMPAIGN'}</span><small>5 SECTORS →</small></button>
         <button class="hd-mm-btn" data-hd-action="prologue"><span>WATCH PROLOGUE CUTSCENE</span><small>3D CINEMATIC</small></button>
         <button class="hd-mm-btn" data-hd-action="practice"><span>FREE DRIVE &amp; 46-CAR GARAGE</span><small>ALL MODES</small></button>
-        <div style="display:flex;gap:8px;">
-          <button class="hd-mm-btn" style="flex:1" data-hd-action="dossier"><span>CASE FILE</span><small>STORY/CREW</small></button>
-          <button class="hd-mm-btn" style="flex:1" data-hd-action="settings"><span>SETTINGS</span><small>AUDIO/GFX</small></button>
-          <button class="hd-mm-btn" style="flex:1" data-hd-action="credits"><span>CREDITS</span><small>CAST/TECH</small></button>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:390px;">
+          <button class="hd-mm-btn" style="padding:12px 10px;font-size:10px;gap:4px;" data-hd-action="dossier"><span>CASE FILE</span><small>CREW</small></button>
+          <button class="hd-mm-btn" style="padding:12px 10px;font-size:10px;gap:4px;" data-hd-action="settings"><span>SETTINGS</span><small>GFX</small></button>
+          <button class="hd-mm-btn" style="padding:12px 10px;font-size:10px;gap:4px;" data-hd-action="credits"><span>CREDITS</span><small>INFO</small></button>
         </div>
       </nav>
     </div>
     <div class="hd-mm-foot">
-      <div class="hd-mm-cam-pills" aria-label="Menu camera angle">
-        <button type="button" class="on" data-cam="hero">HERO 3/4</button>
-        <button type="button" data-cam="bracket">FL BRAKE BRACKET</button>
-        <button type="button" data-cam="plant">HORIZON SWEEP</button>
-        <button type="button" data-cam="chase">LOW REAR</button>
+      <div class="hd-mm-env-wrap">
+        <div class="hd-mm-cam-pills" aria-label="Menu camera angle">
+          <button type="button" class="on" data-cam="hero">HERO 3/4</button>
+          <button type="button" data-cam="bracket">FL BRAKE</button>
+          <button type="button" data-cam="plant">HORIZON</button>
+          <button type="button" data-cam="chase">REAR</button>
+        </div>
+        <div class="hd-mm-cam-pills" aria-label="Menu weather preview">
+          <button type="button" class="on" data-env="dusk">DUSK</button>
+          <button type="button" data-env="day">DAY</button>
+          <button type="button" data-env="night">NIGHT</button>
+          <button type="button" data-env="storm">STORM</button>
+        </div>
       </div>
       <span>WASD DRIVE · SPACE DRIFT · SHIFT BOOST · Q GARAGE</span>
     </div>
   `;
   document.body.appendChild(menuShell);
 
-  // ---- 3. Settings & Credits Modal ----
+  // ---- 4. Modals (Case File, Settings, Credits) ----
   const modalPanel = document.createElement('div');
   modalPanel.id = 'hd-modal-panel';
   modalPanel.hidden = true;
   modalPanel.innerHTML = `<div class="hd-modal-card" id="hd-modal-card"></div>`;
   document.body.appendChild(modalPanel);
   modalPanel.addEventListener('click', e => { if (e.target === modalPanel) modalPanel.hidden = true; });
+
+  function openDossier() {
+    const card = $('hd-modal-card');
+    const castRows = Object.values(CAST).map(c => `<div class="hd-modal-row"><span style="color:${c.color}">${c.name}</span><b>${c.role}</b></div>`).join('');
+    card.innerHTML = `
+      <h2>VANGUARD PLANT 4 · CASE FILE</h2>
+      <p style="font-size:13px;color:#b8c5cf;line-height:1.55;margin:0 0 12px;">4:15 PM to 6:00 PM. Five uninterrupted one-lap sectors on the Deccan Ridge circuit. Project Kestrel #04 carries a salvaged front-left brake bracket whose drawing reference matches an unresolved three-year-old wet-weather incident.</p>
+      ${castRows}
+      <div class="hd-modal-row"><span>DEV MALIK</span><b>TEST DRIVER · PRIOR WET-BRAKE ACCIDENT</b></div>
+      <button type="button" class="hd-modal-close" id="hd-m-close">CLOSE DOSSIER</button>
+    `;
+    modalPanel.hidden = false;
+    $('hd-m-close')?.addEventListener('click', () => { modalPanel.hidden = true; });
+  }
 
   function openSettings() {
     const card = $('hd-modal-card');
@@ -207,23 +259,7 @@
         if (typeof fog !== 'undefined') fog.uniforms.hq.value = q === 'low' ? 0 : 1;
       } catch (_) {}
     });
-    $('hd-s-red')?.addEventListener('change', e => {
-      localStorage.setItem('hd-reduced', e.target.checked ? '1' : '0');
-    });
-    $('hd-m-close')?.addEventListener('click', () => { modalPanel.hidden = true; });
-  }
-
-  function openDossier() {
-    const card = $('hd-modal-card');
-    const castRows = Object.values(CAST).map(c => `<div class="hd-modal-row"><span style="color:${c.color}">${c.name}</span><b>${c.role}</b></div>`).join('');
-    card.innerHTML = `
-      <h2>VANGUARD PLANT 4 · CASE FILE</h2>
-      <p style="font-size:13px;color:#b8c5cf;line-height:1.55;margin:0 0 12px;">4:15 PM to 6:00 PM. Five connected one-lap sectors on the Deccan Ridge circuit. Project Kestrel #04 carries a salvaged front-left brake bracket whose drawing reference matches an unresolved three-year-old wet-weather incident.</p>
-      ${castRows}
-      <div class="hd-modal-row"><span>DEV MALIK</span><b>TEST DRIVER · PRIOR WET-BRAKE ACCIDENT</b></div>
-      <button type="button" class="hd-modal-close" id="hd-m-close">CLOSE DOSSIER</button>
-    `;
-    modalPanel.hidden = false;
+    $('hd-s-red')?.addEventListener('change', e => { localStorage.setItem('hd-reduced', e.target.checked ? '1' : '0'); });
     $('hd-m-close')?.addEventListener('click', () => { modalPanel.hidden = true; });
   }
 
@@ -242,7 +278,7 @@
     $('hd-m-close')?.addEventListener('click', () => { modalPanel.hidden = true; });
   }
 
-  // ---- 4. Interactive 3D Cutscene Overlay ----
+  // ---- 5. Interactive 3D Cutscene Overlay ----
   const cineEl = document.createElement('section');
   cineEl.id = 'hd-cutscene';
   cineEl.hidden = true;
@@ -256,7 +292,7 @@
     </div>
     <div class="hd-cine-bar bottom">
       <div class="hd-cine-speaker-row">
-        <div class="hd-cine-avatar" id="hd-c-av">AR</div>
+        <div class="hd-cine-avatar" id="hd-c-av"></div>
         <div>
           <div class="hd-cine-speaker" id="hd-c-who">ARJUN</div>
           <div class="hd-cine-sub" id="hd-c-sub">BAY 7</div>
@@ -272,11 +308,9 @@
   `;
   document.body.appendChild(cineEl);
 
-  // ---- 5. Camera Choreography State ----
-  let activeCutscene = null;
-  let cutsceneBeat = 0;
-  let cutsceneDoneCb = null;
-  const camState = { yaw: 0.75, pitch: 0.16, dist: 7.4, height: 1.5, fov: 46, lookY: 0.75 };
+  // ---- 6. Camera Choreography & Environment Controls ----
+  let activeCutscene = null, cutsceneBeat = 0, cutsceneDoneCb = null;
+  const camState = { yaw: 0.78, pitch: 0.14, dist: 7.2, height: 1.55, fov: 44, lookY: 0.72 };
 
   function setCamPreset(mode, instant = false) {
     const presets = {
@@ -288,7 +322,7 @@
     };
     const target = presets[mode] || presets.hero;
     if (window.gsap && !instant) {
-      gsap.to(camState, { ...target, duration: 1.2, ease: 'power3.out' });
+      gsap.to(camState, { ...target, duration: 1.15, ease: 'power3.out' });
     } else {
       Object.assign(camState, target);
     }
@@ -302,10 +336,21 @@
     });
   });
 
+  menuShell.querySelectorAll('[data-env]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      menuShell.querySelectorAll('[data-env]').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      const m = { dusk: [0, 0], day: [1, 0], night: [2, 0.05], storm: [2, 0.95] }[btn.dataset.env] || [0, 0];
+      try {
+        if (typeof tod !== 'undefined' && typeof setTime === 'function') { tod = m[0]; setTime(); }
+        if (typeof skyM !== 'undefined') skyM.uniforms.rain.value = m[1];
+      } catch (_) {}
+    });
+  });
+
   const oldIntro = $('story-intro');
   if (oldIntro) oldIntro.hidden = true;
 
-  // Hide un-ID'd msg & bottom-left hint divs while in menu or cutscene
   function syncLegacyOverlays(hide) {
     try {
       if (typeof msg !== 'undefined' && msg) msg.style.visibility = hide ? 'hidden' : 'visible';
@@ -325,7 +370,7 @@
     if (oldIntro) oldIntro.hidden = true;
     try { locked = true; } catch (_) {}
     menuShell.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('on', b.dataset.cam === 'hero'));
-    setCamPreset('hero', true);
+    setCamPreset('hero');
     if (window.gsap) {
       gsap.fromTo(menuShell.querySelectorAll('.hd-mm-kicker, .hd-mm-title, .hd-mm-sub, .hd-mm-btn'),
         { y: 24, opacity: 0 },
@@ -340,14 +385,13 @@
     syncLegacyOverlays(false);
   }
 
-  // ---- 6. Cutscene Player ----
   function renderCutsceneBeat() {
     if (!activeCutscene) return;
     const beat = activeCutscene.beats[cutsceneBeat];
     const cast = CAST[beat.who] || CAST.AR;
     $('hd-c-id').textContent = activeCutscene.id;
     $('hd-c-title').textContent = activeCutscene.title;
-    $('hd-c-av').textContent = cast.code;
+    $('hd-c-av').innerHTML = cast.svg;
     $('hd-c-av').style.borderColor = cast.color;
     $('hd-c-who').textContent = `${cast.name} · ${cast.role}`;
     $('hd-c-sub').textContent = beat.sub;
@@ -404,9 +448,7 @@
       if (window.sound) window.sound();
       if (act === 'story') {
         hideMenu();
-        playCutscene(0, () => {
-          document.getElementById('story-start')?.click();
-        });
+        playCutscene(0, () => document.getElementById('story-start')?.click());
       } else if (act === 'prologue') {
         hideMenu();
         playCutscene(0, () => showMenu());
@@ -424,12 +466,7 @@
     });
   });
 
-  // ---- 7. In-Race Radio & Ending Cutscene Hooks ----
-  let radioSent = new Set();
-  let lastMissionIdx = -1;
-  window.addEventListener('hd:story-beat', e => {
-    if (e.detail !== undefined) window.HD_ACTIVE_MISSION = e.detail;
-  });
+  // ---- 7. Post-Race Story & Consequence Hooks (Nothing in between races) ----
   window.addEventListener('hd:mission-complete', e => {
     const idx = e.detail?.index;
     if (idx !== undefined && CUTSCENES[idx + 1]) {
@@ -440,29 +477,13 @@
     setTimeout(() => playCutscene(5), 450);
   });
 
-  function showRadioLine(whoCode, line) {
-    const toast = $('story-toast');
-    const cast = CAST[whoCode] || CAST.RG;
-    if (!toast) return;
-    toast.innerHTML = `<small style="color:${cast.color}">${cast.name} · ${cast.role}</small><strong>LIVE TELEMETRY RADIO</strong><div class="radio-caption"><q>“${line}”</q></div>`;
-    toast.classList.remove('show');
-    void toast.offsetWidth;
-    toast.classList.add('show');
-    if (window.gsap) {
-      gsap.fromTo(toast, { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power3.out' });
-    }
-    clearTimeout(window._hdRadioT);
-    window._hdRadioT = setTimeout(() => toast.classList.remove('show'), 5800);
-  }
-
-  // ---- 8. Per-Frame Hook via extras() ----
+  // ---- 8. Per-Frame Camera Hook via extras() ----
   const origExtras = window.extras;
   window.extras = function () {
     if (typeof origExtras === 'function') origExtras();
     if (!hasThree()) return;
 
-    // Keep legacy msg hidden while in menu or cutscene
-    if (!menuShell.hidden || activeCutscene) {
+    if (!landing.hidden || !menuShell.hidden || activeCutscene) {
       syncLegacyOverlays(true);
       const now = performance.now();
       const driftAngle = camState.yaw + Math.sin(now * 0.00025) * 0.14;
@@ -479,25 +500,7 @@
         cam.updateProjectionMatrix();
       }
     }
-
-    if (window.HD_STORY_MODE && !locked && typeof mine !== 'undefined' && typeof pts !== 'undefined') {
-      const missionIdx = Math.min(4, Math.max(0, Number(window.HD_ACTIVE_MISSION ?? 0)));
-      if (missionIdx !== lastMissionIdx) {
-        lastMissionIdx = missionIdx;
-        radioSent.clear();
-      }
-      const prog = ((mine % pts.length) + pts.length) % pts.length / pts.length;
-      const list = IN_RACE_RADIO[missionIdx] || [];
-      for (const item of list) {
-        const key = `${missionIdx}:${item.at}`;
-        if (!radioSent.has(key) && prog >= item.at && prog < item.at + 0.12) {
-          radioSent.add(key);
-          showRadioLine(item.who, item.line);
-        }
-      }
-    }
   };
 
-  setTimeout(showMenu, 120);
-  window.HD_CINEMATICS = { showMenu, hideMenu, playCutscene, setCamPreset, showRadioLine };
+  window.HD_CINEMATICS = { showMenu, hideMenu, playCutscene, setCamPreset };
 })();

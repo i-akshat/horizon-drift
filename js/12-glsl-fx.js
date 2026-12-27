@@ -1,7 +1,19 @@
-// ---- Custom GLSL Shaders, Brake Sparks, Volumetric Searchlights & Speed/Rain Lens FX ----
+// ---- v1.15.0 Custom GLSL Shaders, Car Finish Polish, Brake Sparks, Tyre Spray & Lens FX ----
 (()=>{
   if (typeof THREE === 'undefined' || typeof scene === 'undefined') return;
   const T = THREE, V = T.Vector3;
+
+  // ---- 0. Car Bodywork Clearcoat & Specular Polish ----
+  try {
+    if (typeof paint !== 'undefined' && paint.isMeshPhysicalMaterial) {
+      paint.clearcoat = 1.0;
+      paint.clearcoatRoughness = 0.08;
+      paint.metalness = 0.72;
+      paint.roughness = 0.22;
+      paint.envMapIntensity = 1.45;
+      paint.needsUpdate = true;
+    }
+  } catch (_) {}
 
   // ---- 1. Sweeping Volumetric Gantry Searchlights (GLSL Fresnel Falloff) ----
   const beamMat = new T.ShaderMaterial({
@@ -61,8 +73,8 @@
     });
   }
 
-  // ---- 2. Front-Left Brake Sparks & Ambient Embers Particle System ----
-  const SP_COUNT = 160;
+  // ---- 2. Brake Sparks, Wet Tyre Spray & Ambient Embers Particle System ----
+  const SP_COUNT = 220;
   const spGeo = new T.BufferGeometry();
   const spPos = new Float32Array(SP_COUNT * 3).fill(-999);
   const spCol = new Float32Array(SP_COUNT * 3);
@@ -102,7 +114,7 @@
   fxCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;';
   document.body.appendChild(fxCanvas);
   const fxCtx = fxCanvas.getContext('2d');
-  const drops = Array.from({ length: 70 }, () => ({
+  const drops = Array.from({ length: 75 }, () => ({
     x: Math.random(), y: Math.random(), len: 18 + Math.random() * 34, spd: 0.8 + Math.random() * 0.9
   }));
 
@@ -123,23 +135,23 @@
     const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
     lastT = now;
 
-    // Animate searchlights (stronger at dusk/night)
     const tSec = now * 0.001;
-    const isNightOrDusk = typeof tod !== 'undefined' ? (tod === 2 ? 0.55 : tod === 0 ? 0.34 : 0.08) : 0.32;
+    const isNightOrDusk = typeof tod !== 'undefined' ? (tod === 2 ? 0.58 : tod === 0 ? 0.36 : 0.08) : 0.34;
     beamMat.uniforms.intensity.value = isNightOrDusk;
     for (const s of searchlights) {
       s.mesh.rotation.z = Math.sin(tSec * 0.55 + s.phase) * 0.42;
       s.mesh.rotation.x = Math.PI + Math.cos(tSec * 0.42 + s.phase) * 0.22;
     }
 
-    // Emit front-left brake sparks & ambient embers
+    const rainAmt = typeof skyM !== 'undefined' ? skyM.uniforms.rain.value : 0;
+
     if (typeof car !== 'undefined' && typeof vel !== 'undefined') {
       const spd = Math.hypot(vel.x, vel.z);
       const braking = typeof K !== 'undefined' && K.s && spd > 7;
       const fault = typeof frontLeftBrakeFailed !== 'undefined' && frontLeftBrakeFailed;
       if ((fault && braking) || (typeof brakeTemp !== 'undefined' && brakeTemp > 520 && braking)) {
         const fl = new V(-0.98, 0.28, 1.4).applyMatrix4(car.matrixWorld);
-        const count = fault ? 5 : 2;
+        const count = fault ? 6 : 2;
         for (let n = 0; n < count; n++) {
           emitSpark(
             fl,
@@ -152,14 +164,27 @@
         }
       }
 
-      // Subtle floating workshop/horizon dust motes around the car
+      // Wet tyre spray in rain at speed
+      if (rainAmt > 0.25 && spd > 14) {
+        for (const sx of [-0.95, 0.95]) {
+          const rw = new V(sx, 0.22, -1.45).applyMatrix4(car.matrixWorld);
+          emitSpark(
+            rw,
+            (Math.random() - 0.5) * 2.2 - vel.x * 0.18,
+            0.8 + Math.random() * 2.4,
+            (Math.random() - 0.5) * 2.2 - vel.z * 0.18,
+            0.62, 0.78, 0.92,
+            0.32
+          );
+        }
+      }
+
       if (Math.random() < 0.35) {
         const p = car.position.clone().add(new V((Math.random() - 0.5) * 18, 0.4 + Math.random() * 4.5, (Math.random() - 0.5) * 18));
         emitSpark(p, (Math.random() - 0.5) * 0.8, 0.4 + Math.random() * 0.6, (Math.random() - 0.5) * 0.8, 1.0, 0.68, 0.38, 1.2);
       }
     }
 
-    // Step sparks physics
     for (let i = 0; i < SP_COUNT; i++) {
       if (spLife[i] <= 0) { spPos[i * 3 + 1] = -999; continue; }
       spLife[i] -= dt;
@@ -171,7 +196,6 @@
     spGeo.attributes.position.needsUpdate = true;
     spGeo.attributes.color.needsUpdate = true;
 
-    // Screen-space speed lines & rain lens streaks
     if (fxCtx) {
       const w = fxCanvas.width, h = fxCanvas.height;
       fxCtx.clearRect(0, 0, w, h);
@@ -193,7 +217,6 @@
         }
       }
 
-      const rainAmt = typeof skyM !== 'undefined' ? skyM.uniforms.rain.value : 0;
       if (rainAmt > 0.08) {
         fxCtx.strokeStyle = `rgba(185, 215, 240, ${(rainAmt * 0.24).toFixed(3)})`;
         fxCtx.lineWidth = 1.1;

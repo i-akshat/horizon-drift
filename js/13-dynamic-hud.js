@@ -1,18 +1,33 @@
-// ---- Dynamic Motorsport HUD, 4-Corner Brake Telemetry, Drift Banner & Garage Inspector ----
+// ---- v1.15.0 Dynamic SVG Radial Tachometer, 4-Corner Brake Telemetry, Drift Banner & Garage Inspector ----
 (()=>{
   const $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  // ---- 1. Tachometer & Boost HUD ----
+  // ---- 1. Radial SVG Tachometer & Boost HUD ----
   const tach = document.createElement('div');
   tach.id = 'hd-hud-tach';
   tach.innerHTML = `
-    <div class="hd-tach-top">
-      <div>
-        <div class="hd-tach-speed" id="hd-t-spd">0</div>
-        <div class="hd-tach-unit">KM/H · TELEMETRY</div>
+    <div class="hd-tach-arc-wrap">
+      <svg class="hd-tach-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="hdRpmGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="65%" stop-color="#f3b56c"/>
+            <stop offset="100%" stop-color="#ef4444"/>
+          </linearGradient>
+        </defs>
+        <circle class="hd-tach-bg" cx="32" cy="32" r="26"/>
+        <circle class="hd-tach-fg" id="hd-t-arc" cx="32" cy="32" r="26"/>
+      </svg>
+      <div style="flex:1">
+        <div class="hd-tach-top">
+          <div>
+            <div class="hd-tach-speed" id="hd-t-spd">0</div>
+            <div class="hd-tach-unit">KM/H · TELEMETRY</div>
+          </div>
+          <div class="hd-tach-gear" id="hd-t-gear">N</div>
+        </div>
       </div>
-      <div class="hd-tach-gear" id="hd-t-gear">N</div>
     </div>
     <div class="hd-tach-bars">
       <div class="hd-bar-row hd-bar-rpm"><span>RPM</span><i><b id="hd-t-rpm"></b></i></div>
@@ -96,9 +111,9 @@
   window.extras = function () {
     if (typeof prevExtras === 'function') prevExtras();
 
-    const inMenu = ($('hd-menu-shell') && !$('hd-menu-shell').hidden) || ($('hd-cutscene') && !$('hd-cutscene').hidden);
-    tach.style.display = inMenu ? 'none' : '';
-    brakeBox.style.display = inMenu ? 'none' : '';
+    const inOverlay = document.body.classList.contains('hd-in-menu') || document.body.classList.contains('hd-in-cutscene');
+    tach.style.display = inOverlay ? 'none' : '';
+    brakeBox.style.display = inOverlay ? 'none' : '';
 
     if (typeof vel === 'undefined' || typeof yaw === 'undefined') return;
     const fwX = Math.sin(yaw), fwZ = Math.cos(yaw);
@@ -106,7 +121,6 @@
     const lv = Math.abs(vel.x * fwZ - vel.z * fwX);
     const kmh = Math.round(Math.hypot(vel.x, vel.z) * 3.6);
 
-    // Gear & RPM calculation
     const absS = Math.abs(sv);
     const gearIdx = absS < 1.2 ? 0 : Math.min(6, Math.floor(absS / 15) + 1);
     const gearSpan = gearIdx === 0 ? 0 : (absS - (gearIdx - 1) * 15) / 15;
@@ -115,10 +129,11 @@
     $('hd-t-spd').textContent = kmh;
     $('hd-t-gear').textContent = sv < -1 ? 'R' : gearIdx === 0 ? 'N' : String(gearIdx);
     $('hd-t-rpm').style.width = `${rpmPct.toFixed(0)}%`;
+    const arcEl = $('hd-t-arc');
+    if (arcEl) arcEl.style.strokeDasharray = `${(rpmPct / 100 * 148).toFixed(1)} 200`;
     const nosPct = typeof nitro !== 'undefined' ? clamp(nitro * 100, 0, 100) : 100;
     $('hd-t-nos').style.width = `${nosPct.toFixed(0)}%`;
 
-    // 4-Corner Brake Temp & Fault Telemetry
     const bTemp = typeof brakeTemp !== 'undefined' ? brakeTemp : 24;
     const tTemp = typeof tireTemp !== 'undefined' ? tireTemp : 24;
     const fault = typeof frontLeftBrakeFailed !== 'undefined' && frontLeftBrakeFailed;
@@ -140,9 +155,8 @@
     setCell('hd-bt-rl', rlTemp, false);
     setCell('hd-bt-rr', rrTemp, false);
 
-    // Drift Angle Banner
     const angle = Math.round(Math.atan2(lv, Math.max(1, Math.abs(sv))) * (180 / Math.PI));
-    const isDrifting = !inMenu && absS > 10 && lv > 3.5 && angle > 8;
+    const isDrifting = !inOverlay && absS > 10 && lv > 3.5 && angle > 8;
     if (isDrifting) {
       const score = typeof drift !== 'undefined' ? Math.round(drift) : 0;
       driftBanner.textContent = `${angle}° DRIFT  ·  ${score} PTS`;
