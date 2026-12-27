@@ -144,19 +144,19 @@
   document.body.appendChild(landing);
 
   let landingTimer = 0;
-  const landingShots = ['plant', 'hero', 'bracket'];
+  const landingShots = ['hero', 'plant', 'chase'];
   let landingShotIdx = 0;
   function revealLanding() {
     landing.hidden = false;
     document.body.classList.add('hd-in-menu');
     syncLegacyOverlays(true);
-    setCamPreset('plant', true);
+    setCamPreset('hero', true);
     clearInterval(landingTimer);
     landingTimer = setInterval(() => {
       if (landing.hidden) { clearInterval(landingTimer); return; }
       landingShotIdx = (landingShotIdx + 1) % landingShots.length;
       setCamPreset(landingShots[landingShotIdx]);
-    }, 4200);
+    }, 4500);
     if (window.gsap) {
       gsap.fromTo(landing.querySelectorAll('.hd-land-eyebrow, .hd-land-title, .hd-land-copy, .hd-land-cta-row'),
         { y: 28, opacity: 0 },
@@ -179,7 +179,7 @@
   menuShell.hidden = true;
   menuShell.innerHTML = `
     <div class="hd-mm-top">
-      <div class="hd-mm-live-pill"><i></i><span>LIVE ENGINE · VANGUARD PLANT 4 / BAY 7</span></div>
+      <div class="hd-mm-live-pill"><i></i><span>LIVE ENGINE · VANGUARD PLANT 4</span><span class="hd-eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
       <div id="hd-mm-clock">16:15:00 · HOMOLOGATION WINDOW OPEN</div>
     </div>
     <div class="hd-mm-body">
@@ -375,11 +375,24 @@
     } catch (_) {}
   }
 
+  function syncSectorStrip() {
+    let completed = 0, aborted = false;
+    try {
+      const raw = JSON.parse(localStorage.getItem('hd-campaign-v1') || 'null');
+      if (raw && typeof raw.completed === 'number') { completed = raw.completed; aborted = !!raw.aborted; }
+    } catch (_) {}
+    menuShell.querySelectorAll('.hd-mm-sectors span').forEach((el, idx) => {
+      const st = idx < completed ? 'done' : (aborted && idx === 4) ? 'aborted' : idx === completed ? 'current' : 'upcoming';
+      el.dataset.state = st;
+    });
+  }
+
   function showMenu() {
     menuShell.hidden = false;
     document.body.classList.add('hd-in-menu');
     document.body.classList.remove('hd-in-cutscene');
     syncLegacyOverlays(true);
+    syncSectorStrip();
     if (oldIntro) oldIntro.hidden = true;
     try { locked = true; } catch (_) {}
     menuShell.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('on', b.dataset.cam === 'hero'));
@@ -483,10 +496,73 @@
     });
   });
 
-  // ---- 7. Escape closes open modals cleanly ----
+  // ---- 7. Campaign Save Progress, Escape Modal & Presentation Flag ----
+  window.addEventListener('hd:mission-complete', e => {
+    try {
+      const idx = Number(e.detail?.index ?? 0);
+      localStorage.setItem('hd-campaign-v1', JSON.stringify({ completed: Math.min(5, idx + 1), aborted: false }));
+    } catch (_) {}
+  });
+  window.addEventListener('hd:story-finish', e => {
+    try {
+      localStorage.setItem('hd-campaign-v1', JSON.stringify({ completed: e.detail?.aborted ? 4 : 5, aborted: !!e.detail?.aborted }));
+    } catch (_) {}
+  });
+  window.addEventListener('hd:campaign-replay', () => {
+    try { localStorage.setItem('hd-campaign-v1', JSON.stringify({ completed: 0, aborted: false })); } catch (_) {}
+  });
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && !modalPanel.hidden) modalPanel.hidden = true;
   });
+  window.HD_PRESENTATION_ACTIVE = () => !landing.hidden || !menuShell.hidden || !!activeCutscene;
+
+  // ---- 8. Studio Spotlight Cursor & Scramble Micro-Interactions ----
+  const scrambleText = (el, finalStr) => {
+    if (!el || localStorage.getItem('hd-reduced') === '1') return;
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·';
+    let step = 0;
+    const iv = setInterval(() => {
+      step += 2;
+      el.textContent = finalStr.split('').map((c, i) => (i < step || c === ' ' || c === '·') ? c : chars[(Math.random() * chars.length) | 0]).join('');
+      if (step >= finalStr.length) { el.textContent = finalStr; clearInterval(iv); }
+    }, 22);
+  };
+
+  menuShell.querySelectorAll('.hd-mm-btn').forEach(btn => {
+    btn.addEventListener('pointermove', e => {
+      const r = btn.getBoundingClientRect();
+      btn.style.setProperty('--mx', `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`);
+      btn.style.setProperty('--my', `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`);
+    });
+  });
+
+  const landBtn = $('hd-land-enter');
+  if (landBtn) {
+    landBtn.addEventListener('pointermove', e => {
+      if (localStorage.getItem('hd-reduced') === '1') return;
+      const r = landBtn.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) * 0.08;
+      const dy = (e.clientY - (r.top + r.height / 2)) * 0.14;
+      landBtn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    });
+    landBtn.addEventListener('pointerleave', () => { landBtn.style.transform = ''; });
+  }
+
+  // Live perf readout in menu clock
+  setInterval(() => {
+    const clk = $('hd-mm-clock');
+    if (!clk || menuShell.hidden) return;
+    const p = window.HD_PERF;
+    clk.textContent = p && p.fps ? `16:15:00 · ${p.fps} FPS · ${p.drawCalls} DRAWS` : '16:15:00 · HOMOLOGATION WINDOW OPEN';
+  }, 1000);
+
+  // Scramble title kicker on menu entry
+  const origShowMenu = showMenu;
+  showMenu = function () {
+    origShowMenu();
+    const k = menuShell.querySelector('.hd-mm-kicker');
+    if (k) scrambleText(k, 'PROJECT KESTREL #04 · THE LAST SIGNAL');
+  };
 
   // ---- 8. Per-Frame Camera Hook via extras() ----
   const origExtras = window.extras;

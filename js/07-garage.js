@@ -95,7 +95,7 @@ window.HD_GARAGE={lockForStory(){selectStoryCar();ui.hidden=true;btn.disabled=tr
 addEventListener('keydown',e=>{if(e.key.toLowerCase()=='q'&&!e.repeat)toggle();if(e.key=='Escape'&&!ui.hidden)closeGarage()});
 pick(savedIndex())})();
 let last=performance.now();
-begin=mine;R.setAnimationLoop(now=>{const dt=Math.min((now-last)/1000,.04);last=now;if(paused)return;U.time.value=now/1000;drive(dt,now);clip(pos.x,pos.z);extras();race(dt,now);game(dt);wheelM.rotation.z=-steer*1.4;headM.rotation.y=steer*.5;
+begin=mine;R.setAnimationLoop(now=>{const dt=Math.min((now-last)/1000,.04);last=now;const livePresentation=window.HD_PRESENTATION_ACTIVE&&window.HD_PRESENTATION_ACTIVE();if(paused&&!livePresentation)return;U.time.value=now/1000;if(!paused){drive(dt,now);clip(pos.x,pos.z);extras();race(dt,now);game(dt);wheelM.rotation.z=-steer*1.4;headM.rotation.y=steer*.5;}else{clip(pos.x,pos.z);extras();}
 sky.position.copy(cam.position);sun.target.position.copy(pos);sun.position.copy(pos).addScaledVector(U.sunD.value,120);
 cam.updateMatrixWorld();U.sunV.value.copy(U.sunD.value).transformDirection(cam.matrixWorldInverse);
 ext();ext2();ext3();ext6();ext4();ext5();if((RF^=1)||fog.uniforms.hq.value)reflect();R.setRenderTarget(main);R.render(scene,cam);

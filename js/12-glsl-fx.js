@@ -126,7 +126,24 @@
   resizeFx();
   addEventListener('resize', resizeFx);
 
-  // ---- 4. Per-Frame Update Hook ----
+  // ---- 4. WebGL Context Loss Recovery & Live Renderer Perf Telemetry ----
+  const perfStats = { fps: 0, frameTimeMs: 0, drawCalls: 0, triangles: 0, geometries: 0, textures: 0, pixelRatio: 1 };
+  let perfFrames = 0, perfT0 = performance.now();
+  window.HD_PERF = perfStats;
+
+  if (typeof R !== 'undefined' && R.domElement) {
+    R.domElement.addEventListener('webglcontextlost', e => {
+      e.preventDefault();
+      console.warn('[HD] WebGL context lost — pausing simulation until restored');
+      try { paused = true; } catch (_) {}
+    });
+    R.domElement.addEventListener('webglcontextrestored', () => {
+      console.info('[HD] WebGL context restored');
+      try { if (typeof size === 'function') size(); } catch (_) {}
+    });
+  }
+
+  // ---- 5. Per-Frame Update Hook ----
   let lastT = performance.now(), lastGear = 0, shiftFlash = 0;
   const prevExtras = window.extras;
   window.extras = function () {
@@ -134,6 +151,21 @@
     const now = performance.now();
     const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
     lastT = now;
+
+    perfFrames++;
+    if (now - perfT0 >= 1000) {
+      perfStats.fps = Math.round(perfFrames * 1000 / (now - perfT0));
+      perfStats.frameTimeMs = +(1000 / Math.max(1, perfStats.fps)).toFixed(1);
+      if (typeof R !== 'undefined' && R.info) {
+        perfStats.drawCalls = R.info.render.calls;
+        perfStats.triangles = R.info.render.triangles;
+        perfStats.geometries = R.info.memory.geometries;
+        perfStats.textures = R.info.memory.textures;
+        perfStats.pixelRatio = R.getPixelRatio();
+      }
+      perfFrames = 0;
+      perfT0 = now;
+    }
 
     // Exhaust upshift backfire flash
     if (typeof vel !== 'undefined' && typeof flames !== 'undefined' && typeof locked !== 'undefined' && !locked) {

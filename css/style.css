@@ -839,3 +839,86 @@ body[data-hud="minimal"] #hd-race-pill { display:none !important; }
 /* Ensure #mission-board sits cleanly above in-race HUD and music button */
 #mission-board { z-index:50 !important; }
 #hd-to-menu { z-index:48 !important; }
+
+/* Dynamic 5-Sector Strip States & Mobile Brake Fault Indicator */
+.hd-mm-sectors span[data-state="done"] { border-top-color:var(--hd-ok); color:#a7f3d0; background:rgba(52,211,153,0.1); }
+.hd-mm-sectors span[data-state="current"] { border-top-color:var(--hd-accent); color:#fff; background:rgba(255,87,51,0.18); }
+.hd-mm-sectors span[data-state="aborted"] { border-top-color:var(--hd-danger); color:#fca5a5; }
+.hd-mm-sectors span[data-state="upcoming"] { border-top-color:rgba(255,255,255,0.2); color:#94a3b8; }
+
+#hd-mobile-fault {
+  display:none;
+  position:fixed;
+  top:calc(54px + env(safe-area-inset-top, 0px));
+  left:50%;
+  transform:translateX(-50%);
+  z-index:8;
+  padding:5px 12px;
+  font-family:var(--hd-font-mono);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:0.14em;
+  border:1px solid var(--hd-danger);
+  background:rgba(127,29,29,0.88);
+  color:#fecaca;
+  pointer-events:none;
+}
+#hd-mobile-fault.warn { border-color:var(--hd-amber); background:rgba(120,53,15,0.85); color:#fde68a; }
+@media(max-width:600px){
+  #hd-mobile-fault:not([hidden]) { display:block; }
+}
+
+/* ---- STUDIO-GRADE UI/UX POLISH (SPOTLIGHT, MAGNETIC, CHAMFER, GRAIN) ---- */
+/* Subtle atmospheric film grain on overlays */
+#hd-landing-hero::after, #hd-menu-shell::after {
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:0.035;
+  background-image:radial-gradient(rgba(255,255,255,0.6) 1px, transparent 0);
+  background-size:3px 3px;
+  z-index:0;
+}
+#hd-landing-hero > *, #hd-menu-shell > * { position:relative; z-index:1; }
+
+/* Spotlight cursor glow on menu buttons (Aceternity / 21st.dev style) */
+.hd-mm-btn {
+  background:radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), rgba(255,87,51,0.16), transparent 70%), rgba(10,16,24,0.8) !important;
+  clip-path:polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+}
+.hd-mm-btn.primary {
+  background:radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.22), transparent 65%), linear-gradient(95deg, #e94c2b, #ff6b42) !important;
+}
+
+/* Editorial hairline & chamfered mission/garage cards */
+.mission-panel, #garage {
+  clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  border-color:rgba(255,255,255,0.14) !important;
+}
+.hd-mm-cam-pills button {
+  transition:all .18s cubic-bezier(.22,1,.36,1);
+}
+.hd-mm-cam-pills button:hover {
+  border-color:rgba(255,255,255,0.45);
+  color:#fff;
+  transform:translateY(-1px);
+}
+
+/* Live Soundtrack Equalizer in Menu Header */
+.hd-eq {
+  display:inline-flex;
+  align-items:flex-end;
+  gap:2px;
+  height:11px;
+  margin-left:6px;
+}
+.hd-eq i {
+  display:block;
+  width:2px;
+  background:var(--hd-amber);
+  animation:hdEq 0.75s ease-in-out infinite alternate;
+}
+.hd-eq i:nth-child(2) { animation-delay:0.18s; }
+.hd-eq i:nth-child(3) { animation-delay:0.36s; }
+@keyframes hdEq { from{height:3px;opacity:.5} to{height:11px;opacity:1} }

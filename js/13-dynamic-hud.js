@@ -58,8 +58,13 @@
 
   const racePill = document.createElement('div');
   racePill.id = 'hd-race-pill';
-  racePill.innerHTML = `<b id="hd-rp-pos">P1 / 12</b><span>·</span><span id="hd-rp-mode">SECTOR 01 / 05</span><span id="hd-rp-elena" class="elena"></span><span>·</span><span id="hd-rp-cam">LOW CHASE</span>`;
+  racePill.innerHTML = `<b id="hd-rp-pos">P1 / 12</b><span>·</span><span id="hd-rp-mode">SECTOR 01 / 05</span><span id="hd-rp-elena" class="elena"></span><span id="hd-rp-drift"></span><span>·</span><span id="hd-rp-cam">LOW CHASE</span>`;
   document.body.appendChild(racePill);
+
+  const mobFault = document.createElement('div');
+  mobFault.id = 'hd-mobile-fault';
+  mobFault.hidden = true;
+  document.body.appendChild(mobFault);
 
   // ---- 4. Garage Camera Presets & Live Engine Rev ----
   const garageEl = $('garage');
@@ -141,6 +146,8 @@
       }
       const camNames = ['LOW CHASE', 'FAR CHASE', 'HOOD CAM', 'ROOF CAM'];
       $('hd-rp-cam').textContent = camNames[typeof view !== 'undefined' ? view : 0] || 'LOW CHASE';
+      const dScore = typeof drift !== 'undefined' ? Math.round(drift) : 0;
+      $('hd-rp-drift').textContent = dScore > 0 ? `· ${dScore} PTS` : '';
     }
 
     if (typeof vel === 'undefined' || typeof yaw === 'undefined') return;
@@ -162,15 +169,16 @@
     const nosPct = typeof nitro !== 'undefined' ? clamp(nitro * 100, 0, 100) : 100;
     $('hd-t-nos').style.width = `${nosPct.toFixed(0)}%`;
 
-    const bTemp = typeof brakeTemp !== 'undefined' ? brakeTemp : 24;
+    // Real 4-wheel brake thermal telemetry
     const tTemp = typeof tireTemp !== 'undefined' ? tireTemp : 24;
-    const fault = typeof frontLeftBrakeFailed !== 'undefined' && frontLeftBrakeFailed;
     $('hd-bt-tire').textContent = `TYRE ${Math.round(tTemp)}°C`;
 
-    const flTemp = fault ? Math.max(760, Math.round(bTemp * 1.35)) : Math.round(bTemp * 1.06);
-    const frTemp = Math.round(bTemp * 1.02);
-    const rlTemp = Math.round(bTemp * 0.84);
-    const rrTemp = Math.round(bTemp * 0.84);
+    const has4W = typeof brakes !== 'undefined';
+    const fault = typeof frontLeftBrakeFailed !== 'undefined' && frontLeftBrakeFailed;
+    const flTemp = has4W ? Math.round(brakes.fl.temp) : 24;
+    const frTemp = has4W ? Math.round(brakes.fr.temp) : 24;
+    const rlTemp = has4W ? Math.round(brakes.rl.temp) : 24;
+    const rrTemp = has4W ? Math.round(brakes.rr.temp) : 24;
 
     const setCell = (id, val, isFault) => {
       const el = $(id);
@@ -182,6 +190,16 @@
     setCell('hd-bt-fr', frTemp, false);
     setCell('hd-bt-rl', rlTemp, false);
     setCell('hd-bt-rr', rrTemp, false);
+
+    // Mobile brake fault/overheat indicator
+    const maxB = Math.max(flTemp, frTemp, rlTemp, rrTemp);
+    if (!inOverlay && (fault || maxB > 450)) {
+      mobFault.hidden = false;
+      mobFault.textContent = fault ? `FL BRAKE FAULT · ${flTemp}°C` : `BRAKE TEMP HIGH · ${maxB}°C`;
+      mobFault.className = fault ? 'fault' : 'warn';
+    } else {
+      mobFault.hidden = true;
+    }
 
     const angle = Math.round(Math.atan2(lv, Math.max(1, Math.abs(sv))) * (180 / Math.PI));
     const isDrifting = !inOverlay && absS > 10 && lv > 3.5 && angle > 8;
