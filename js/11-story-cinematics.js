@@ -337,6 +337,7 @@
   const camState = { yaw: 0.78, pitch: 0.14, dist: 7.2, height: 1.55, fov: 44, lookY: 0.72 };
 
   function setCamPreset(mode, instant = false) {
+    try { if (typeof oy !== 'undefined') oy = 0; if (typeof op !== 'undefined') op = 0; if (typeof zoom !== 'undefined') zoom = 1; } catch (_) {}
     const presets = {
       hero:    { yaw: 0.78, pitch: 0.14, dist: 7.2, height: 1.55, fov: 44, lookY: 0.72 },
       bracket: { yaw: -1.18, pitch: 0.06, dist: 3.1, height: 0.62, fov: 36, lookY: 0.45 },
@@ -637,14 +638,19 @@
     if (!landing.hidden || !menuShell.hidden || activeCutscene) {
       syncLegacyOverlays(true);
       const now = performance.now();
-      const driftAngle = camState.yaw + Math.sin(now * 0.00025) * 0.14;
+      const extraYaw = (!activeCutscene && typeof oy !== 'undefined') ? oy : 0;
+      const extraPitch = (!activeCutscene && typeof op !== 'undefined') ? op : 0;
+      const zMul = (!activeCutscene && typeof zoom !== 'undefined') ? zoom : 1;
+      const driftAngle = camState.yaw + extraYaw + Math.sin(now * 0.00025) * 0.14;
       const cy = typeof yaw !== 'undefined' ? yaw : 0;
       const a = cy + driftAngle;
+      const d = camState.dist * zMul;
       cam.position.set(
-        pos.x + Math.sin(a) * camState.dist,
-        pos.y + camState.height + Math.sin(now * 0.0006) * 0.08,
-        pos.z + Math.cos(a) * camState.dist
+        pos.x + Math.sin(a) * d,
+        Math.max(pos.y + 0.45, pos.y + camState.height + extraPitch * 3.2 + Math.sin(now * 0.0006) * 0.08),
+        pos.z + Math.cos(a) * d
       );
+      cam.up.set(0, 1, 0);
       cam.lookAt(pos.x, pos.y + camState.lookY, pos.z);
       if (Math.abs(cam.fov - camState.fov) > 0.2) {
         cam.fov = camState.fov;

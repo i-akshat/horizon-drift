@@ -54,12 +54,12 @@ document.querySelector('#spd b').textContent=Math.round(Math.abs(s)*3.6);
 if(!drag&&now-dragT>1800){oy*=Math.exp(-dt*3.2);op*=Math.exp(-dt*3.2)}
 const speed=Math.abs(s),targetYaw=yaw+oy,yawDelta=Math.atan2(Math.sin(targetYaw-camYaw),Math.cos(targetYaw-camYaw));camYaw+=yawDelta*(1-Math.exp(-dt*(drag?10:5.5)));
 const cf=new V(Math.sin(camYaw),0,Math.cos(camYaw)),cr=new V(cf.z,0,-cf.x);
-const baseDist=[6.6,13.5,-0.35,1.6][view],dist=view===0?baseDist+Math.min(2.2,speed*.025):baseDist,up=[2.25,5.4,1.38,2.15][view],lookAhead=[12,8,24,18][view],lookY=[.95,1.15,1.18,1.35][view];
+const baseDist=[6.6,13.5,-0.35,1.6][view],dist=(view===0?baseDist+Math.min(2.2,speed*.025):baseDist)*(view<2?zoom:1),up=[2.25,5.4,1.38,2.15][view],lookAhead=[12,8,24,18][view],lookY=[.95,1.15,1.18,1.35][view];
 const latSwing=view<2?T.MathUtils.clamp(-l*.055,-1.1,1.1):0;
 const want=pos.clone().addScaledVector(cf,-dist*Math.cos(op)).addScaledVector(cr,latSwing);
 want.y=Math.max(pos.y+up+dist*Math.sin(op),height(want.x,want.z)+1.3,.75);
 cam.position.lerp(want,1-Math.exp(-dt*(view>=2?15:drag?9:7.5)));
-cam.lookAt(pos.clone().addScaledVector(cf,lookAhead).add(new V(0,lookY-(view>=2?op*5:0),0)));
+cam.up.set(0,1,0);cam.lookAt(pos.clone().addScaledVector(cf,lookAhead).add(new V(0,lookY-(view>=2?op*5:0),0)));
 if(view===0)cam.rotateZ(T.MathUtils.clamp(-steer*.018-l*.0015,-.045,.045));
 if(Math.abs(cam.fov-camFov)>8)camFov=cam.fov;const targetFov=62+Math.min(speed,90)*.18+(boost?3.5:0);camFov+=(targetFov-camFov)*(1-Math.exp(-dt*3.2));if(Math.abs(cam.fov-camFov)>.15){cam.fov=camFov;cam.updateProjectionMatrix()}}
 

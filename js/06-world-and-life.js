@@ -377,7 +377,7 @@ return()=>{
  if(windNode&&au){const ct=au.currentTime,tg=(window.HD_AUDIO?.muted||paused)?0:CL(speed*.0015,0,.13)+wxRain*.07+wx*.02;
   windNode.g.gain.setTargetAtTime(tg,ct,.12);windNode.fl.frequency.setTargetAtTime(240+speed*3.4+wx*320,ct,.12)}
  // cinematic broadcast cameras
- if(cine&&!photo6){cineT-=dt;const cd0=cineCams[cineIdx].distanceToSquared(pos);
+ if(cine&&!photo6&&!(window.HD_PRESENTATION_ACTIVE&&window.HD_PRESENTATION_ACTIVE())){cineT-=dt;const cd0=cineCams[cineIdx].distanceToSquared(pos);
   if(cineT<0||cd0<180||cd0>4900){const ni=Math.floor(nearest()/30);let best=-1,bd=1e18;
    for(const off of[1,2,0,3,19]){const ci=(ni+off)%cineCams.length,d=cineCams[ci].distanceToSquared(pos);if(d>180&&d<bd){bd=d;best=ci}}
    if(best>=0)cineIdx=best;cineT=4}
