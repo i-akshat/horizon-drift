@@ -83,7 +83,7 @@ const hull=M(box(1.4,.6,4),std(0x7a3b1d,.2,.5),14),sails=M(sail,std(0xf4efe4,0,.
 const arms=M(new T.CylinderGeometry(.055,.08,.55,6).translate(0,.27,0),white,crowd.length*2,false);arms.count=crowd.length*2;{const c=new T.Color();for(let i=0;i<arms.count;i++){ppl.getColorAt(i>>1,c);arms.setColorAt(i,c)}}
 const flash=M(new T.SphereGeometry(.09,6,4),glow(14,14,16),12,false);flash.count=12;
 const pts3=(n,size)=>{const g=new T.BufferGeometry(),p=new Float32Array(n*3).fill(-999);g.setAttribute('position',new T.BufferAttribute(p,3));const m=new T.PointsMaterial({size,color:0xffffff,map:paintTex(64,64,c=>{const q=c.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.35,'#fffa');q.addColorStop(1,'#fff0');c.fillStyle=q;c.fillRect(0,0,64,64)}),blending:T.AdditiveBlending,transparent:true,depthWrite:false}),o=new T.Points(g,m);o.frustumCulled=false;scene.add(o);return{g,p,m,o}};
-const fw=pts3(240,2.2),ff=pts3(160,.22),home=side(20,0).p;ff.m.color.setRGB(3,4,.6);
+const fw=pts3(240,2.2),ff=pts3(160,.07),home=side(20,0).p;ff.m.color.setRGB(3,4,.6);
 let fr=0,t0=0,auto=true;addEventListener('keydown',e=>{if(e.key.toLowerCase()=='x')auto=false});
 return()=>{const t=U.time.value,v=new V();if(auto){const now=performance.now();if(!t0)t0=now;if(++fr>=20&&now-t0>4000){if(fr*1000/(now-t0)<32)fog.uniforms.hq.value=0;auto=false}}
 balloons.forEach(g=>{const d=g.userData,an=d.a+t*.008;g.position.set(Math.cos(an)*d.r,d.y+Math.sin(t*.3+d.a)*3,Math.sin(an)*d.r)});
@@ -197,11 +197,11 @@ function points6(N,size,opacity,add){const g=new T.BufferGeometry(),p=new Float3
  g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,3));
  const m=new T.PointsMaterial({size,map:soft6,transparent:true,opacity,depthWrite:false,vertexColors:true,blending:add?T.AdditiveBlending:T.NormalBlending});
  const o=new T.Points(g,m);o.frustumCulled=false;scene.add(o);return{g,p,c,m,o,v:new Float32Array(N*3),age:new Float32Array(N).fill(99),life:new Float32Array(N).fill(1),ph:new Float32Array(N)}}
-const vort6=points6(220,.32,.5,true);let vortHead=0,vortAcc=0;
-const spray6=points6(650,.5,.5,false);let sprayHead=0,sprayAcc=0;
+const vort6=points6(220,.2,.5,true);let vortHead=0,vortAcc=0;
+const spray6=points6(650,.3,.5,false);let sprayHead=0,sprayAcc=0;
 const mote6=(()=>{const N=350,g=new T.BufferGeometry(),p=new Float32Array(N*3),off=new Float32Array(N*3);
  for(let i=0;i<N*3;i++)off[i]=(Math.random()-.5)*70;g.setAttribute('position',new T.BufferAttribute(p,3));
- const m=new T.PointsMaterial({size:.16,map:soft6,color:0xcfd8e8,transparent:true,opacity:.3,depthWrite:false,blending:T.AdditiveBlending});
+ const m=new T.PointsMaterial({size:.07,map:soft6,color:0xcfd8e8,transparent:true,opacity:.12,depthWrite:false,blending:T.AdditiveBlending});
  const o=new T.Points(g,m);o.frustumCulled=false;scene.add(o);return{g,p,off,m}})();
 // ---- boids flock ----
 const BN6=30,birdGeo6=new T.BufferGeometry();
@@ -332,7 +332,7 @@ return()=>{
    x=cx+(((x-cx)%70+105)%70)-35;z=cz+(((z-cz)%70+105)%70)-35;
    const y=cy+(((mote6.off[i*3+1]+Math.sin(t*.5+i)*2-cy)%36+54)%36)-18;
    mote6.p.set([x,Math.max(y,height(x,z)+.4),z],i*3)}
-  mote6.g.attributes.position.needsUpdate=true;mote6.m.opacity=.1+dayF*.22+wxRain*.12}
+  mote6.g.attributes.position.needsUpdate=true;mote6.m.opacity=.03+dayF*.08+wxRain*.05}
  // headlight beams, brake glow, shock diamonds, vapor cone boost
  hlMat6.uniforms.op.value=nightF*(.07+.15*wxRain+.1*wx)+duskF*(1-dayF)*.04;
  const boostNow=K.shift&&K.w&&nitro>.03&&!locked;

@@ -174,6 +174,7 @@ extras=function(){
  baseExtras();
  const now=performance.now(),dt=clamp((now-lastT)/1000,.0005,.05);lastT=now;
  if(cineActive)cineFrame(now);else if(menuState=='menu')menuOrbit(now);
+ try{const ge=document.getElementById('garage');if(ge&&ge.hidden)car.visible=true}catch(_){}
  if(optReduced){try{shake=0;comp.uniforms.spd.value=0}catch(_){}}
  else if(typeof opt!='undefined'&&opt.shake!=1){try{shake=Math.min(1,shake*opt.shake)}catch(_){}}
  pauseBtnTick();
@@ -293,5 +294,60 @@ const redBox=document.getElementById('hd-o-reduced');if(redBox)redBox.addEventLi
 applyOpt();
 // paint sheen: raise env reflection on the visible story car bodywork
 try{body.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshPhysicalMaterial&&o.visible){o.material.envMapIntensity=1.25}})}catch(_){}
+/* ---------- garage identity: single visible body variant + per-car livery (fixes overlap glitch) ---------- */
+function enforceSingleBody(){
+ try{
+  const bodies=[];
+  body.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry.type=='BufferGeometry'){
+   o.geometry.computeBoundingBox();const s=o.geometry.boundingBox.getSize(new T.Vector3());
+   if(s.z>4&&s.x>2)bodies.push(o)}});
+  const withPaint=bodies.filter(o=>o.material===paint);
+  const keep=withPaint.length?withPaint[0]:bodies[bodies.length-1];
+  bodies.forEach(o=>{if(o!==keep)o.visible=false});
+  // seat the glasshouse canopy onto the kept body (upstream setStyle floats it ~0.7m high on some styles)
+  try{const pb=new T.Box3().setFromObject(keep);
+   for(let iter=0;iter<2;iter++)
+   car.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry.type=='BufferGeometry'&&o.material!==paint&&o.material.transparent){
+    const cb=new T.Box3().setFromObject(o);const cc=cb.getCenter(new T.Vector3()),cs=cb.getSize(new T.Vector3());
+    if(cs.z>2&&cs.z<3.8&&cs.x>1.2){o.position.y+=(pb.max.y+cs.y/2-.18-cc.y)}}});
+  }catch(_){}
+ }catch(_){}
+}
+const accentMat=new T.MeshStandardMaterial({color:0xd71920,metalness:.65,roughness:.32});
+try{for(const sx of[-1,1]){const strip=new T.Mesh(new T.BoxGeometry(.05,.11,2.7),accentMat);strip.position.set(sx*1.14,.34,-.1);body.add(strip)}}catch(_){}
+const hubMats=[];
+try{const wheelList=(window.HD_CAR_SHAPE&&window.HD_CAR_SHAPE.wheels)||(typeof wheels!='undefined'?wheels:[]);
+ for(const w of wheelList){const grp=w.w||w;grp.traverse(o=>{if(o.isMesh&&o.geometry.type=='CylinderGeometry'&&o.geometry.parameters&&o.geometry.parameters.radiusTop<.13){
+  if(!o.material.userData.hdClone){o.material=o.material.clone();o.material.userData.hdClone=true}hubMats.push(o.material)}})}
+}catch(_){}
+function redrawRoundel(num){
+ try{body.traverse(o=>{if(o.isMesh&&o.geometry.type=='PlaneGeometry'&&o.material.map&&o.material.transparent){
+  o.position.y=.60;o.position.z=-.25;o.scale.setScalar(.88);
+  const tex=o.material.map,img=tex.image,g=img.getContext('2d');
+  g.clearRect(0,0,256,256);g.beginPath();g.arc(128,128,112,0,7);g.fillStyle='#e8e9ea';g.fill();
+  g.lineWidth=10;g.strokeStyle='#14181d';g.stroke();g.fillStyle='#14181d';g.font='italic 800 118px sans-serif';g.textAlign='center';g.fillText(num,128,168);
+  tex.needsUpdate=true}})}catch(_){}
+}
+function applyCarIdentity(c){
+ if(!c)return;
+ try{
+  let h=0;const nm=(c.name||'CAR')+'';for(const ch of nm)h=(h*31+ch.charCodeAt(0))>>>0;
+  const col=new T.Color().setHSL((h%360)/360,.78,.52);
+  accentMat.color.copy(col);
+  hubMats.forEach(m=>{m.color.copy(col).lerp(new T.Color(0xffffff),.25)});
+  body.position.y=((h%100)/100-.4)*.07;
+  let num=null;try{const bs=[...document.querySelectorAll('#garage .list button')];const bi=bs.findIndex(b=>b.classList.contains('on'));if(bi>=0)num=String(bi+1).padStart(2,'0')}catch(_){}
+  redrawRoundel(/kestrel/i.test(nm)?'04':(num||String(h%46+1).padStart(2,'0')));
+ }catch(_){}
+}
+addEventListener('hd:car-change',e=>{enforceSingleBody();applyCarIdentity(e.detail||window.CAR)});
+// Upstream garage freezes the whole loop (paused=true) which leaves a stale world frame
+// behind the panel. The garage only opens at the stationary grid (HD_RACE_ACTIVE guard),
+// so keep rendering while it's open: the world car then updates live with each pick.
+try{const ge=document.getElementById('garage');
+ if(ge)new MutationObserver(()=>{if(!ge.hidden){try{paused=false}catch(_){}}}).observe(ge,{attributes:true,childList:true,subtree:true});
+}catch(_){}
+enforceSingleBody();
+if(window.CAR)applyCarIdentity(window.CAR);
 window.HD_CINEDETAIL={endCine,enterMainMenu,get music(){return music},get menuState(){return menuState}};
 })();
