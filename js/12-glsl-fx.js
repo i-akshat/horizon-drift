@@ -1,0 +1,214 @@
+// ---- Custom GLSL Shaders, Brake Sparks, Volumetric Searchlights & Speed/Rain Lens FX ----
+(()=>{
+  if (typeof THREE === 'undefined' || typeof scene === 'undefined') return;
+  const T = THREE, V = T.Vector3;
+
+  // ---- 1. Sweeping Volumetric Gantry Searchlights (GLSL Fresnel Falloff) ----
+  const beamMat = new T.ShaderMaterial({
+    uniforms: {
+      time: U.time,
+      color: { value: new T.Color(0xff9b54) },
+      intensity: { value: 0.38 }
+    },
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    blending: T.AdditiveBlending,
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vNormalV;
+      varying vec3 vViewPos;
+      void main() {
+        vUv = uv;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mv.xyz;
+        vNormalV = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      uniform float time;
+      uniform vec3 color;
+      uniform float intensity;
+      varying vec2 vUv;
+      varying vec3 vNormalV;
+      varying vec3 vViewPos;
+      void main() {
+        vec3 Vdir = normalize(vViewPos);
+        float edge = pow(abs(dot(normalize(vNormalV), Vdir)), 1.6);
+        float fadeY = smoothstep(0.0, 0.85, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
+        float pulse = 0.82 + 0.18 * sin(time * 3.1 + vUv.y * 8.0);
+        float alpha = edge * fadeY * intensity * pulse;
+        gl_FragColor = vec4(color * (1.2 + edge * 0.6), alpha);
+      }
+    `
+  });
+
+  const searchlights = [];
+  if (typeof pts !== 'undefined' && pts.length > 15) {
+    const startP = pts[10];
+    const nextP = pts[11];
+    const dir = nextP.clone().sub(startP).normalize();
+    const side = new V(dir.z, 0, -dir.x);
+    [-9.5, 9.5].forEach((offset, idx) => {
+      const cone = new T.Mesh(new T.ConeGeometry(7.5, 58, 28, 1, true), beamMat);
+      cone.geometry.translate(0, -29, 0);
+      const basePos = startP.clone().addScaledVector(side, offset);
+      cone.position.set(basePos.x, basePos.y + 0.4, basePos.z);
+      cone.rotation.x = Math.PI;
+      scene.add(cone);
+      searchlights.push({ mesh: cone, phase: idx * Math.PI });
+    });
+  }
+
+  // ---- 2. Front-Left Brake Sparks & Ambient Embers Particle System ----
+  const SP_COUNT = 160;
+  const spGeo = new T.BufferGeometry();
+  const spPos = new Float32Array(SP_COUNT * 3).fill(-999);
+  const spCol = new Float32Array(SP_COUNT * 3);
+  const spVel = Array.from({ length: SP_COUNT }, () => new V());
+  const spLife = new Float32Array(SP_COUNT);
+  spGeo.setAttribute('position', new T.BufferAttribute(spPos, 3));
+  spGeo.setAttribute('color', new T.BufferAttribute(spCol, 3));
+  const spMat = new T.PointsMaterial({
+    size: 0.28,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.92,
+    blending: T.AdditiveBlending,
+    depthWrite: false
+  });
+  const sparks = new T.Points(spGeo, spMat);
+  sparks.frustumCulled = false;
+  scene.add(sparks);
+  let spIdx = 0;
+
+  function emitSpark(origin, vx, vy, vz, r, g, b, life = 0.55) {
+    const i = spIdx;
+    spIdx = (spIdx + 1) % SP_COUNT;
+    spPos[i * 3] = origin.x;
+    spPos[i * 3 + 1] = origin.y;
+    spPos[i * 3 + 2] = origin.z;
+    spVel[i].set(vx, vy, vz);
+    spCol[i * 3] = r;
+    spCol[i * 3 + 1] = g;
+    spCol[i * 3 + 2] = b;
+    spLife[i] = life;
+  }
+
+  // ---- 3. Screen-Space Speed Lines & Rain Streaks Canvas Overlay ----
+  const fxCanvas = document.createElement('canvas');
+  fxCanvas.id = 'hd-fx-canvas';
+  fxCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;';
+  document.body.appendChild(fxCanvas);
+  const fxCtx = fxCanvas.getContext('2d');
+  const drops = Array.from({ length: 70 }, () => ({
+    x: Math.random(), y: Math.random(), len: 18 + Math.random() * 34, spd: 0.8 + Math.random() * 0.9
+  }));
+
+  function resizeFx() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    fxCanvas.width = Math.max(1, Math.floor(innerWidth * dpr));
+    fxCanvas.height = Math.max(1, Math.floor(innerHeight * dpr));
+  }
+  resizeFx();
+  addEventListener('resize', resizeFx);
+
+  // ---- 4. Per-Frame Update Hook ----
+  let lastT = performance.now();
+  const prevExtras = window.extras;
+  window.extras = function () {
+    if (typeof prevExtras === 'function') prevExtras();
+    const now = performance.now();
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+    lastT = now;
+
+    // Animate searchlights (stronger at dusk/night)
+    const tSec = now * 0.001;
+    const isNightOrDusk = typeof tod !== 'undefined' ? (tod === 2 ? 0.55 : tod === 0 ? 0.34 : 0.08) : 0.32;
+    beamMat.uniforms.intensity.value = isNightOrDusk;
+    for (const s of searchlights) {
+      s.mesh.rotation.z = Math.sin(tSec * 0.55 + s.phase) * 0.42;
+      s.mesh.rotation.x = Math.PI + Math.cos(tSec * 0.42 + s.phase) * 0.22;
+    }
+
+    // Emit front-left brake sparks & ambient embers
+    if (typeof car !== 'undefined' && typeof vel !== 'undefined') {
+      const spd = Math.hypot(vel.x, vel.z);
+      const braking = typeof K !== 'undefined' && K.s && spd > 7;
+      const fault = typeof frontLeftBrakeFailed !== 'undefined' && frontLeftBrakeFailed;
+      if ((fault && braking) || (typeof brakeTemp !== 'undefined' && brakeTemp > 520 && braking)) {
+        const fl = new V(-0.98, 0.28, 1.4).applyMatrix4(car.matrixWorld);
+        const count = fault ? 5 : 2;
+        for (let n = 0; n < count; n++) {
+          emitSpark(
+            fl,
+            (Math.random() - 0.5) * 6 - vel.x * 0.25,
+            1.5 + Math.random() * 4.5,
+            (Math.random() - 0.5) * 6 - vel.z * 0.25,
+            1.0, 0.35 + Math.random() * 0.45, 0.06,
+            0.35 + Math.random() * 0.3
+          );
+        }
+      }
+
+      // Subtle floating workshop/horizon dust motes around the car
+      if (Math.random() < 0.35) {
+        const p = car.position.clone().add(new V((Math.random() - 0.5) * 18, 0.4 + Math.random() * 4.5, (Math.random() - 0.5) * 18));
+        emitSpark(p, (Math.random() - 0.5) * 0.8, 0.4 + Math.random() * 0.6, (Math.random() - 0.5) * 0.8, 1.0, 0.68, 0.38, 1.2);
+      }
+    }
+
+    // Step sparks physics
+    for (let i = 0; i < SP_COUNT; i++) {
+      if (spLife[i] <= 0) { spPos[i * 3 + 1] = -999; continue; }
+      spLife[i] -= dt;
+      spVel[i].y -= 11.5 * dt;
+      spPos[i * 3] += spVel[i].x * dt;
+      spPos[i * 3 + 1] += spVel[i].y * dt;
+      spPos[i * 3 + 2] += spVel[i].z * dt;
+    }
+    spGeo.attributes.position.needsUpdate = true;
+    spGeo.attributes.color.needsUpdate = true;
+
+    // Screen-space speed lines & rain lens streaks
+    if (fxCtx) {
+      const w = fxCanvas.width, h = fxCanvas.height;
+      fxCtx.clearRect(0, 0, w, h);
+      const kmh = typeof vel !== 'undefined' ? Math.hypot(vel.x, vel.z) * 3.6 : 0;
+      const inRace = typeof locked !== 'undefined' && !locked;
+      if (inRace && kmh > 145) {
+        const alpha = Math.min(0.32, (kmh - 145) / 220);
+        fxCtx.strokeStyle = `rgba(210, 235, 255, ${alpha.toFixed(3)})`;
+        fxCtx.lineWidth = 1.4;
+        const cx = w * 0.5, cy = h * 0.5;
+        for (let i = 0; i < 24; i++) {
+          const ang = (i / 24) * Math.PI * 2 + tSec * 0.7;
+          const r0 = Math.min(w, h) * (0.34 + ((i * 17 + Math.floor(tSec * 24)) % 10) * 0.02);
+          const r1 = r0 + 55 + (kmh - 145) * 0.6;
+          fxCtx.beginPath();
+          fxCtx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+          fxCtx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+          fxCtx.stroke();
+        }
+      }
+
+      const rainAmt = typeof skyM !== 'undefined' ? skyM.uniforms.rain.value : 0;
+      if (rainAmt > 0.08) {
+        fxCtx.strokeStyle = `rgba(185, 215, 240, ${(rainAmt * 0.24).toFixed(3)})`;
+        fxCtx.lineWidth = 1.1;
+        for (const d of drops) {
+          d.y += dt * d.spd * (1.2 + kmh * 0.008);
+          d.x -= dt * 0.08;
+          if (d.y > 1.05) { d.y = -0.05; d.x = Math.random(); }
+          if (d.x < -0.05) d.x = 1.05;
+          const px = d.x * w, py = d.y * h;
+          fxCtx.beginPath();
+          fxCtx.moveTo(px, py);
+          fxCtx.lineTo(px - 6, py + d.len);
+          fxCtx.stroke();
+        }
+      }
+    }
+  };
+})();

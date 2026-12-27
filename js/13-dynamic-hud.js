@@ -1,0 +1,154 @@
+// ---- Dynamic Motorsport HUD, 4-Corner Brake Telemetry, Drift Banner & Garage Inspector ----
+(()=>{
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // ---- 1. Tachometer & Boost HUD ----
+  const tach = document.createElement('div');
+  tach.id = 'hd-hud-tach';
+  tach.innerHTML = `
+    <div class="hd-tach-top">
+      <div>
+        <div class="hd-tach-speed" id="hd-t-spd">0</div>
+        <div class="hd-tach-unit">KM/H · TELEMETRY</div>
+      </div>
+      <div class="hd-tach-gear" id="hd-t-gear">N</div>
+    </div>
+    <div class="hd-tach-bars">
+      <div class="hd-bar-row hd-bar-rpm"><span>RPM</span><i><b id="hd-t-rpm"></b></i></div>
+      <div class="hd-bar-row hd-bar-nos"><span>NOS</span><i><b id="hd-t-nos"></b></i></div>
+    </div>
+  `;
+  document.body.appendChild(tach);
+
+  // ---- 2. 4-Corner Brake Telemetry ----
+  const brakeBox = document.createElement('div');
+  brakeBox.id = 'hd-brake-telemetry';
+  brakeBox.innerHTML = `
+    <div class="hd-bt-head"><span>BRAKE TEMP / STATUS</span><span id="hd-bt-tire">TYRE 24°C</span></div>
+    <div class="hd-bt-grid">
+      <div class="hd-bt-cell" id="hd-bt-fl"><span>FL</span><b>24°C</b></div>
+      <div class="hd-bt-cell" id="hd-bt-fr"><span>FR</span><b>24°C</b></div>
+      <div class="hd-bt-cell" id="hd-bt-rl"><span>RL</span><b>24°C</b></div>
+      <div class="hd-bt-cell" id="hd-bt-rr"><span>RR</span><b>24°C</b></div>
+    </div>
+  `;
+  document.body.appendChild(brakeBox);
+
+  // ---- 3. Drift Angle & Score Banner ----
+  const driftBanner = document.createElement('div');
+  driftBanner.id = 'hd-drift-banner';
+  driftBanner.textContent = 'DRIFT · 0°';
+  document.body.appendChild(driftBanner);
+
+  // ---- 4. Garage Camera Presets & Live Engine Rev ----
+  const garageEl = $('garage');
+  function enhanceGarage() {
+    if (!garageEl || garageEl.hidden) return;
+    const stage = garageEl.querySelector('.garage-stage');
+    if (!stage || garageEl.querySelector('.hd-garage-tools')) return;
+
+    const tools = document.createElement('div');
+    tools.className = 'hd-garage-tools';
+    tools.innerHTML = `
+      <button type="button" class="on" data-gcam="hero">3/4 HERO</button>
+      <button type="button" data-gcam="brake">FL BRAKE</button>
+      <button type="button" data-gcam="rear">REAR AERO</button>
+      <button type="button" class="rev" data-grev="1">REV ENGINE</button>
+    `;
+    stage.parentNode.insertBefore(tools, stage);
+
+    tools.querySelectorAll('[data-gcam]').forEach(b => {
+      b.addEventListener('click', () => {
+        tools.querySelectorAll('[data-gcam]').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        if (window.HD_CINEMATICS) {
+          const map = { hero: 'hero', brake: 'bracket', rear: 'chase' };
+          window.HD_CINEMATICS.setCamPreset(map[b.dataset.gcam] || 'hero');
+        }
+      });
+    });
+
+    const revBtn = tools.querySelector('[data-grev]');
+    if (revBtn) {
+      revBtn.addEventListener('click', () => {
+        if (window.HD_AUDIO) {
+          window.HD_AUDIO.start();
+          window.HD_AUDIO.pause(false);
+          let t = 0;
+          const iv = setInterval(() => {
+            t += 0.05;
+            const rpmSim = t < 0.45 ? t * 140 : Math.max(0, (1 - t) * 110);
+            window.HD_AUDIO.update({ speed: rpmSim, throttle: t < 0.45 ? 1 : 0, slip: 0, steer: 0 });
+            if (t >= 1.0) clearInterval(iv);
+          }, 40);
+        }
+      });
+    }
+  }
+
+  if (garageEl) {
+    new MutationObserver(() => enhanceGarage()).observe(garageEl, { attributes: true, childList: true });
+  }
+
+  // ---- 5. Per-Frame Telemetry Update ----
+  const prevExtras = window.extras;
+  window.extras = function () {
+    if (typeof prevExtras === 'function') prevExtras();
+
+    const inMenu = ($('hd-menu-shell') && !$('hd-menu-shell').hidden) || ($('hd-cutscene') && !$('hd-cutscene').hidden);
+    tach.style.display = inMenu ? 'none' : '';
+    brakeBox.style.display = inMenu ? 'none' : '';
+
+    if (typeof vel === 'undefined' || typeof yaw === 'undefined') return;
+    const fwX = Math.sin(yaw), fwZ = Math.cos(yaw);
+    const sv = vel.x * fwX + vel.z * fwZ;
+    const lv = Math.abs(vel.x * fwZ - vel.z * fwX);
+    const kmh = Math.round(Math.hypot(vel.x, vel.z) * 3.6);
+
+    // Gear & RPM calculation
+    const absS = Math.abs(sv);
+    const gearIdx = absS < 1.2 ? 0 : Math.min(6, Math.floor(absS / 15) + 1);
+    const gearSpan = gearIdx === 0 ? 0 : (absS - (gearIdx - 1) * 15) / 15;
+    const rpmPct = gearIdx === 0 ? (typeof K !== 'undefined' && K.w ? 45 : 14) : clamp(22 + gearSpan * 76, 18, 99);
+
+    $('hd-t-spd').textContent = kmh;
+    $('hd-t-gear').textContent = sv < -1 ? 'R' : gearIdx === 0 ? 'N' : String(gearIdx);
+    $('hd-t-rpm').style.width = `${rpmPct.toFixed(0)}%`;
+    const nosPct = typeof nitro !== 'undefined' ? clamp(nitro * 100, 0, 100) : 100;
+    $('hd-t-nos').style.width = `${nosPct.toFixed(0)}%`;
+
+    // 4-Corner Brake Temp & Fault Telemetry
+    const bTemp = typeof brakeTemp !== 'undefined' ? brakeTemp : 24;
+    const tTemp = typeof tireTemp !== 'undefined' ? tireTemp : 24;
+    const fault = typeof frontLeftBrakeFailed !== 'undefined' && frontLeftBrakeFailed;
+    $('hd-bt-tire').textContent = `TYRE ${Math.round(tTemp)}°C`;
+
+    const flTemp = fault ? Math.max(760, Math.round(bTemp * 1.35)) : Math.round(bTemp * 1.06);
+    const frTemp = Math.round(bTemp * 1.02);
+    const rlTemp = Math.round(bTemp * 0.84);
+    const rrTemp = Math.round(bTemp * 0.84);
+
+    const setCell = (id, val, isFault) => {
+      const el = $(id);
+      if (!el) return;
+      el.querySelector('b').textContent = isFault ? `FAULT ${val}°C` : `${val}°C`;
+      el.className = 'hd-bt-cell' + (isFault ? ' fault' : val > 420 ? ' warn' : '');
+    };
+    setCell('hd-bt-fl', flTemp, fault);
+    setCell('hd-bt-fr', frTemp, false);
+    setCell('hd-bt-rl', rlTemp, false);
+    setCell('hd-bt-rr', rrTemp, false);
+
+    // Drift Angle Banner
+    const angle = Math.round(Math.atan2(lv, Math.max(1, Math.abs(sv))) * (180 / Math.PI));
+    const isDrifting = !inMenu && absS > 10 && lv > 3.5 && angle > 8;
+    if (isDrifting) {
+      const score = typeof drift !== 'undefined' ? Math.round(drift) : 0;
+      driftBanner.textContent = `${angle}° DRIFT  ·  ${score} PTS`;
+      driftBanner.classList.add('on');
+    } else {
+      driftBanner.classList.remove('on');
+    }
+  };
+})();
