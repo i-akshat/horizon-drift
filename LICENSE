@@ -1,0 +1,17 @@
+Copyright (c) 2026 Akshat Verma. All Rights Reserved.
+
+Horizon Drift — The Factory's Final Lap
+https://github.com/i-akshat/horizon-drift
+
+All original source code, shaders, procedural systems, story, dialogue,
+characters, brand artwork, and original music ("The Last Horizon") in this
+repository are the exclusive property of Akshat Verma.
+
+Unauthorized copying, redistribution, modification, or commercial use of this
+software or its creative assets, in whole or in part, is strictly prohibited
+without prior written permission from the copyright holder.
+
+Third-Party Dependencies (loaded separately or subject to their own terms):
+- Three.js (r147) — MIT License
+- GSAP (3.12.5) — Standard GreenSock License
+- Google Fonts (JetBrains Mono, Saira Condensed, Space Grotesk) — SIL OFL 1.1

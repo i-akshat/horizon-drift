@@ -77,6 +77,33 @@ add(new T.TorusGeometry(.31,.028,8,48).rotateY(Math.PI/2),chrome,x*.17,0,0,w);ad
 for(let i=0;i<11;i++){const q=new T.Group();q.rotation.x=i/11*Math.PI*2;w.add(q);box(.035,.25,.055,chrome,x*.16,.19,0,q).rotation.set(.35*x,x*.5,0)}
 box(.09,.14,.2,orange,x*.06,.13,-.16,h);wheels.push({h,w,front:z>0,side:x,brake})}
 window.HD_CAR_SHAPE={canopy,wheels,repairGroup,setStyle(style,variant=-1,shape=[1,1,1]){for(const[k,mesh]of Object.entries(styleShells))mesh.visible=variant<0&&k===style;if(modelShell){body.remove(modelShell);modelShell.geometry.dispose();modelShell=null}if(variant>=0)modelShell=loft(individualStations(style,variant),shellShape,paint);const c={coupe:[1,1,1],hyper:[.9,.86,1.12],track:[.82,.9,1.03],roadster:[.9,.82,1.02],rally:[1.08,1.12,1],drift:[.94,.92,1.04]}[style]||[1,1,1];if(variant>=0){const f=variant%6,wb=[1.12,.94,1.08,.88,1.02,.96][f]+(hash(variant,224)-.5)*.12,tw=[1.02,1.08,1.16,.98,1.12,1.05][f],ride=[.98,.94,.91,1.03,1.1,.96][f];canopy.scale.set(c[0]*(.96+hash(variant,221)*.08),c[1]*(.94+hash(variant,222)*.12),c[2]*(.94+hash(variant,223)*.12));canopy.position.y=1.02+(f===0?-.02:f===1?-.05:f===2?-.08:f===3?-.03:f===4?.04:0)+(hash(variant,225)-.5)*.09;for(const w of wheels){w.h.position.x=Math.sign(w.h.position.x)*tw*shape[0];w.h.position.z=(w.front?1.4:-1.4)*wb*shape[2];w.h.position.y=.45*ride*shape[1]}}else{canopy.scale.set(...c);canopy.position.y=1.02;for(const w of wheels){w.h.position.x=Math.sign(w.h.position.x)*.98;w.h.position.y=.45;w.h.position.z=(w.front?1.4:-1.4)}}canopy.visible=style!=='roadster'}};
+// detailing pass: wheel hardware, lamp internals, shell-conforming panel gaps
+paint.envMapIntensity=1.35;chrome.envMapIntensity=1.4;
+const stripe=std(0xb8b8b0,0,.75),led=glow(3,4,5);
+for(const{w,side:x}of wheels){
+for(const[r,t,m,off]of[[.375,.006,stripe,.146],[.335,.014,dark,.17],[.292,.009,chrome,.19]])add(new T.TorusGeometry(r,t,6,64).rotateY(Math.PI/2),m,x*off,0,0,w);
+for(let i=0;i<5;i++){const a=i/5*Math.PI*2;add(new T.CylinderGeometry(.017,.017,.045,6).rotateZ(Math.PI/2),chrome,x*.23,Math.cos(a)*.052,Math.sin(a)*.052,w)}
+add(new T.SphereGeometry(.035,12,8),dark,x*.245,0,0,w);box(.02,.07,.015,dark,x*.185,.27,0,w)}
+for(const x of[-1,1]){
+for(let i=0;i<7;i++)box(.07,.025,.02,tail,x*(.25+i*.095),.93,-2.41);
+add(new T.TorusGeometry(.172,.018,8,32),chrome,x*.3,.6,-2.48)}
+box(.22,.035,.03,tail,0,1.0,-2.4);
+const seam=std(0x010101,.2,.8),gaps=new T.Group();body.add(gaps);
+function seams(){for(const o of[...gaps.children]){o.geometry.dispose();gaps.remove(o)}
+const sh=modelShell||Object.values(styleShells).find(m=>m.visible);if(!sh)return;
+const probe=new T.Mesh(sh.geometry,new T.MeshBasicMaterial({side:2})),ray=new T.Raycaster();probe.updateMatrixWorld();
+const line=(pts2,s)=>{const hit=[];for(let i=0;i<pts2.length-1;i++)for(let j=0;j<8;j++){const[z0,y0]=pts2[i],[z1,y1]=pts2[i+1],t=j/8;ray.set(new V(s*3,y0+(y1-y0)*t,z0+(z1-z0)*t),new V(-s,0,0));const h=ray.intersectObject(probe)[0];if(h&&Math.abs(h.point.x)>.5)hit.push(h.point.clone().setX(h.point.x+s*.004))}
+if(hit.length>3)add(new T.TubeGeometry(new T.CatmullRomCurve3(hit),hit.length*2,.006,5),seam,0,0,0,gaps).castShadow=false};
+for(const s of[-1,1]){
+// lamps and mirror stalks are seated on whichever shell is active
+for(const k of[.36,.48,.6]){ray.set(new V(s*k,.62,4),new V(0,0,-1));const h=ray.intersectObject(probe)[0];if(!h)continue;const p=h.point;add(new T.TorusGeometry(.036,.008,8,20),chrome,p.x,p.y,p.z+.012,gaps);add(new T.SphereGeometry(.028,12,8),led,p.x,p.y,p.z+.008,gaps)}
+ray.set(new V(s*.86,3,.75),new V(0,-1,0));const m=ray.intersectObject(probe)[0];if(m&&m.point.y<1.07){const a=m.point,b=new V(s*1.02,1.09,.75),d=b.clone().sub(a),st=add(new T.CylinderGeometry(.018,.028,d.length(),8),carbon,0,0,0,gaps);st.position.copy(a).addScaledVector(d,.5);st.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize())}
+const drl=[];for(let i=0;i<=8;i++){ray.set(new V(s*(.3+i*.05),.69,4),new V(0,0,-1));const h=ray.intersectObject(probe)[0];if(h)drl.push(h.point.clone().setZ(h.point.z+.008))}
+if(drl.length>2)add(new T.TubeGeometry(new T.CatmullRomCurve3(drl),24,.012,6),led,0,0,0,gaps).castShadow=false;
+line([[.72,.86],[.78,.52],[.62,.4],[-.55,.4],[-.72,.56],[-.66,.88]],s);line([[-.5,.76],[-.3,.76]],s);line([[2.1,.56],[1.95,.68],[1.6,.74]],s);line([[-1.75,.82],[-2.15,.76]],s)}}
+// the old flat headlamp bars floated above the nose; seated strips replace them
+for(const o of body.children)if(o.material===head)o.visible=false;
+const baseStyle=window.HD_CAR_SHAPE.setStyle;window.HD_CAR_SHAPE.setStyle=(...a)=>{baseStyle.apply(window.HD_CAR_SHAPE,a);seams()};seams();
 // soft contact occlusion under the car
 const blob=add(new T.PlaneGeometry(3,5.6).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,depthWrite:false,alphaMap:dtex((x,y)=>gray(190*sm(1-Math.hypot(x-128,y-128)/128,0,.6)))}),0,.03,0,car);blob.castShadow=blob.receiveShadow=false;
 const beam=new T.SpotLight(0xfff0cc,0,90,.5,.6);beam.position.set(0,1,2);beam.target.position.set(0,0,20);car.add(beam,beam.target);scene.add(car);

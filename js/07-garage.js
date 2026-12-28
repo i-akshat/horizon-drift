@@ -1,54 +1,54 @@
-// ---- garage: 46 cars, including the seven motors from the supplied sound reference ----
+// ---- garage: 46 cars, including the seven supplied engine sounds ----
 (()=>{
 const paints=[0x9c0b10,0xd9a400,0x0d4f2b,0x123a7a,0xd9d9d6,0xc75a00,0x5b6470,0x0b6e78,0x222428];
 const kits=['Clean tail','Lip spoiler','GT wing','Shark fin','Roof scoop'];
 const forms={coupe:['long bonnet','short deck','fastback roof','notchback tail','raised shoulder','compact wedge'],hyper:['low wedge','teardrop canopy','long rear deck','short nose','central canopy','high tail'],track:['longtail aero','flat-floor nose','wide haunch','short-tail aero','high-downforce deck','low canopy'],roadster:['open deck','low windscreen','long bonnet','short-tail roadster','wide rear deck','compact roadster'],rally:['raised stance','short nose','roof intake','wide track','lamp pod','compact tail'],drift:['long nose','wide rear','low roof','short deck','wide front','extended tail']};
-const cars=`Ferrari LaFerrari Aperta,12,9250,0,350,3,0,0
-Lamborghini Huracán Coupé,10,8500,0,325,3.2,1,0
-Aston Martin DB11,12,7000,1,322,3.9,2,0
-Bugatti Chiron,16,6700,1,420,2.4,3,1
-Ferrari 812 Superfast,12,8900,0,340,2.9,0,1
-Lamborghini Aventador LP 720-4 50° Anniversario,12,8500,0,350,2.9,1,2
-Ferrari Portofino,8,7500,1,320,3.5,0,0
-Porsche 918 Spyder,8,9150,0,345,2.6,4,4
-Bugatti Veyron 16.4,16,6500,1,407,2.5,3,1
-Ferrari LaFerrari,12,9250,0,350,3,0,4
-McLaren P1,8,8500,1,350,2.8,5,2
-Mercedes-AMG GT R Coupé,8,7200,1,318,3.6,6,2
-Aston Martin One-77,12,7500,0,354,3.7,2,1
-Ferrari FXX K,12,9200,0,350,2.5,0,2
-Lamborghini Aventador S Roadster,12,8500,0,350,3,1,1
-Nissan GT-R Nismo,6,7100,1,315,2.8,4,2
-McLaren 720S,8,8500,1,341,2.9,5,1
-Lotus Evora Sport 410,6,7000,0,300,4.2,7,1
-Bugatti Veyron Super Sport,16,6500,1,415,2.5,3,1
-McLaren 570S Coupé,8,8500,1,328,3.2,5,0
-Lamborghini Huracán Performante,10,8500,0,325,2.9,1,2
-Honda NSX,6,7500,1,308,2.9,4,1
-Ferrari Enzo,12,8200,0,355,3.6,0,4
-BMW i8,3,6500,1,250,4.4,4,0
-Ferrari F12tdf,12,8900,0,340,2.9,0,2
-Aston Martin Vulcan,12,7700,0,360,2.9,2,2
-Koenigsegg Regera,8,8250,1,410,2.8,8,1
-Ferrari 458 Speciale A,8,9000,0,320,3,0,1
-McLaren F1 GTR Longtail,12,7500,0,350,3.2,5,2
-Lotus Exige Sport,6,7000,0,285,3.8,7,2
-Jaguar F-Type SVR,8,7000,0,322,3.7,7,1
-Ferrari F60 America,12,8700,0,340,3.1,0,0
-Lamborghini Aventador Miura Homage,12,8500,0,350,2.9,1,0
-Pagani Huayra Roadster,12,6700,1,370,2.8,8,1
-Porsche 911 GT3 RS,6,9000,0,312,3.2,4,2
-Aston Martin V12 Vanquish Zagato,12,7000,0,324,3.5,2,1
-Alfa Romeo 4C,4,6500,1,258,4.5,0,0
-Aston Martin V12 Vantage GT12,12,7750,0,297,3.5,2,2
-Maserati GranTurismo MC Stradale,8,7500,0,303,4.5,6,1
-Pagani Zonda Cinque,12,7500,0,350,3.4,8,4
-Aston Martin Valkyrie,12,11000,0,402,2.6,2,2
-BMW M4 GT3,6,7500,1,290,3.3,6,2
-Koenigsegg Jesko,8,8500,1,480,2.8,8,2
-Audi S1 Pikes Peak,5,8500,1,239,2.6,3,3
-Nissan Silvia S15 2JZ,6,7200,1,300,4,4,2
-Pagani Huayra R,12,9000,0,383,2.8,8,2`.split('\n').map((r,i)=>{const[name,...v]=r.split(','),[cyl,rpm,turbo,kmh,z,p,kit]=v.map(Number),h=k=>hash(i,k),n=name.toLowerCase();const style=/pikes peak|rally/.test(n)?'rally':/silvia|2jz|drift/.test(n)?'drift':/roadster|aperta|portofino|america/.test(n)?'roadster':/gt3|gtr|vulcan|fxx|valkyrie|gt12|huayra r|zonda/.test(n)?'track':/chiron|veyron|jesko|regera|laferrari|\bp1\b|918|enzo/.test(n)?'hyper':'coupe';return{name,cyl,form:forms[style][i%6],rpm,turbo,kit,style,paint:paints[p],w:.96+h(211)*.1,h:.9+h(212)*.16,l:.95+h(213)*.11,a:Math.max(.8,Math.min(1.35,1.35-(z-2.4)*.24)),t:kmh/3.6,g:kit==2?1.2:kit==1?1.05:.95}});
+const cars=`Veloria Aurora Aperta,12,9250,0,350,3,0,0,roadster,valkyrie
+Taurex Tempesta Coupé,10,8500,0,325,3.2,1,0,coupe,valkyrie
+Ashcombe Regent 11,12,7000,1,322,3.9,2,0,coupe,valkyrie
+Imperon Sovereign,16,6700,1,420,2.4,3,1,hyper,jesko
+Veloria 8-12 Lampo,12,8900,0,340,2.9,0,1,coupe,valkyrie
+Taurex Furia 700 Jubilee,12,8500,0,350,2.9,1,2,coupe,valkyrie
+Veloria Riviera,8,7500,1,320,3.5,0,0,roadster,valkyrie
+Stahlwind 9-Volt Spyder,8,9150,0,345,2.6,4,4,hyper,m4
+Imperon Monarch 16.4,16,6500,1,407,2.5,3,1,hyper,jesko
+Veloria Aurora,12,9250,0,350,3,0,4,hyper,valkyrie
+Marrick Q1,8,8500,1,350,2.8,5,2,hyper,f1
+Silbern AX-R Coupé,8,7200,1,318,3.6,6,2,coupe,m4
+Ashcombe Solo-77,12,7500,0,354,3.7,2,1,coupe,valkyrie
+Veloria XR-K,12,9200,0,350,2.5,0,2,track,valkyrie
+Taurex Furia S Roadster,12,8500,0,350,3,1,1,roadster,valkyrie
+Kaido R-Spec Sakura,6,7100,1,315,2.8,4,2,coupe,s15
+Marrick 700S,8,8500,1,341,2.9,5,1,coupe,f1
+Thistlewood Ember Sport,6,7000,0,300,4.2,7,1,coupe,s1
+Imperon Monarch Ultra,16,6500,1,415,2.5,3,1,hyper,jesko
+Marrick 560C Coupé,8,8500,1,328,3.2,5,0,coupe,f1
+Taurex Tempesta Corsa,10,8500,0,325,2.9,1,2,coupe,valkyrie
+Hoshin NXR,6,7500,1,308,2.9,4,1,coupe,jesko
+Veloria Ferrante,12,8200,0,355,3.6,0,4,hyper,valkyrie
+Bavaro e-Volt,3,6500,1,250,4.4,4,0,coupe,m4
+Veloria 12 Stradale,12,8900,0,340,2.9,0,2,coupe,valkyrie
+Ashcombe Tempest,12,7700,0,360,2.9,2,2,track,valkyrie
+Nordvik Rapid,8,8250,1,410,2.8,8,1,hyper,jesko
+Veloria 450 Sfida,8,9000,0,320,3,0,1,coupe,valkyrie
+Marrick F9 Longtail,12,7500,0,350,3.2,5,2,track,f1
+Thistlewood Sprite Sport,6,7000,0,285,3.8,7,2,coupe,s1
+Felmont Claw SVX,8,7000,0,322,3.7,7,1,coupe,m4
+Veloria America 60,12,8700,0,340,3.1,0,0,roadster,valkyrie
+Taurex Furia Classica,12,8500,0,350,2.9,1,0,coupe,valkyrie
+Zefiro Brezza Roadster,12,6700,1,370,2.8,8,1,roadster,huayra
+Stahlwind 9T3 Track,6,9000,0,312,3.2,4,2,track,m4
+Ashcombe Vantoro Lancia-Nera,12,7000,0,324,3.5,2,1,coupe,valkyrie
+Serpenta 4S,4,6500,1,258,4.5,0,0,coupe,s1
+Ashcombe V12 GT-Twelve,12,7750,0,297,3.5,2,2,track,valkyrie
+Tridara Corsa Stradale,8,7500,0,303,4.5,6,1,coupe,m4
+Zefiro Cinque-Venti,12,7500,0,350,3.4,8,4,track,huayra
+Ashcombe Seraph,12,11000,0,402,2.6,2,2,track,valkyrie
+Bavaro M-Four GT,6,7500,1,290,3.3,6,2,track,m4
+Nordvik Javelin,8,8500,1,480,2.8,8,2,hyper,jesko
+Vierling S1 Summit,5,8500,1,239,2.6,3,3,rally,s1
+Kaido S-Drift 2J,6,7200,1,300,4,4,2,drift,s15
+Zefiro Saetta R,12,9000,0,383,2.8,8,2,track,huayra`.split('\n').map((r,i)=>{const[name,...v]=r.split(','),[style,snd]=v.splice(7),[cyl,rpm,turbo,kmh,z,p,kit]=v.map(Number),h=k=>hash(i,k),n=name.toLowerCase();return{snd,name,cyl,form:forms[style][i%6],rpm,turbo,kit,style,paint:paints[p],w:.96+h(211)*.1,h:.9+h(212)*.16,l:.95+h(213)*.11,a:Math.max(.8,Math.min(1.35,1.35-(z-2.4)*.24)),t:kmh/3.6,g:kit==2?1.2:kit==1?1.05:.95}});
 const trim=std(0x0b0c0e,.6,.35),kit=new T.Group();body.add(kit);
 const piece=(w,h,d,x,y,z,m=trim)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;kit.add(o)};
 const kestrel={name:'Project Kestrel #04',cyl:8,rpm:8200,turbo:true,kit:0,paint:0x00889a,w:1,h:1,l:1,a:1.08,t:88,g:1.02};let cur=0,query='',practiceMode='circuit';
@@ -69,7 +69,7 @@ function selectStoryCar(){cur=-1;window.CAR=kestrel;SPEC.a=kestrel.a;SPEC.t=kest
 const ui=document.body.appendChild(document.createElement('div'));ui.id='garage';ui.hidden=true;ui.setAttribute('role','dialog');ui.setAttribute('aria-modal','true');ui.setAttribute('aria-label','Vehicle garage');
 const btn=document.body.appendChild(document.createElement('button'));btn.id='gbtn';btn.textContent='GARAGE  /  Q';
 let resumeAfterGarage=false;
-const brand=n=>n.startsWith('Mercedes')?'MERCEDES':n.startsWith('Aston')?'ASTON MARTIN':n.startsWith('Lamborghini')?'LAMBORGHINI':n.startsWith('McLaren')?'MCLAREN':n.startsWith('Bugatti')?'BUGATTI':n.startsWith('Ferrari')?'FERRARI':n.startsWith('Porsche')?'PORSCHE':n.startsWith('Pagani')?'PAGANI':n.startsWith('Alfa')?'ALFA ROMEO':n.startsWith('Nissan')?'NISSAN':n.startsWith('Honda')?'HONDA':n.startsWith('BMW')?'BMW':n.startsWith('Lotus')?'LOTUS':n.startsWith('Jaguar')?'JAGUAR':n.startsWith('Maserati')?'MASERATI':n.split(' ')[0].toUpperCase();
+const brand=n=>n.split(' ')[0].toUpperCase();
 const bar=(n,v)=>`<div class="st"><span>${n}</span><i><b style="width:${Math.round(Math.max(0,Math.min(1,v))*100)}%"></b></i></div>`;
 function renderRoster(){const filtered=cars.map((q,i)=>({q,i})).filter(({q})=>`${q.name} ${brand(q.name)} ${(profiles[q.style]||profiles.coupe).label}`.toLowerCase().includes(query));const count=ui.querySelector('.car-count');if(count)count.textContent=`${filtered.length} / ${cars.length} VEHICLES`;return filtered.length?filtered.map(({q,i})=>`<button data-i="${i}" class="${i==cur?'on':''}" aria-pressed="${i==cur}" aria-label="Select ${q.name}, ${(profiles[q.style]||profiles.coupe).label}"><b>${String(i+1).padStart(2,'0')}</b><span><strong>${brand(q.name)}</strong><small>${q.name}</small></span><i>${(profiles[q.style]||profiles.coupe).label}</i></button>`).join(''):'<p class="list-empty">NO MATCHES — TRY A MAKE, MODEL OR BODY TYPE</p>'}
 let previewCanvas=null,previewRenderer=null,previewScene=null,previewCamera=null,previewCar=null,previewRing=null,previewOrbit=0,previewRaf=0,previewLast=0,previewDrag=null;
@@ -84,7 +84,7 @@ previewCanvas.addEventListener('pointerdown',e=>{previewDrag=e.clientX;previewCa
 function runPreview(now){if(ui.hidden){previewRaf=0;return}const dt=Math.min(.05,Math.max(0,(now-previewLast)/1000));previewLast=now;if(previewDrag===null)previewOrbit+=dt*.22;if(previewCar){previewCar.rotation.y=previewOrbit;previewCar.position.y=.025+Math.sin(now*.0017)*.035;previewCar.updateMatrixWorld()}previewRing.rotation.z+=dt*.16;const outer=previewScene.children.find(o=>o.userData.outer);if(outer)outer.rotation.z-=dt*.1;
 const w=Math.max(1,previewCanvas.clientWidth),h=Math.max(1,previewCanvas.clientHeight);if(previewCanvas.width!==Math.round(w*previewRenderer.getPixelRatio())||previewCanvas.height!==Math.round(h*previewRenderer.getPixelRatio())){previewRenderer.setSize(w,h,false);previewCamera.aspect=w/h;previewCamera.updateProjectionMatrix()}
 previewRenderer.render(previewScene,previewCamera);previewRaf=requestAnimationFrame(runPreview)}
-function draw(){const c=cur<0?kestrel:cars[cur],number=cur<0?'STORY':String(cur+1).padStart(2,'0'),pr=cur<0?{drive:[1,1,1],label:'HOMOLOGATION PROTOTYPE',note:'Project Kestrel #04 · Bay 7 repairs'}:(profiles[c.style]||profiles.coupe),acc=c.a*pr.drive[0],speed=c.t*pr.drive[1],grip=c.g*pr.drive[2];ui.innerHTML=`<header class="garage-head"><div><small>HORIZON / VEHICLE SELECT</small><h2>GARAGE <em>${number}<i> / ${String(cars.length).padStart(2,'0')}</i></em></h2></div><button class="garage-close" aria-label="Close garage without starting">×</button></header><section class="car-card"><div class="car-index">${number}</div><div class="car-name"><small>${brand(c.name)} · ${pr.label}</small><h3>${c.name}</h3><p>${pr.note} <span>·</span> ${c.form||'prototype silhouette'} · ${kits[Math.max(0,c.kit)]} · ${c.cyl} CYLINDER${c.turbo?' · TURBO':''}</p><small class="audio-reference">${window.HD_AUDIO?.referenceFor(c)||'USER ENGINE RECORDING'}</small></div></section><div class="garage-stage" aria-label="Interactive three dimensional vehicle preview"><span>DRAG TO ROTATE · LIVE 3D SPEC</span></div><section class="stats">${bar('ACCELERATION',(acc-.6)/.75)}${bar('TOP SPEED',(speed-55)/62)}${bar('GRIP',(grip-.5)/.75)}<div class="speedline"><span>PROFILED TOP SPEED</span><b>${Math.round(speed*3.6)} <i>KM/H</i></b></div></section><section class="event-select"><small>CHOOSE A PRACTICE EVENT</small><div><button type="button" data-mode="circuit" aria-pressed="${practiceMode==='circuit'}" class="${practiceMode==='circuit'?'on':''}">Circuit<em>3 laps · traffic</em></button><button type="button" data-mode="time" aria-pressed="${practiceMode==='time'}" class="${practiceMode==='time'?'on':''}">Time attack<em>1 lap · solo</em></button><button type="button" data-mode="drift" aria-pressed="${practiceMode==='drift'}" class="${practiceMode==='drift'?'on':''}">Drift test<em>1 lap · score</em></button></div></section><div class="roster-head"><span>CAR COLLECTION</span><span class="car-count"></span></div><label class="car-search"><span>FIND A CAR</span><input type="search" aria-label="Search by make, model, or body type" placeholder="Try rally, track, roadster…" autocomplete="off"></label><div class="list"></div><footer><button id="practice-start" type="button">START PRACTICE RUN →</button><span>ESC CLOSES · SELECTION SAVED</span></footer>`;if(!previewCanvas){previewCanvas=document.createElement('canvas');previewCanvas.id='garage-preview';previewCanvas.setAttribute('aria-label','Drag to rotate selected vehicle in 3D')}ui.querySelector('.garage-stage').append(previewCanvas);if(previewScene)refreshPreview();const search=ui.querySelector('.car-search input');search.value=query;search.oninput=()=>{query=search.value.trim().toLowerCase();ui.querySelector('.list').innerHTML=renderRoster()};ui.querySelector('.list').innerHTML=renderRoster()}
+function draw(){const c=cur<0?kestrel:cars[cur],number=cur<0?'STORY':String(cur+1).padStart(2,'0'),pr=cur<0?{drive:[1,1,1],label:'HOMOLOGATION PROTOTYPE',note:'Project Kestrel #04 · Bay 7 repairs'}:(profiles[c.style]||profiles.coupe),acc=c.a*pr.drive[0],speed=c.t*pr.drive[1],grip=c.g*pr.drive[2];ui.innerHTML=`<header class="garage-head"><div><small>HORIZON / VEHICLE SELECT</small><h2>GARAGE <em>${number}<i> / ${String(cars.length).padStart(2,'0')}</i></em></h2></div><button class="garage-close" aria-label="Close garage without starting">×</button></header><section class="car-card"><div class="car-index">${number}</div><div class="car-name"><small>${brand(c.name)} · ${pr.label}</small><h3>${c.name}</h3><p>${pr.note} <span>·</span> ${c.form||'prototype silhouette'} · ${kits[Math.max(0,c.kit)]} · ${c.cyl} CYLINDER${c.turbo?' · TURBO':''}</p><small class="audio-reference">${window.HD_AUDIO?.referenceFor(c)||'ENGINE SOUND'}</small></div></section><div class="garage-stage" aria-label="Interactive three dimensional vehicle preview"><span>DRAG TO ROTATE · LIVE 3D SPEC</span></div><section class="stats">${bar('ACCELERATION',(acc-.6)/.75)}${bar('TOP SPEED',(speed-55)/62)}${bar('GRIP',(grip-.5)/.75)}<div class="speedline"><span>PROFILED TOP SPEED</span><b>${Math.round(speed*3.6)} <i>KM/H</i></b></div></section><section class="event-select"><small>CHOOSE A PRACTICE EVENT</small><div><button type="button" data-mode="circuit" aria-pressed="${practiceMode==='circuit'}" class="${practiceMode==='circuit'?'on':''}">Circuit<em>3 laps · traffic</em></button><button type="button" data-mode="time" aria-pressed="${practiceMode==='time'}" class="${practiceMode==='time'?'on':''}">Time attack<em>1 lap · solo</em></button><button type="button" data-mode="drift" aria-pressed="${practiceMode==='drift'}" class="${practiceMode==='drift'?'on':''}">Drift test<em>1 lap · score</em></button></div></section><div class="roster-head"><span>CAR COLLECTION</span><span class="car-count"></span></div><label class="car-search"><span>FIND A CAR</span><input type="search" aria-label="Search by make, model, or body type" placeholder="Try rally, track, roadster…" autocomplete="off"></label><div class="list"></div><footer><button id="practice-start" type="button">START PRACTICE RUN →</button><span>ESC CLOSES · SELECTION SAVED</span></footer>`;if(!previewCanvas){previewCanvas=document.createElement('canvas');previewCanvas.id='garage-preview';previewCanvas.setAttribute('aria-label','Drag to rotate selected vehicle in 3D')}ui.querySelector('.garage-stage').append(previewCanvas);if(previewScene)refreshPreview();const search=ui.querySelector('.car-search input');search.value=query;search.oninput=()=>{query=search.value.trim().toLowerCase();ui.querySelector('.list').innerHTML=renderRoster()};ui.querySelector('.list').innerHTML=renderRoster()}
 function closeGarage(resume=true){ui.hidden=true;if(previewRaf){cancelAnimationFrame(previewRaf);previewRaf=0}if(resume&&resumeAfterGarage){paused=false;window.HD_AUDIO?.pause(false)}resumeAfterGarage=false;btn.focus()}
 function openGarage(){if(window.HD_RACE_ACTIVE||window.HD_STORY_MODE)return;resumeAfterGarage=false;paused=true;window.HD_AUDIO?.pause(true);draw();ui.hidden=false;ui.tabIndex=0;ui.focus();preparePreview();previewLast=performance.now();if(!previewRaf)previewRaf=requestAnimationFrame(runPreview)}
 ui.onclick=e=>{if(e.target.closest('.garage-close')){closeGarage(false);return}const mode=e.target.closest('[data-mode]')?.dataset.mode;if(mode){practiceMode=mode;ui.querySelectorAll('[data-mode]').forEach(b=>{const on=b.dataset.mode===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});return}if(e.target.closest('#practice-start')){closeGarage(false);window.HD_RACE?.startPractice(practiceMode);return}const i=e.target.closest('[data-i]')?.dataset.i;if(i!==undefined)pick(+i)};

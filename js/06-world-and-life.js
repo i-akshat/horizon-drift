@@ -18,7 +18,8 @@ const TC=28,coat=new T.MeshPhysicalMaterial({roughness:.35,metalness:.5,clearcoa
 th=inst(new T.BoxGeometry(1.6,.15,.1).translate(0,.75,2.14),glow(4,4,3.5),TC,false),tt=inst(new T.BoxGeometry(1.6,.15,.1).translate(0,.75,-2.14),glow(3,.1,0),TC,false);
 for(let i=0;i<TC;i++)tb.setColorAt(i,new T.Color().setHSL(hash(i,31),.6,.35));
 // crowd with steering: arrive at home, separate, flee the car
-const PN=160,ppl=inst(new T.CylinderGeometry(.22,.3,1.2,8).translate(0,.6,0),std(0xffffff,0,.8),PN),hd=inst(new T.SphereGeometry(.22,10,8).translate(0,1.45,0),std(0xc99274,0,.7),PN);
+const PN=160,ppl=inst(new T.CylinderGeometry(.22,.3,1.2,8).translate(0,.6,0),std(0xffffff,0,.8),PN),hd=inst(new T.SphereGeometry(.22,10,8).translate(0,1.45,0),std(0xffffff,0,.7),PN);
+for(let i=0;i<PN;i++)hd.setColorAt(i,new T.Color([0x6b4432,0x8d5a3b,0xb07a55,0xc99274,0xe0b08f][hash(i,68)*5|0]));
 const crowd=[...Array(PN)].map((_,i)=>{const k=2+(i%40)*.55|0,a=pts[k],d=pts[k+1].clone().sub(a).normalize(),side=i&1?1:-1,off=11+hash(i,61)*5,h=new V(a.x+d.z*off*side,0,a.z-d.x*off*side);h.x+=(hash(i,62)-.5)*3;h.z+=(hash(i,63)-.5)*3;ppl.setColorAt(i,new T.Color().setHSL(hash(i,64),.28,.16+hash(i,65)*.4));return{h,p:h.clone(),v:new V()}});
 let et=U.time.value,tr=0;const tq=new T.Quaternion(),f=new V(),sep=new V();
 function ext(){const dt=Math.min(.05,Math.max(0,U.time.value-et));et=U.time.value;tr+=dt*.022;
@@ -26,10 +27,10 @@ for(let i=0;i<TC;i++){const u=(tr+i/TC)%1,p=onG(ring.getPointAt(u)),t=ring.getTa
 crowd.forEach((c,i)=>{f.copy(c.h).sub(c.p).setY(0).multiplyScalar(2);sep.copy(c.p).sub(pos).setY(0);const d=sep.length();if(d<9)f.addScaledVector(sep,(9-d)*3/(d+.1));
 for(const o of crowd){if(o===c)continue;const x=c.p.x-o.p.x,z=c.p.z-o.p.z,q=x*x+z*z;if(q<.8&&q>1e-4){f.x+=x*3/q*.4;f.z+=z*3/q*.4}}
 c.v.addScaledVector(f,dt).multiplyScalar(1-2*dt).clampLength(0,6);c.p.addScaledVector(c.v,dt);c.p.y=height(c.p.x,c.p.z);
-const hop=c.v.lengthSq()<.3?Math.max(0,Math.sin(U.time.value*6+i))*.12:0;D.position.copy(c.p);D.position.y+=hop;D.quaternion.identity();D.scale.setScalar(1);D.updateMatrix();ppl.setMatrixAt(i,D.matrix);hd.setMatrixAt(i,D.matrix)});
+const hop=c.v.lengthSq()<.3?Math.max(0,Math.sin(U.time.value*6+i))*.12:0;D.position.copy(c.p);D.position.y+=hop;D.quaternion.identity();D.scale.set(.9+hash(i,66)*.3,.82+hash(i,67)*.33,.9+hash(i,66)*.3);D.updateMatrix();ppl.setMatrixAt(i,D.matrix);hd.setMatrixAt(i,D.matrix)});
 for(const m of[tb,tc,th,tt,ppl,hd])m.instanceMatrix.needsUpdate=true}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase(),u=fog.uniforms;if(k=='f')u.wet.value=u.wet.value?0:.5;if(k=='x')u.hq.value=1-u.hq.value});
-{const t=document.body.appendChild(document.createElement('div'));t.textContent='O photo mode, B cinematic TV cameras, J timelapse, V rain, F wet road, X reflections and GI quality';t.style.cssText='position:fixed;bottom:4px;left:8px;color:#fff9;font:11px sans-serif;pointer-events:none;white-space:nowrap'}
+{const t=document.body.appendChild(document.createElement('div'));t.hidden=true;t.textContent='O photo mode, B cinematic TV cameras, J timelapse, V rain, F wet road, X reflections and GI quality';t.style.cssText='position:fixed;bottom:4px;left:8px;color:#fff9;font:11px sans-serif;pointer-events:none;white-space:nowrap'}
 
 const ext2=(()=>{
 sky.renderOrder=-1;
@@ -112,10 +113,8 @@ const lamps=[-2,0,2].map(x=>part(.8,.8,.2,glow(.05,.05,.05),x,6.4,-.3));
 // rain
 const RN=1800,rg=new T.BufferGeometry(),rp=new Float32Array(RN*6);rg.setAttribute('position',new T.BufferAttribute(rp,3));
 const drops=new T.LineSegments(rg,new T.LineBasicMaterial({color:0xaec4e0,transparent:true,opacity:.35,depthWrite:false}));drops.frustumCulled=false;drops.visible=false;scene.add(drops);
-let raining=false;addEventListener('keydown',e=>{if(e.key.toLowerCase()!='v'||e.repeat)return;raining=!raining;drops.visible=raining;skyM.uniforms.rain.value=+raining;fog.uniforms.wet.value=raining?.85:.5});
-addEventListener('hd:story-beat',e=>{raining=e.detail>=3;drops.visible=raining;skyM.uniforms.rain.value=+raining;fog.uniforms.wet.value=raining?.85:.5});
 const wrap=(v,c,w)=>c+(((v-c)%w+w*1.5)%w)-w/2;
-return()=>{const t=U.time.value,green=count<=0;
+return()=>{const t=U.time.value,green=count<=0,raining=skyM.uniforms.rain.value>.3;drops.visible=raining;
 lamps.forEach((l,i)=>l.material.color.setRGB(...(green?[.2,5,.4]:count<3-i?[6,.15,.05]:[.05,.05,.05])));
 sun.intensity=[2.4,2.2,.6][tod]*(raining?.35:1);
 const w=comp.uniforms;w.sp.value.copy(fog.uniforms.sp.value);if(raining)w.sp.value.z=0;w.fast.value=Math.min(1,Math.max(0,(Math.hypot(vel.x,vel.z)-35)/40));
@@ -126,10 +125,11 @@ const hair=inst(new T.SphereGeometry(.235,10,6,0,6.283,0,1.6).translate(0,1.48,0
 for(let i=0;i<PN;i++)hair.setColorAt(i,c.setHSL(.06+hash(i,190)*.05,.6,.03+hash(i,191)**2*.4));
 let tidy=false,touched=false;addEventListener('keydown',e=>{if(e.isTrusted&&e.key.toLowerCase()=='h')touched=true});
 return()=>{for(let i=0;i<PN;i++){hd.getMatrixAt(i,m);hair.setMatrixAt(i,m);legs.setMatrixAt(i,m)}hair.instanceMatrix.needsUpdate=legs.instanceMatrix.needsUpdate=true;
-if(!tidy&&!touched&&Math.hypot(vel.x,vel.z)>18){tidy=true;for(const t of['keydown','keyup'])dispatchEvent(new KeyboardEvent(t,{key:'h'}))}}})();
+if(!tidy&&!touched&&Math.hypot(vel.x,vel.z)>18){tidy=true;$('help').style.display='none'}}})();
 
 const ext5=(()=>{
 let photo=false,ang=0,next=4,flash=0;
+addEventListener('hd:camkey',()=>{photo=false});
 addEventListener('keydown',e=>{if(e.key.toLowerCase()=='o'&&!e.repeat){photo=!photo;ang=yaw+2.4}});
 const bg=new T.BufferGeometry(),bp=new Float32Array(60*6);bg.setAttribute('position',new T.BufferAttribute(bp,3));
 const bolt=new T.LineSegments(bg,new T.LineBasicMaterial({color:new T.Color(8,9,14)}));bolt.frustumCulled=false;bolt.visible=false;scene.add(bolt);
@@ -155,15 +155,17 @@ const sunDir6=new V(),lightDir6=new V(),tmp6=new V(),tmp6b=new V();
 const envScene6=new T.Scene();envScene6.add(new T.Mesh(sky.geometry,skyM));
 function regenEnv6(){if(env)env.dispose();env=pm.fromScene(envScene6,0,1,1000);scene.environment=env.texture}
 let cine=false,cineIdx=0,cineT=0,photo6=false;
+addEventListener('hd:camkey',()=>{cine=false;photo6=false});
 const cineCams=[];for(let k=0;k<600;k+=30){const p=pts[k],n=pts[(k+1)%600],d=n.clone().sub(p).normalize(),sd=(k/30)%2?1:-1,off=10.5+hash(k,201)*3,cx=p.x+d.z*off*sd,cz=p.z-d.x*off*sd;cineCams.push(new V(cx,height(cx,cz)+3.5+hash(k,202)*2+(hash(k,203)<.3?6:0),cz))}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.repeat)return;
  if(k=='j')lapse=lapse==1?90:1;
- if(k=='t')phase=tod==0?.5:tod==1?.76:.86;
- if(k=='b'){cine=!cine;cineT=0}
+ if(k=='t')phase=[.5,.72,.86][tod];
+ if(k=='b'){cine=!cine;cineT=0;camToast(cine?'TV CAMERAS':'DRIVER CAMERA')}
  if(k=='o')photo6=!photo6;
  if(k=='v'){rainTgt=rainTgt>.5?0:1;wxTgt=Math.max(wxTgt,rainTgt);wxTimer=25}
  if(k=='f')wetAuto=!wetAuto});
 addEventListener('hd:story-beat',e=>{const stages=[16.25,16.75,17.25,17.63,17.87];phase=stages[Math.max(0,Math.min(4,e.detail))]/24;wxTimer=999;if(e.detail<2){wxTgt=0;rainTgt=0}else if(e.detail==2){wxTgt=.5;rainTgt=.08}else{wxTgt=1;rainTgt=e.detail==3?.62:1}});
+window.HD_WEATHER=(t,r)=>{phase=[.72,.5,.86][t];wx=wxTgt=wxRain=rainTgt=r;wxTimer=20;envDay=-9;envTimer=99};
 // ---- nitro pickups ----
 const pickGeoms=[];for(let i=0;i<24;i++){const k=(25+i*25)%600,p=pts[k],n=pts[(k+1)%600],d=n.clone().sub(p).normalize(),off=[-3,0,3][i%3];
  const m=new T.Mesh(new T.TorusGeometry(1.5,.14,10,30),new T.MeshBasicMaterial({color:new T.Color(i%3?.2:.3,2.6,3.2),transparent:true,opacity:.95}));
@@ -244,11 +246,12 @@ return()=>{
  fwd6.set(Math.sin(yaw),0,Math.cos(yaw));rgt6.set(fwd6.z,0,-fwd6.x);
  const speedF=vel.x*fwd6.x+vel.z*fwd6.z,speedL=vel.x*rgt6.x+vel.z*rgt6.z;
  // weather fronts
- wxTimer-=dt*(lapse>1?5:1);if(wxTimer<0){wxTimer=30+Math.random()*40;const r=Math.random();if(r<.5){wxTgt=0;rainTgt=0}else if(r<.78){wxTgt=.65;rainTgt=0}else{wxTgt=1;rainTgt=1}}
+ const held=window.HD_PRESENTATION_ACTIVE?.();
+ wxTimer-=held?0:dt*(lapse>1?5:1);if(wxTimer<0){wxTimer=30+Math.random()*40;const r=Math.random();if(r<.5){wxTgt=0;rainTgt=0}else if(r<.78){wxTgt=.65;rainTgt=0}else{wxTgt=1;rainTgt=1}}
  wx+=(wxTgt-wx)*Math.min(1,dt*.22);wxRain+=(rainTgt-wxRain)*Math.min(1,dt*.45);
  windKmh=Math.max(0,5+wx*24+Math.sin(t*.6)*3*(1+wx*2)+Math.sin(t*1.7)*wx*4);
  // continuous sun
- phase+=dt*lapse/300;if(phase>=1){phase-=1;days++}
+ phase+=held?0:dt*lapse/300;if(phase>=1){phase-=1;days++}
  const hour=phase*24;sunElev=Math.sin((hour-6)/12*Math.PI);
  const season=Math.sin((days+phase)*.9)*.38,az=(hour-12)/12*Math.PI+season,el=sunElev*1.05;
  sunDir6.set(Math.cos(el)*Math.sin(az),Math.sin(el),-Math.cos(el)*Math.cos(az)*.7-.18).normalize();
@@ -263,7 +266,7 @@ return()=>{
  sun.intensity=li;sun.position.copy(pos).addScaledVector(lightDir6,120);sun.target.position.copy(pos);
  hemi.intensity=mix(.16,.62,dayF)*(1+wx*.2)+duskF*.08;
  fogK=mix(mix(.0095,.0042,dayF),.017,wx)+duskF*.0015;
- if(wetAuto)fog.uniforms.wet.value=CL(.3+.55*wxRain+duskF*.1*(1-dayF),0,.9);
+ if(wetAuto)fog.uniforms.wet.value=CL(.85*wxRain,0,.9);
  sun.shadow.radius=3+(1-dayF)*3+wx*3;
  tod=sunElev>.32?0:sunElev>-.04?1:2;
  envTimer+=dt;if(envTimer>5&&Math.abs(dayF-envDay)>.16){envTimer=0;envDay=dayF;regenEnv6()}

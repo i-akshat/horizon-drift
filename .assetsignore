@@ -7,3 +7,6 @@ STORY.md
 .wrangler/
 work/
 *.md
+
+tools
+docs

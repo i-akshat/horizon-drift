@@ -1,0 +1,17 @@
+{
+  "name": "horizon-drift",
+  "version": "1.18.2",
+  "description": "Horizon Drift — The Factory's Final Lap. A story-driven 3D browser racing game built with Three.js, GSAP, and custom GLSL shaders.",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "Akshat Verma",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/i-akshat/horizon-drift.git"
+  },
+  "homepage": "https://horizon-drift.akshatverma.workers.dev/",
+  "scripts": {
+    "test": "node tools/verify_repo.js",
+    "test:pause": "node tools/pause_test.js"
+  }
+}

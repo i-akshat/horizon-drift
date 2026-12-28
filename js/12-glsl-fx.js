@@ -189,6 +189,7 @@
     }
 
     // Update headlight volumetric cones & under-car brake/boost glow
+    const rainAmt = typeof skyM !== 'undefined' ? skyM.uniforms.rain.value : 0;
     const showHeads = typeof tod !== 'undefined' ? (tod === 2 || tod === 0 || rainAmt > 0.4) : true;
     for (const hc of headCones) hc.visible = showHeads;
     if (underGlow && typeof vel !== 'undefined') {
@@ -222,7 +223,6 @@
       s.mesh.rotation.x = Math.PI + Math.cos(tSec * 0.42 + s.phase) * 0.22;
     }
 
-    const rainAmt = typeof skyM !== 'undefined' ? skyM.uniforms.rain.value : 0;
 
     if (typeof car !== 'undefined' && typeof vel !== 'undefined') {
       const spd = Math.hypot(vel.x, vel.z);
