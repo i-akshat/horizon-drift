@@ -76,10 +76,10 @@
       title: 'THE PLACE THAT MADE US',
       tod: 0, rain: 0,
       beats: [
-        { who: 'MR', cam: 'plant', sub: 'VANGUARD PLANT 4 · 4:15 PM · DECOMMISSIONING NOTICE', line: 'The gate locks at six. The buyer’s review team gets one run, the raw trace, and our inspection record. If the work holds up, they may keep the specialist unit alive. This is a chance, Arjun—not a promise.' },
-        { who: 'RG', cam: 'bracket', sub: 'BAY 7 · SALVAGED FRONT-LEFT ASSEMBLY', line: 'Your father’s brass key was still in the top drawer. I machined this front-left bracket from the bench drawing we had—scrap steel’s tougher than their spreadsheets, just bring the car back in one piece.' },
-        { who: 'EL', cam: 'hero', sub: 'AUDIT TABLET · HOMOLOGATION BENCHMARK', line: 'Five connected one-lap sectors, telemetry streamed from the first timing beam. I am not here to save Plant 4, Arjun. I expect the car to tell us exactly what it is.' },
-        { who: 'AR', cam: 'cockpit', sub: 'PROJECT KESTREL #04 · IGNITION LIVE', line: 'Timing beam is armed. Five sectors before six o’clock. Let’s put the whole machine on the record.' }
+        { who: 'MR', cam: 'plant', sub: 'VANGUARD PLANT 4 · 16:15 HRS · DECOMMISSIONING NOTICE', line: 'The main gate locks at six o’clock. The buyer’s review team gets one timed run, the raw telemetry, and our inspection record. If the engineering holds up, they may keep the specialist unit alive. That is a chance, Arjun—not a promise.' },
+        { who: 'RG', cam: 'bracket', sub: 'BAY 7 · SALVAGED FRONT-LEFT ASSEMBLY', line: 'Found your father’s brass key in the top drawer—his chassis setup notebook is still inside cabinet four. I machined this front-left bracket from the bench drawing we had. Scrap steel’s tougher than their spreadsheets; just bring the car back in one piece.' },
+        { who: 'EL', cam: 'hero', sub: 'AUDIT TABLET · HOMOLOGATION BENCHMARK', line: 'Five connected one-lap sectors, raw telemetry streamed from the first timing beam. I am not here to save Plant 4, Arjun, and I will not soften the benchmark. I expect Kestrel to tell us what it really is.' },
+        { who: 'AR', cam: 'cockpit', sub: 'PROJECT KESTREL #04 · IGNITION LIVE', line: 'Dad’s notebook is on the passenger seat. Timing beam is armed, and we have until six. Let’s put every bolt of this machine on the record.' }
       ]
     },
     1: {
@@ -87,9 +87,9 @@
       title: 'A NUMBER IN THE MARGIN',
       tod: 0, rain: 0.08,
       beats: [
-        { who: 'NK', cam: 'hero', sub: 'SERVICE APRON · TRACE 01 ARCHIVED', line: 'First sector trace is locked. Wait—there is a component code in the telemetry margin that doesn’t match the final build summary.' },
-        { who: 'AR', cam: 'bracket', sub: 'FRONT-LEFT CORNER · STAMPED REFERENCE', line: 'That code on the trace—it’s the exact stamp Raghav cut into the front-left bracket.' },
-        { who: 'EL', cam: 'chase', sub: 'DECCAN RIDGE · AUDIT COMPARISON', line: 'I’ve seen that geometry in an older file. Raghav won’t answer on an open channel—we settle this on the ridge.' }
+        { who: 'NK', cam: 'hero', sub: 'SERVICE APRON · 16:32 HRS · TRACE 01 ARCHIVED', line: 'Sector one is locked—wait. Look at the telemetry margin beside the front-left load curve. There’s a component revision code here that doesn’t match the final build packet.' },
+        { who: 'AR', cam: 'bracket', sub: 'FRONT-LEFT CORNER · STAMPED REFERENCE', line: 'I saw that same stamp on the bracket when Raghav torqued the hub in Bay 7. Why is an unverified revision code showing up in the live trace?' },
+        { who: 'EL', cam: 'chase', sub: 'DECCAN RIDGE · AUDIT COMPARISON', line: 'Because I’ve seen that exact geometry in an older file. Raghav isn’t answering on an open channel—bring the car up to Deccan Ridge and we’ll settle it against the clock.' }
       ]
     },
     2: {
@@ -97,9 +97,9 @@
       title: 'THE OLD PHOTOGRAPH',
       tod: 1, rain: 0.32,
       beats: [
-        { who: 'EL', cam: 'hero', sub: 'ARCHIVED TEST FILE · DEV MALIK', line: 'Three years ago, I signed the clearance after Dev Malik’s wet-brake crash. I told myself the review was complete because the form said it was complete.' },
-        { who: 'AR', cam: 'cockpit', sub: 'DECCAN RIDGE · SERVICE TURN-OUT', line: 'You signed it knowing the wet-brake discrepancy was still open. That’s not a clerical error, Elena.' },
-        { who: 'RG', cam: 'bracket', sub: 'BAY 7 · FABRICATION BENCH', line: 'I machined to the drawing number I was handed. Pull the archived parts ledger—if someone buried a revision, Cloud Line will expose it.' }
+        { who: 'EL', cam: 'hero', sub: 'ARCHIVED TEST FILE · DEV MALIK · 17:02 HRS', line: 'Three years ago, Dev Malik took a wet-brake prototype down this ridge and never made the bottom. I signed the clearance packet afterward. I told myself the review was complete because the form said it was complete.' },
+        { who: 'AR', cam: 'cockpit', sub: 'DECCAN RIDGE · SERVICE TURN-OUT', line: 'You signed off knowing the front-left discrepancy was still open. Dev had a locker two rows down from my dad’s, Elena—that isn’t a clerical oversight.' },
+        { who: 'RG', cam: 'bracket', sub: 'BAY 7 · FABRICATION BENCH', line: 'Stop. I machined the bracket to the drawing number I was handed. Kavita is pulling the archived parts ledger right now—if someone buried a revision, Cloud Line will expose it.' }
       ]
     },
     3: {
@@ -107,9 +107,9 @@
       title: 'WHAT THE LEDGER SAYS',
       tod: 2, rain: 0.85,
       beats: [
-        { who: 'KV', cam: 'plant', sub: 'QUALITY ARCHIVE · LEDGER MISMATCH', line: 'The amended inspection sheet carries one revision number; the archived parts ledger carries another. Someone backdated the sign-off before the audit.' },
-        { who: 'RG', cam: 'bracket', sub: 'BAY 7 · ADMISSION', line: 'I checked the welds and the tolerances. I never checked the history. That’s on me.' },
-        { who: 'DR', cam: 'chase', sub: 'NORTH QUARRY APPROACH · POWER CUTOVER', line: 'Decommissioning crews are already pulling Bay 3’s backup breakers ahead of six. If you’re running the wet quarry descent, you run it now.' }
+        { who: 'KV', cam: 'plant', sub: 'QUALITY ARCHIVE · 17:28 HRS · LEDGER MISMATCH', line: 'I matched the amended inspection sheet against the original parts ledger. Someone backdated the sign-off and swapped the bracket revision number before the buyer’s audit.' },
+        { who: 'RG', cam: 'bracket', sub: 'BAY 7 · ADMISSION', line: 'I checked every weld and every tolerance by hand. I just didn’t check the paper trail behind it. Thirty-eight years here, and I let pride make me careless.' },
+        { who: 'DR', cam: 'chase', sub: 'NORTH QUARRY APPROACH · POWER CUTOVER', line: 'Decommissioning crews are already pulling Bay 3’s backup breakers ahead of six. Storm’s rolling into the quarry—if you’re running the wet descent, you run it now.' }
       ]
     },
     4: {
@@ -117,9 +117,9 @@
       title: 'THE LINE YOU DO NOT CROSS',
       tod: 2, rain: 0.95,
       beats: [
-        { who: 'EL', cam: 'bracket', sub: 'NORTH QUARRY · FRONT-LEFT BRAKE FAULT', line: 'Left-front line pressure collapsed under wet braking. I signed the old clearance—I will not tell you this car is safe for the gantry.' },
-        { who: 'RG', cam: 'hero', sub: 'EMERGENCY BAY 4 · ACCOUNTABILITY', line: 'I built the replacement without verifying the archive. Stop the run here if you need to—don’t carry my mistake onto the gantry.' },
-        { who: 'AR', cam: 'cockpit', sub: 'EMERGENCY BAY 4 · FINAL DECISION', line: 'No more buried pages. Either we file the fault right here at Bay 4, or we carry the warning across the gantry with every trace attached.' }
+        { who: 'EL', cam: 'bracket', sub: 'NORTH QUARRY · 17:48 HRS · FRONT-LEFT BRAKE FAULT', line: 'Left-front line pressure collapsed under wet braking. The trace matches Dev Malik’s run almost to the meter. I signed that old clearance—I will not tell you this car is safe for the gantry.' },
+        { who: 'RG', cam: 'hero', sub: 'EMERGENCY BAY 4 · ACCOUNTABILITY', line: 'I built the replacement without verifying the archive, Arjun. Park it right here in Bay 4 if you need to—don’t carry my mistake onto the final gantry.' },
+        { who: 'AR', cam: 'cockpit', sub: 'EMERGENCY BAY 4 · FINAL DECISION', line: 'No more buried pages, and no more pretending. Either we file the fault right here at Bay 4 and end the run, or we carry the warning across the gantry with every line of evidence attached.' }
       ]
     },
     5: {
@@ -127,9 +127,9 @@
       title: 'AFTER THE NOISE',
       tod: 0, rain: 0.15,
       beats: [
-        { who: 'EL', cam: 'hero', sub: 'REVIEW TERMINAL · COMPLETE RECORD', line: 'The pace result, the front-left fault, and my old clearance are all on the same page. Nobody gets to call that assembly safe.' },
-        { who: 'RG', cam: 'bracket', sub: 'BAY 7 · LABELLED ASSEMBLY', line: 'The corner is tagged and archived beside the original ledger. Whatever happens to Plant 4, the record is clean.' },
-        { who: 'NK', cam: 'plant', sub: 'PLANT 4 · 6:00 PM · CLOSURE', line: 'Six o’clock. The main gate locks on schedule—but for the first time in three years, the truth is what leaves the yard.' }
+        { who: 'EL', cam: 'hero', sub: 'REVIEW TERMINAL · 17:58 HRS · COMPLETE RECORD', line: 'The pace result, the front-left fault, and my old clearance are all on the same signed page. Nobody gets to bury that assembly or call it safe.' },
+        { who: 'RG', cam: 'bracket', sub: 'BAY 7 · LABELLED ASSEMBLY', line: 'The corner is tagged, photographed, and archived beside the original ledger. Whatever the buyer decides about Plant 4, our name stays clean.' },
+        { who: 'NK', cam: 'plant', sub: 'PLANT 4 · 18:00 HRS · GATE LOCKED', line: 'Six o’clock. The main gate locks on schedule—but for the first time in three years, the truth is what leaves the yard.' }
       ]
     }
   };
@@ -458,13 +458,13 @@
   cineEl.hidden = true;
   cineEl.innerHTML = `
     <div class="hd-cine-bar">
-      <div class="hd-cine-meta"><span id="hd-c-id">C00</span><span>·</span><span id="hd-c-title">PROLOGUE</span></div>
+      <div class="hd-cine-meta"><span id="hd-c-id">C00</span><span>·</span><span id="hd-c-title">PROLOGUE</span><span class="hd-cine-beat" id="hd-c-beat">BEAT 01 / 04</span></div>
       <div class="hd-cine-controls">
-        <button type="button" id="hd-c-skip">SKIP ▸▸</button>
-        <button type="button" class="next" id="hd-c-next">NEXT BEAT →</button>
+        <button type="button" id="hd-c-skip">SKIP [ESC]</button>
+        <button type="button" class="next" id="hd-c-next">NEXT BEAT [SPACE] →</button>
       </div>
     </div>
-    <div class="hd-cine-bar bottom">
+    <div class="hd-cine-bar bottom" id="hd-c-bottom">
       <div class="hd-cine-speaker-row">
         <div class="hd-cine-avatar" id="hd-c-av"></div>
         <div>
@@ -579,11 +579,13 @@
     $('hd-c-title').textContent = activeCutscene.title;
     $('hd-c-av').innerHTML = cast.svg;
     $('hd-c-av').style.borderColor = cast.color;
+    $('hd-c-bottom').style.borderTopColor = cast.color;
+    $('hd-c-beat').textContent = `BEAT ${String(cutsceneBeat + 1).padStart(2, '0')} / ${String(activeCutscene.beats.length).padStart(2, '0')}`;
     $('hd-c-who').textContent = `${cast.name} · ${cast.role}`;
     $('hd-c-sub').textContent = beat.sub;
     $('hd-c-line').textContent = `“${beat.line}”`;
     const isLast = cutsceneBeat >= activeCutscene.beats.length - 1;
-    $('hd-c-next').textContent = isLast ? 'CONTINUE →' : 'NEXT BEAT →';
+    $('hd-c-next').textContent = isLast ? 'CONTINUE [SPACE] →' : 'NEXT BEAT [SPACE] →';
     setCamPreset(beat.cam || 'hero');
     if (window.gsap && localStorage.getItem('hd-reduced') !== '1') {
       gsap.fromTo('.hd-cine-line', { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out' });
@@ -639,6 +641,14 @@
     }
   });
   $('hd-c-skip')?.addEventListener('click', endCutscene);
+  addEventListener('keydown', e => {
+    if (!activeCutscene) return;
+    if (e.key === 'Escape') { e.preventDefault(); endCutscene(); }
+    else if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      $('hd-c-next')?.click();
+    }
+  });
 
   menuShell.querySelectorAll('[data-hd-action]').forEach(btn => {
     btn.addEventListener('click', () => {

@@ -152,6 +152,29 @@ body.hd-reduced-motion *{animation:none!important;transition:none!important}
 }
 @media(min-width:800px) and (max-height:620px){.hd-mm-sub,.hd-mm-sector-note{display:none!important}}
 
+/* Cutscene Letterbox & Beat Badge */
+#hd-cutscene .hd-cine-beat{
+  margin-left:10px;padding:3px 9px;border-radius:999px;
+  background:#ffffff14;border:1px solid #ffffff24;color:#ffd08a;
+  font:700 11px 'JetBrains Mono',monospace;letter-spacing:.1em;
+}
+#hd-cutscene .hd-cine-bar.bottom{border-top:2px solid #ff7a45;transition:border-color .25s}
+#hd-cutscene .hd-cine-line{font:500 clamp(15px,1.7vw,19px)/1.55 'Space Grotesk',sans-serif!important}
+
+/* Mission Board & Return to Menu Button */
+#mission-menu{
+  background:linear-gradient(180deg,#1f2936eb,#101720f2)!important;
+  color:#d9e2ea!important;border:1px solid #ffffff2a!important;border-radius:10px!important;
+  margin-left:auto;
+}
+
+/* Minimap Telemetry Frame */
+#map{
+  border-radius:14px!important;border:1px solid #ffffff24!important;
+  background:#0a1119c8!important;box-shadow:0 12px 32px #0000007a;
+  backdrop-filter:blur(8px);
+}
+
 /* HUD Top-Left & Top-Right Non-Overlapping Layout */
 #lap{
   left:16px!important;top:calc(12px + env(safe-area-inset-top,0px))!important;
