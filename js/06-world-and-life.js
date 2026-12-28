@@ -283,7 +283,12 @@ return()=>{
   w.h.position.y=.45+suspD[i]*.55;if(L.z>0)fSum+=suspD[i];else rSum+=suspD[i];if(L.x<0)lSum+=suspD[i];else rSumW+=suspD[i];
   if(w.front)w.h.rotation.y*= (L.x<0?1+Math.abs(steer)*.3:1-Math.abs(steer)*.3);
   const baseSpin=speedF*dt/.45;w.w.rotation.x+=baseSpin*steer*.18*(L.x>0?1:-1)*(L.front?1:.35)});
- body.rotation.x+=(rSum*.5-fSum*.5)*.22;body.rotation.z+=(rSumW*.5-lSum*.5)*.2-speedL*.0035;
+ if(!paused){
+  body.rotation.x=CL(body.rotation.x+(rSum*.5-fSum*.5)*.22,-.09,.09);
+  body.rotation.z=CL(body.rotation.z+(rSumW*.5-lSum*.5)*.2-speedL*.0035,-.09,.09);
+ }else{
+  body.rotation.x*=.85;body.rotation.z*=.85;
+ }
  body.position.y=-Math.min(.06,Math.abs(speedF)*.00035)+((fSum+rSum)/4)*.12;
  // nitro pickups
  if(pickMsgT>0){pickMsgT-=dt;if(pickMsgT<=0)msg.textContent=''}

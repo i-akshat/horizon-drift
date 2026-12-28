@@ -601,6 +601,15 @@
     syncLegacyOverlays(true);
     try {
       locked = true;
+      if (chapterIdx === 0 && typeof pts !== 'undefined' && pts[10] && pts[11]) {
+        pos.copy(pts[10]);
+        pos.y = Math.max(height(pos.x, pos.z), -1) + 0.12;
+        yaw = Math.atan2(pts[11].x - pos.x, pts[11].z - pos.z);
+        vel.set(0, 0, 0);
+        car.position.copy(pos);
+        car.rotation.set(0, yaw, 0);
+      }
+      if (typeof body !== 'undefined') body.rotation.set(0, 0, 0);
       window.HD_WEATHER?.(cs.tod, cs.rain);
     } catch (_) {}
     cineEl.hidden = false;

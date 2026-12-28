@@ -185,13 +185,6 @@ function enforceSingleBody(){
   const withPaint=bodies.filter(o=>o.material===paint);
   const keep=withPaint.length?withPaint[0]:bodies[bodies.length-1];
   bodies.forEach(o=>{if(o!==keep)o.visible=false});
-  // seat the glasshouse canopy onto the kept body (upstream setStyle floats it ~0.7m high on some styles)
-  try{const pb=new T.Box3().setFromObject(keep);
-   for(let iter=0;iter<2;iter++)
-   car.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry.type=='BufferGeometry'&&o.material!==paint&&o.material.transparent){
-    const cb=new T.Box3().setFromObject(o);const cc=cb.getCenter(new T.Vector3()),cs=cb.getSize(new T.Vector3());
-    if(cs.z>2&&cs.z<3.8&&cs.x>1.2){o.position.y+=(pb.max.y+cs.y/2-.18-cc.y)}}});
-  }catch(_){}
  }catch(_){}
 }
 const accentMat=new T.MeshStandardMaterial({color:0xd71920,metalness:.65,roughness:.32});
