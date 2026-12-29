@@ -80,11 +80,12 @@ button:focus-visible,#hd-lang:focus-visible,input:focus-visible,select:focus-vis
 
 /* Main Menu Utility Row */
 .hd-mm-util-row{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:480px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:480px;
 }
-.hd-mm-btn.util{padding:10px 12px!important;font-size:11px!important;gap:6px;min-height:42px;margin:0!important;white-space:nowrap}
+.hd-mm-btn.util{padding:10px 10px!important;font-size:11px!important;gap:6px;min-height:42px;margin:0!important;white-space:nowrap}
 @media(max-width:600px){
   .hd-mm-util-row{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;gap:6px}
+  .hd-mm-util-row .danger{grid-column:1/-1}
   #hd-menu-shell{padding:14px!important;gap:10px!important}
   .hd-mm-top{flex-wrap:wrap;gap:6px}
   .hd-mm-logo{max-height:36px!important;width:auto!important;margin-bottom:4px!important}

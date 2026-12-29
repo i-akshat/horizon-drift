@@ -42,23 +42,33 @@
   landing.hidden = true;
   landing.innerHTML = `
     <div class="hd-land-top">
-      <span>DECCAN RIDGE CIRCUIT</span>
-      <span>MOUNTAIN PROVING GROUND · BUILD v${window.HD_VERSION || '1.19.0'}</span>
+      <div class="hd-land-brand">
+        <img src="assets/brand/logo.png" alt="Horizon Drift">
+        <span>DECCAN RIDGE · MOUNTAIN CIRCUIT</span>
+      </div>
+      <span class="hd-land-ver">PROVING GROUND · v${window.HD_VERSION || '1.19.0'}</span>
     </div>
     <div class="hd-land-center">
       <div class="hd-land-eyebrow"><i></i><span>CIRCUIT · TIME ATTACK · DRIFT TEST</span></div>
       <h1 class="hd-land-title">HORIZON<br><em>DRIFT</em></h1>
-      <p class="hd-land-copy">Mountain circuit racing with dynamic weather, day-to-night lighting, 4-wheel brake telemetry, and 46 cars built to drive at the limit.</p>
+      <p class="hd-land-copy">Forty-six machines. Dynamic monsoon weather, day-to-night lighting, and 4-wheel brake thermal physics across a continuous mountain loop.</p>
       <div class="hd-land-cta-row">
         <button type="button" class="hd-land-enter" id="hd-land-enter">ENTER CIRCUIT →</button>
         <button type="button" class="hd-land-secondary" id="hd-land-garage">46-CAR GARAGE · Q</button>
       </div>
+      <div class="hd-land-env" aria-label="Preview lighting and weather">
+        <small>ATMOSPHERE</small>
+        <button type="button" class="on" data-land-env="dusk">DUSK</button>
+        <button type="button" data-land-env="day">DAY</button>
+        <button type="button" data-land-env="night">NIGHT</button>
+        <button type="button" data-land-env="storm">STORM</button>
+      </div>
     </div>
     <div class="hd-land-specs">
-      <span><b>46</b> VEHICLES</span>
-      <span><b>3</b> RACE MODES</span>
-      <span><b>4-WHEEL</b> BRAKE PHYSICS</span>
-      <span><b>GLSL</b> VOLUMETRIC SHADERS</span>
+      <div><small>ROSTER</small><b>46 VEHICLES</b></div>
+      <div><small>FORMATS</small><b>3 RACE MODES</b></div>
+      <div><small>SIMULATION</small><b>4-WHEEL BRAKE THERMAL</b></div>
+      <div><small>RENDERER</small><b>GLSL SKY &amp; WATER</b></div>
     </div>
   `;
   document.body.appendChild(landing);
@@ -103,6 +113,14 @@
       window.HD_GARAGE?.openForPractice();
     }, 360);
   });
+  landing.querySelectorAll('[data-land-env]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      landing.querySelectorAll('[data-land-env]').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      const m = { dusk: [0, 0], day: [1, 0], night: [2, 0.05], storm: [2, 0.95] }[btn.dataset.landEnv] || [0, 0];
+      try { window.HD_WEATHER?.(m[0], m[1]); } catch (_) {}
+    });
+  });
 
   // ---- 3. Live 3D Main Menu (#hd-menu-shell) ----
   const menuShell = document.createElement('section');
@@ -115,15 +133,14 @@
     </div>
     <div class="hd-mm-grid">
       <div class="hd-mm-body">
-        <img class="hd-mm-logo" src="assets/brand/logo.png" alt="Horizon Drift">
-        <div class="hd-mm-kicker">DECCAN RIDGE · MOUNTAIN CIRCUIT</div>
-        <h1 class="hd-mm-title">HORIZON<br><em>DRIFT</em></h1>
-        <p class="hd-mm-sub">Choose a race mode or open the 46-car garage to pick your machine, tune weather and time of day, and hit the mountain loop.</p>
+        <div class="hd-mm-kicker"><img class="hd-mm-mark" src="assets/brand/favicon.svg" alt=""><span>DECCAN RIDGE · MOUNTAIN CIRCUIT</span></div>
+        <h1 class="hd-mm-title">HORIZON <em>DRIFT</em></h1>
+        <p class="hd-mm-sub">Pick an event or open the 46-car garage, preview weather and camera angles in real time, and launch straight to the grid.</p>
         <nav class="hd-mm-nav" aria-label="Main Menu">
-          <button class="hd-mm-btn primary" data-hd-action="circuit"><span>CIRCUIT RACE</span><small>3 LAPS · TRAFFIC →</small></button>
-          <button class="hd-mm-btn" data-hd-action="time"><span>TIME ATTACK</span><small>1 LAP · SOLO</small></button>
-          <button class="hd-mm-btn" data-hd-action="drift"><span>DRIFT TEST</span><small>1 LAP · SCORE</small></button>
-          <button class="hd-mm-btn" data-hd-action="garage"><span>46-CAR GARAGE</span><small>SELECT &amp; INSPECT · Q</small></button>
+          <button class="hd-mm-btn primary" data-hd-action="circuit"><span>CIRCUIT RACE</span><small>3 LAPS · 11 RIVALS →</small></button>
+          <button class="hd-mm-btn" data-hd-action="time"><span>TIME ATTACK</span><small>1 LAP · SOLO CLOCK</small></button>
+          <button class="hd-mm-btn" data-hd-action="drift"><span>DRIFT TEST</span><small>1 LAP · ANGLE &amp; SPEED</small></button>
+          <button class="hd-mm-btn" data-hd-action="garage"><span>46-CAR GARAGE</span><small>INSPECT &amp; SELECT · Q</small></button>
           <div class="hd-mm-util-row">
             <button class="hd-mm-btn util" data-hd-action="settings"><span>SETTINGS</span><small>GFX</small></button>
             <button class="hd-mm-btn util" data-hd-action="credits"><span>CREDITS</span><small>INFO</small></button>
@@ -133,12 +150,15 @@
       </div>
       <aside class="hd-mm-spec-card" aria-label="Active vehicle telemetry">
         <h3><span id="hd-spec-name">ACTIVE VEHICLE</span><em id="hd-spec-class">GARAGE SPEC</em></h3>
+        <div class="hd-spec-bars">
+          <div class="hd-spec-bar"><span>ACCEL</span><i><b id="hd-sb-acc" style="width:72%"></b></i></div>
+          <div class="hd-spec-bar"><span>TOP SPD</span><i><b id="hd-sb-spd" style="width:80%"></b></i></div>
+          <div class="hd-spec-bar"><span>GRIP</span><i><b id="hd-sb-grp" style="width:76%"></b></i></div>
+        </div>
         <div class="hd-spec-row"><span>POWERTRAIN</span><b id="hd-spec-eng">8 CYLINDER</b></div>
         <div class="hd-spec-row"><span>TOP SPEED</span><b id="hd-spec-spd">320 KM/H</b></div>
-        <div class="hd-spec-row"><span>TRACK</span><b>DECCAN RIDGE</b></div>
         <div class="hd-spec-row"><span>BEST LAP</span><b id="hd-mm-best">--:--.-</b></div>
-        <div class="hd-spec-row"><span>SOUNDTRACK</span><b>THE LAST HORIZON</b></div>
-        <div class="hd-spec-row"><span>GARAGE ROSTER</span><b>46 VEHICLES READY</b></div>
+        <div class="hd-spec-row"><span>ROSTER</span><b>46 VEHICLES READY</b></div>
         <div class="hd-spec-orbit">DRAG TO ORBIT · SCROLL TO ZOOM</div>
       </aside>
     </div>
@@ -170,6 +190,10 @@
     if (clsEl) clsEl.textContent = (c.style || 'coupe').toUpperCase();
     if (engEl) engEl.textContent = `${c.cyl || 8} CYL${c.turbo ? ' · TURBO' : ''}`;
     if (spdEl) spdEl.textContent = `${Math.round((c.t || 85) * 3.6)} KM/H`;
+    const pct = (v) => `${Math.round(Math.max(0.15, Math.min(1, v)) * 100)}%`;
+    if ($('hd-sb-acc')) $('hd-sb-acc').style.width = pct(((c.a || 1) - 0.6) / 0.75);
+    if ($('hd-sb-spd')) $('hd-sb-spd').style.width = pct(((c.t || 85) - 55) / 62);
+    if ($('hd-sb-grp')) $('hd-sb-grp').style.width = pct(((c.g || 1) - 0.5) / 0.75);
   }
   window.addEventListener('hd:car-change', e => syncSpecCard(e.detail));
 
