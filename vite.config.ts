@@ -35,7 +35,17 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-    chunkSizeWarningLimit: 900
+    chunkSizeWarningLimit: 700,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          three: ['three'],
+          'react-vendor': ['react', 'react-dom'],
+          'r3f-drei': ['@react-three/fiber', '@react-three/drei'],
+          gsap: ['gsap']
+        }
+      }
+    }
   },
   server: {
     port: 5173,

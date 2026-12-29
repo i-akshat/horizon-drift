@@ -89,4 +89,14 @@ describe('Persisted storage validation', () => {
     expect(parseBestLap('NaN')).toBe(0);
     expect(parseBestLap('74.25')).toBeCloseTo(74.25);
   });
+
+  it('clamps brake temperature, fade, and wear at upper physical bounds', () => {
+    const brakes = createFourCornerBrakes();
+    brakes.fl.temp = 939;
+    brakes.fl.wear = 0.9999;
+    stepBrakes(brakes, { dt: 1, speed: 200, lateralVel: -20, braking: true, wet: false, rain: 0 });
+    expect(brakes.fl.temp).toBeLessThanOrEqual(940);
+    expect(brakes.fl.fade).toBeLessThanOrEqual(0.35);
+    expect(brakes.fl.wear).toBeLessThanOrEqual(1);
+  });
 });

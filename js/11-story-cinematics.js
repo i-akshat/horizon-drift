@@ -434,7 +434,7 @@
     const bEl = $('hd-mm-best');
     if (bEl) {
       try {
-        const b = parseFloat(localStorage.getItem('hd-best') || '0');
+        const b = window.HD_STORAGE ? window.HD_STORAGE.parseBestLap(localStorage.getItem('hd-best')) : parseFloat(localStorage.getItem('hd-best') || '0');
         bEl.textContent = b > 0 ? `${(b / 60 | 0)}:${(b % 60).toFixed(1).padStart(4, '0')}` : 'NO RECORD';
       } catch (_) {}
     }
