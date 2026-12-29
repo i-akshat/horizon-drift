@@ -121,8 +121,15 @@ const FN=300,fg=new T.BufferGeometry(),fp=new Float32Array(FN*3).fill(-999),fc=n
 const fx_=new T.Points(fg,new T.PointsMaterial({size:.4,vertexColors:true,transparent:true,opacity:.6,depthWrite:false}));fx_.frustumCulled=false;scene.add(fx_);let fi=0;
 function emit(p,col,n,sp){while(n--){p.toArray(fp,fi*3);fc.set(col,fi*3);fv[fi].set(Math.random()-.5,Math.random()*.6,Math.random()-.5).multiplyScalar(sp);fi=(fi+1)%FN}}
 function move(dt){if(locked)vel.set(0,0,0);const n=Math.max(1,Math.ceil(vel.length()*dt/.4)),fw=new V(Math.sin(yaw),0,Math.cos(yaw));
-const hit=(nx,nz,depth)=>{pos.x+=nx*depth;pos.z+=nz*depth;const vn=vel.x*nx+vel.z*nz;if(vn<0){vel.x-=nx*vn*1.35;vel.z-=nz*vn*1.35;if(vn<-7){shake=Math.min(1,-vn/30);emit(pos.clone().add(new V(-nx,.7,-nz)),[4,2.2,.5],30,12);beep(70,.3,'sawtooth',.25)}}};
-for(let st=0;st<n;st++){pos.addScaledVector(vel,dt/n);for(const k of[1.3,-1.3]){
+const hit=(nx,nz,depth,bounce=1.35)=>{pos.x+=nx*depth;pos.z+=nz*depth;const vn=vel.x*nx+vel.z*nz;if(vn<0){vel.x-=nx*vn*bounce;vel.z-=nz*vn*bounce;if(vn<-7){shake=Math.min(1,-vn/30);emit(pos.clone().add(new V(-nx,.7,-nz)),[4,2.2,.5],30,12);beep(70,.3,'sawtooth',.25)}}};
+for(let st=0;st<n;st++){pos.addScaledVector(vel,dt/n);
+// Armco guardrail & circuit corridor containment (lessens empty off-road wandering)
+if(Math.max(Math.abs(pos.x-TX),Math.abs(pos.z-TZ))>95){
+ const nk=nearest(),pA=pts[nk],pB=pts[(nk+1)%600],td=pB.clone().sub(pA).setY(0).normalize();
+ const rx=td.z,rz=-td.x,lat=(pos.x-pA.x)*rx+(pos.z-pA.z)*rz;
+ if(Math.abs(lat)>7.85){const sgn=Math.sign(lat);hit(-rx*sgn,-rz*sgn,Math.abs(lat)-7.85,1.12)}
+}
+for(const k of[1.3,-1.3]){
 for(const c of rivals)if(c.g.visible)for(const k2 of[1.3,-1.3]){const q=c.g.position,dx=pos.x+fw.x*k-q.x-c.dir.x*k2,dz=pos.z+fw.z*k-q.z-c.dir.z*k2,d=Math.hypot(dx,dz);
 if(d<2.2&&d>0){const nx=dx/d,nz=dz/d,depth=2.2-d,vn=(vel.x-c.dir.x*c.v)*nx+(vel.z-c.dir.z*c.v)*nz,away=new V(-nx,0,-nz);
 pos.x+=nx*depth*.6;pos.z+=nz*depth*.6;c.k.addScaledVector(away,depth*.4);q.addScaledVector(away,depth*.4);

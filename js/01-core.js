@@ -43,16 +43,16 @@ s.fragmentShader='varying vec3 vW;uniform float time;uniform vec3 sunC,sunV;\n'+
 
 const BUMP=k=>`{float hb=dot(diffuseColor.rgb,vec3(3.));vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt_=dot(sx,r1);
 normal=normalize(abs(dt_)*normal-sign(dt_)*(dFdx(hb)*r1+dFdy(hb)*r2)*${k.toFixed(2)});}`;
-// geometry clipmap terrain with texture splatting
+// geometry clipmap terrain with high-detail texture splatting
 const splat=(c,a)=>{const t=tex(c,a,[1,1]).map;t.encoding=T.LinearEncoding;return{value:t}};
-const layers={tg:splat([90,128,48],.7),ts:splat([200,170,112],.35),tr:splat([128,116,104],.9),tw:splat([236,240,250],.15)};
-const gm=patch(new T.MeshStandardMaterial({vertexColors:true,normalMap:tex([128,128,128],0,[1,1]).normalMap,roughness:.94}),
-BUMP(.06)+`if(vW.y<0.){vec2 p=vW.xz*.55;for(int i=1;i<4;i++)p+=vec2(sin(p.y+time*.8),cos(p.x+time*.7))*.7;
+const layers={tg:splat([78,120,42],.85),ts:splat([192,162,108],.45),tr:splat([118,108,98],1.05),tw:splat([236,240,250],.2)};
+const gm=patch(new T.MeshStandardMaterial({vertexColors:true,normalMap:tex([128,128,128],0,[1,1]).normalMap,normalScale:new T.Vector2(1.4,1.4),roughness:.92}),
+BUMP(.09)+`if(vW.y<0.){vec2 p=vW.xz*.55;for(int i=1;i<4;i++)p+=vec2(sin(p.y+time*.8),cos(p.x+time*.7))*.7;
 totalEmissiveRadiance+=sunC*pow(1.-abs(sin(p.x)*sin(p.y)),7.)*.35*smoothstep(-7.,-.2,vW.y);}`);
 const base=gm.onBeforeCompile;gm.onBeforeCompile=q=>{base(q);Object.assign(q.uniforms,layers);
 q.fragmentShader='uniform sampler2D tg,ts,tr,tw;\n'+q.fragmentShader.replace('#include <map_fragment>',`float sl=1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y);
-vec3 g=mix(texture2D(tg,vUv).rgb,texture2D(tg,vUv*.13).rgb,.4);g=mix(g,texture2D(ts,vUv).rgb,1.-smoothstep(.6,2.,vW.y));
-g=mix(g,texture2D(tr,vUv*.6).rgb,smoothstep(.1,.3,sl));g=mix(g,texture2D(tw,vUv).rgb,smoothstep(24.,34.,vW.y));g=mix(g,texture2D(ts,vUv*1.7).rgb*.6,smoothstep(.52,.62,texture2D(tr,vUv*.06).r)*.8);g*=.85+.32*texture2D(tr,vUv*4.7).r;diffuseColor.rgb*=pow(g,vec3(2.2));`)};
+vec3 g=mix(texture2D(tg,vUv).rgb,texture2D(tg,vUv*.17).rgb,.45);g=mix(g,texture2D(ts,vUv*1.2).rgb,1.-smoothstep(.4,2.2,vW.y));
+g=mix(g,texture2D(tr,vUv*.75).rgb,smoothstep(.08,.25,sl));g=mix(g,texture2D(tw,vUv).rgb,smoothstep(23.,33.,vW.y));g=mix(g,texture2D(ts,vUv*1.8).rgb*.65,smoothstep(.5,.62,texture2D(tr,vUv*.08).r)*.85);g*=.82+.38*texture2D(tr,vUv*5.2).r;diffuseColor.rgb*=pow(g,vec3(2.2));`)};
 const M=64,levels=[2,4,8,16].map(c=>{const g=new T.PlaneGeometry(1,1,M,M);g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array((M+1)**2*3),3));
 const m=new T.Mesh(g,gm);m.frustumCulled=false;m.receiveShadow=true;scene.add(m);return{c,g,key:''}});
 function clip(px,pz){let inner=null;for(const L of levels){const{c,g}=L,x0=Math.round(px/(2*c))*2*c,z0=Math.round(pz/(2*c))*2*c,h=M*c/2,key=[x0,z0,inner&&inner.x,inner&&inner.z].join();

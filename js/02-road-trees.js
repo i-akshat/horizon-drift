@@ -5,16 +5,20 @@ for(let i=0;i<=600;i++){const a=i/600*Math.PI*2,p=new V(Math.cos(a)*rr(a),ry(a)+
 for(const s of[-1,1]){rp.push(p.x-t.z*s*6.5,p.y,p.z+t.x*s*6.5);ruv.push((s+1)/2,len/14)}if(i<600){const k=i*2;ri.push(k,k+1,k+2,k+1,k+3,k+2)}}
 const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(rp,3));rg.setAttribute('uv',new T.Float32BufferAttribute(ruv,2));rg.setIndex(ri);rg.computeVertexNormals();
 const road=new T.Mesh(rg,new T.MeshStandardMaterial({...tex([62,62,68],.5,[1,1],true),side:2,polygonOffset:true,polygonOffsetFactor:-4}));road.receiveShadow=true;scene.add(road);
-// detailed asphalt and kerbs
-function paintTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=16;t.encoding=T.sRGBEncoding;return t}
-road.material.map=paintTex(512,1024,g=>{let k=0;const q=()=>hash(k++,31);g.fillStyle='#3b3b40';g.fillRect(0,0,512,1024);
-for(let i=0;i<14000;i++){const v=52+q()*20|0;g.fillStyle=`rgb(${v},${v},${v+4})`;g.fillRect(q()*512,q()*1024,1+q()*3,1+q()*3)}
-g.fillStyle='rgba(0,0,0,.09)';for(const x of[100,180,300,380])g.fillRect(x,0,34,1024);
-for(let i=0;i<7;i++)g.fillRect(q()*400,q()*900,40+q()*90,50+q()*120);
-g.strokeStyle='#141418';for(let i=0;i<18;i++){let x=q()*512,y=q()*1024;g.lineWidth=1+q()*2;g.beginPath();g.moveTo(x,y);for(let j=0;j<9;j++)g.lineTo(x+=q()*36-18,y+=q()*26);g.stroke()}
-g.fillStyle='#d8d8d0';g.fillRect(26,0,10,1024);g.fillRect(476,0,10,1024);g.fillStyle='#e6ad28';for(let y=0;y<1024;y+=256)g.fillRect(251,y,10,140);
-for(let i=0;i<2500;i++){g.fillStyle='rgba(55,55,60,.8)';g.fillRect([26,251,476][i%3]+q()*9,q()*1024,3,3)}});
-const kerb=paintTex(64,128,g=>{g.fillStyle='#c41e16';g.fillRect(0,0,64,64);g.fillStyle='#e8e4da';g.fillRect(0,64,64,64);for(let i=0;i<500;i++){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(hash(i,41)*64,hash(i,42)*128,2,2)}});
+// detailed asphalt PBR maps and weathered kerbs
+function paintTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=16;if(srgb)t.encoding=T.sRGBEncoding;return t}
+road.material.map=paintTex(512,1024,g=>{let k=0;const q=()=>hash(k++,31);g.fillStyle='#35373d';g.fillRect(0,0,512,1024);
+for(let i=0;i<22000;i++){const v=44+q()*28|0;g.fillStyle=`rgb(${v},${v},${v+5})`;g.fillRect(q()*512,q()*1024,1+q()*2.5,1+q()*2.5)}
+// worn racing tire grooves
+g.fillStyle='rgba(12,14,18,.18)';for(const x of[96,178,302,384])g.fillRect(x,0,36,1024);
+for(let i=0;i<10;i++)g.fillRect(q()*400,q()*900,35+q()*85,45+q()*110);
+// tar crack seams
+g.strokeStyle='#14161b';for(let i=0;i<22;i++){let x=q()*512,y=q()*1024;g.lineWidth=1+q()*2.2;g.beginPath();g.moveTo(x,y);for(let j=0;j<10;j++)g.lineTo(x+=q()*36-18,y+=q()*26);g.stroke()}
+// crisp edge lines & dashed centerlines with wear
+g.fillStyle='#e6e4dc';g.fillRect(24,0,11,1024);g.fillRect(477,0,11,1024);g.fillStyle='#eab308';for(let y=0;y<1024;y+=256)g.fillRect(250,y,12,144);
+for(let i=0;i<3200;i++){g.fillStyle='rgba(52,54,60,.82)';g.fillRect([24,250,477][i%3]+q()*11,q()*1024,3,3)}});
+road.material.roughnessMap=paintTex(256,512,g=>{g.fillStyle='#b8b8b8';g.fillRect(0,0,256,512);g.fillStyle='#787878';for(const x of[48,89,151,192])g.fillRect(x,0,18,512);for(let i=0;i<3000;i++){const v=120+hash(i,91)*90|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(hash(i,92)*256,hash(i,93)*512,2,2)}},false);
+const kerb=paintTex(128,256,g=>{g.fillStyle='#c41e16';g.fillRect(0,0,128,128);g.fillStyle='#ebe7dd';g.fillRect(0,128,128,128);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,124,128,8);g.fillRect(0,252,128,4);for(let i=0;i<900;i++){g.fillStyle='rgba(15,15,18,.28)';g.fillRect(hash(i,41)*128,hash(i,42)*256,2+hash(i,43)*4,2)}});
 for(const side of[0,1]){const p=[],uv=[],ix=[];for(let i=0;i<=600;i++){const e=new V().fromArray(rp,(i*2+side)*3),o=new V().fromArray(rp,(i*2+1-side)*3),out=e.clone().sub(o).normalize().multiplyScalar(1.1).add(e);
 p.push(e.x,e.y+.03,e.z,out.x,out.y+.06,out.z);uv.push(0,i/3,1,i/3);if(i<600){const k=i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}}
 const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
