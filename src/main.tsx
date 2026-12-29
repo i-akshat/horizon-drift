@@ -5,17 +5,35 @@ import { createRoot } from 'react-dom/client';
 import './ui/design-system/tokens.css';
 import { App } from './app/App';
 import { gameBus } from './core/events/bus';
+import { createFourCornerBrakes, stepBrakes } from './game/simulation/brakes';
+import { computeDriftPoints, computeTireGripFactor } from './game/simulation/drift';
+
+declare const __APP_VERSION__: string;
 
 declare global {
   interface Window {
     THREE: typeof THREE;
     gsap: typeof gsap;
+    HD_VERSION: string;
+    HD_SIM: {
+      createFourCornerBrakes: typeof createFourCornerBrakes;
+      stepBrakes: typeof stepBrakes;
+      computeDriftPoints: typeof computeDriftPoints;
+      computeTireGripFactor: typeof computeTireGripFactor;
+    };
   }
 }
 
-// Expose the single bundled Three.js and GSAP instances to the engine modules
+// Expose the single bundled Three.js, GSAP, version, and authoritative TS simulation
 window.THREE = THREE;
 window.gsap = gsap;
+window.HD_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.19.0';
+window.HD_SIM = {
+  createFourCornerBrakes,
+  stepBrakes,
+  computeDriftPoints,
+  computeTireGripFactor
+};
 
 const ENGINE_SCRIPTS = [
   'js/01-core.js',
@@ -58,7 +76,7 @@ async function boot() {
   for (const src of ENGINE_SCRIPTS) {
     await loadClassicScript(src);
   }
-  gameBus.emit('GAME_READY', { version: '1.18.4' });
+  gameBus.emit('GAME_READY', { version: window.HD_VERSION });
 }
 
 void boot();

@@ -40,7 +40,7 @@
   landing.innerHTML = `
     <div class="hd-land-top">
       <span>DECCAN RIDGE CIRCUIT</span>
-      <span>MOUNTAIN PROVING GROUND · BUILD v1.18.4</span>
+      <span>MOUNTAIN PROVING GROUND · BUILD v${window.HD_VERSION || '1.19.0'}</span>
     </div>
     <div class="hd-land-center">
       <div class="hd-land-eyebrow"><i></i><span>CIRCUIT · TIME ATTACK · DRIFT TEST</span></div>

@@ -1,6 +1,6 @@
 # Horizon Drift
 
-A story-driven 3D browser racing game built with **Three.js `r147`**, **GSAP `3.12.5`**, and custom **GLSL** shaders.
+A 3D browser racing game built with **Three.js `0.147.0`**, **React 18**, **TypeScript**, **React Three Fiber / Drei**, **GSAP `3.12.5`**, and custom **GLSL** shaders.
 
 **Play Live:** https://horizon-drift.akshatverma.workers.dev/
 
@@ -8,21 +8,28 @@ A story-driven 3D browser racing game built with **Three.js `r147`**, **GSAP `3.
 
 ## Features
 
-- **46-Car Garage & Race Modes:** Open the searchable 46-car garage (`Q`) and race **Circuit** (3 laps with traffic), **Time Attack** (1 solo lap), or **Drift Test** (1 solo lap).
-- **Custom 3D & GLSL Pipeline:** Hydraulic-eroded terrain with 4-level geometry clipmaps, Rayleigh/Mie atmospheric sky, planar-reflected water, volumetric fog, ACES filmic tone mapping, 4-wheel brake thermal/wear simulation, and sampled Web Audio engine loops.
-- **English-Only Interface:** Clean English UI, telemetry, radio transcripts, and control reference.
+- **Deccan Ridge Mountain Circuit & 46-Car Garage:** Open the searchable 46-car garage (`Q`) with live 3D preview and an optional **R3F Studio** viewer, then race **Circuit** (3 laps with traffic), **Time Attack** (1 solo lap), or **Drift Test** (1 solo lap).
+- **Custom 3D & GLSL Pipeline:** Hydraulic-eroded terrain with 4-level geometry clipmaps, Rayleigh/Mie atmospheric sky, planar-reflected water, volumetric fog, ACES filmic tone mapping, 4-wheel brake thermal/wear/fade simulation, and sampled Web Audio engine loops.
+- **English-Only Interface:** Clean English UI, telemetry, and control reference.
 
 ---
 
-## Quick Start
+## Development & Build
 
-No build step is required. Serve the repository root over HTTP (internet access is required on first load for CDN libraries and web fonts):
+Requires **Node.js 20+** and **Python 3.10+**.
 
 ```bash
-python -m http.server 8000
+npm ci
+npm run dev          # Start Vite dev server
+npm run typecheck    # TypeScript strict check
+npm run test:unit    # Run Vitest simulation & event bus tests
+npm run verify:assets # Validate runtime assets & manifest
+npm test             # Run repository, syntax, pause & scope checks
+npm run build        # Build production bundle to dist/
+npm run preview      # Preview production dist/ build
 ```
 
-Open `http://localhost:8000` in a modern desktop or mobile browser.
+Production static assets are built to `dist/` and deployed via Cloudflare Workers (`wrangler.jsonc`).
 
 ---
 
@@ -36,7 +43,7 @@ Open `http://localhost:8000` in a modern desktop or mobile browser.
 | `C` | Cycle 4 Drive Cameras (Chase, Wide, Hood, Roof/Alt) |
 | `B` | Cinematic TV Cameras |
 | `U` | Cycle HUD Mode (`Engineer`, `Visor`, `Minimal`) |
-| `Q` | Open / Close 46-Car Garage (Practice) |
+| `Q` | Open / Close 46-Car Garage |
 | `T` / `J` | Jump Time of Day / Toggle Timelapse |
 | `V` / `F` / `X` | Toggle Rain / Wet Road / Reflections |
 | `G` | Jump to Town |
@@ -46,16 +53,6 @@ Open `http://localhost:8000` in a modern desktop or mobile browser.
 | `M` | Mute / Unmute Audio |
 | `P` / `Esc` | Pause / Resume |
 | `H` | Show / Hide Controls Card |
-
----
-
-## Verification
-
-Run the repository verification suite:
-
-```bash
-npm test
-```
 
 ---
 

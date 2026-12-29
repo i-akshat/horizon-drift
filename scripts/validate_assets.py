@@ -1,6 +1,7 @@
 """Offline asset integrity and budget validator for Horizon Drift."""
 from __future__ import annotations
 
+import json
 import pathlib
 import sys
 
@@ -12,6 +13,16 @@ MAX_FILE_BYTES = 15 * 1024 * 1024  # 15 MB per runtime asset
 def main() -> int:
     errors: list[str] = []
     checked = 0
+
+    manifest_path = ROOT / "assets" / "manifest.json"
+    if not manifest_path.exists():
+        errors.append("Missing assets/manifest.json")
+    else:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for entry in data.get("assets", []):
+            p = ROOT / entry["path"]
+            if not p.exists():
+                errors.append(f"Manifest asset missing on disk: {entry['path']}")
 
     for rel in ASSET_DIRS:
         base = ROOT / rel

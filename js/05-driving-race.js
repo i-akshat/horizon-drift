@@ -10,8 +10,7 @@ function key(k,on){k=alias[k]||k;if(on&&!K[k]){if(k=='t'){tod=(tod+1)%3;setTime(
 onkeydown=ev=>{if(document.body.classList.contains('gate-open')){if(ev.key==='Enter')document.getElementById('story-start')?.click();return}if(ev.key.startsWith('Arrow')||ev.key==' ')ev.preventDefault();key(ev.key.toLowerCase(),true)};onkeyup=ev=>key(ev.key.toLowerCase(),false);onblur=()=>{for(const k in K)K[k]=false};
 for(const n of document.querySelectorAll('[data-k]')){n.onpointerdown=()=>key(n.dataset.k,true);n.onpointerup=n.onpointerleave=n.onpointercancel=()=>key(n.dataset.k,false)}
 let place=1,pos=new V(),yaw=0,camYaw=0,camFov=65,vel=new V(),steer=0,next=0,start=0,drift=0,best=0,tireTemp=24,brakeTemp=24,frontLeftBrakeFailed=false;
-const mkBrake=bias=>({temp:24,pressure:1,wear:0,fade:0,bias,fault:false});
-const brakes={fl:mkBrake(.31),fr:mkBrake(.31),rl:mkBrake(.19),rr:mkBrake(.19)};
+const brakes=window.HD_SIM.createFourCornerBrakes();
 function resetBrakes(keepFault=false){for(const k of['fl','fr','rl','rr']){brakes[k].temp=24;brakes[k].wear=0;brakes[k].fade=0;brakes[k].pressure=1;if(!keepFault)brakes[k].fault=false;}if(!keepFault)frontLeftBrakeFailed=false;brakeTemp=24;}
 try{best=+localStorage.getItem('hd-best')||0}catch(_){}
 let pS=0,pY=0,pit=0,pv=0,rol=0,rv=0;
@@ -22,30 +21,17 @@ let physAcc=0;const FIXED_DT=1/120;
 function driveStep(dt){const f=new V(Math.sin(yaw),0,Math.cos(yaw)),r=new V(f.z,0,-f.x);let s=vel.dot(f),l=vel.dot(r);
 const off=Math.abs(Math.hypot(pos.x,pos.z)-rr(Math.atan2(pos.z,pos.x)))>7,wet=height(pos.x,pos.z)<-.4;
 const speed0=Math.abs(s),gripHeat=Math.min(2.1,speed0*.045+Math.abs(l)*.06);tireTemp=T.MathUtils.clamp(tireTemp+dt*(gripHeat-Math.max(0,tireTemp-23)*.035),20,145);
-const rainNow=typeof skyM!='undefined'?skyM.uniforms.rain.value:0,latLoad=T.MathUtils.clamp(l/18,-.25,.25),braking=!!(K.s&&s>1);
-brakes.fl.fault=!!frontLeftBrakeFailed;brakes.fl.pressure=frontLeftBrakeFailed?.28:1;
-const cornerLoad={fl:1-latLoad,fr:1+latLoad,rl:1-latLoad*.7,rr:1+latLoad*.7};
-let totalBrakeEff=0,maxBTemp=24;
-for(const k of['fl','fr','rl','rr']){
-  const b=brakes[k],isFront=k[0]==='f';
-  const energy=braking?speed0*b.bias*cornerLoad[k]*b.pressure*.78:0;
-  const cool=(b.temp-24)*((isFront?.028:.022)+speed0*.00085+(wet||rainNow>.25?.024:0));
-  b.temp=T.MathUtils.clamp(b.temp+dt*(energy-cool),24,940);
-  if(braking)b.wear=Math.min(1,b.wear+dt*(.00045+Math.max(0,b.temp-450)*.000003));
-  b.fade=T.MathUtils.clamp((b.temp-310)/680,0,.35);
-  const eff=b.bias*b.pressure*(1-b.fade)*(1-b.wear*.15);
-  totalBrakeEff+=eff;
-  if(b.temp>maxBTemp)maxBTemp=b.temp;
-}
+const rainNow=typeof skyM!='undefined'?skyM.uniforms.rain.value:0,braking=!!(K.s&&s>1);
+const{totalEfficiency:totalBrakeEff,maxTemp:maxBTemp}=window.HD_SIM.stepBrakes(brakes,{dt,speed:speed0,lateralVel:l,braking,wet,rain:rainNow,frontLeftFault:!!frontLeftBrakeFailed});
 brakeTemp=maxBTemp;
-SPEC.tempGrip=T.MathUtils.clamp(1-Math.max(0,62-tireTemp)*.007-Math.max(0,tireTemp-108)*.005,.62,1);
+SPEC.tempGrip=window.HD_SIM.computeTireGripFactor(tireTemp);
 if(K.w)s+=(s<0?40:24*SPEC.a*(1-Math.max(0,s)/SPEC.t))*dt;const boost=K.shift&&K.w&&!wet&&!locked&&nitro>.02;nitro=Math.max(0,Math.min(1,nitro+dt*(boost?-.3:.05+(Math.abs(l)>4?.2:0))));if(boost)s+=24*Math.max(0,1-s/(SPEC.t+30))*dt;if(K.s){s-=(s>0?40:12)*dt*T.MathUtils.clamp(totalBrakeEff,.35,1);if(frontLeftBrakeFailed&&s>0){l+=dt*1.9;yaw-=dt*.34*T.MathUtils.clamp(s/35,0,1)}}
 s*=Math.exp(-dt*(wet?2.5:off?.45:.1));l*=Math.exp(-dt*(K[' ']?1.3:off?4:8*SPEC.g));
 steer+=(((K.a?1:0)-(K.d?1:0))-steer)*Math.min(1,dt*(K.a||K.d?5.5:11));
 yaw+=steer*dt*Math.max(-1,Math.min(1,s/12))*(K[' ']?2.5:1.7)/(1+Math.abs(s)/55);
 vel.copy(f).multiplyScalar(s).addScaledVector(r,l);move(dt);
 pos.x=T.MathUtils.clamp(pos.x,-490,490);pos.z=T.MathUtils.clamp(pos.z,-490,490);{const gy=Math.max(height(pos.x,pos.z),-1)+.12,ny=pos.y+(vy-=25*dt)*dt;if(ny<=gy){if(vy<-9)shake=.5;vy=Math.max(-2,Math.min(12,(gy-pos.y)/dt));pos.y=gy}else pos.y=ny}
-if(Math.abs(l)>4&&Math.abs(s)>10)drift+=Math.abs(l*s)*dt*.2;
+drift+=window.HD_SIM.computeDriftPoints(l,s,dt);
 return{s,l,boost};
 }
 function drive(dt,now){physAcc=Math.min(physAcc+dt,FIXED_DT*4);let res={s:0,l:0,boost:false};while(physAcc>=FIXED_DT){res=driveStep(FIXED_DT);physAcc-=FIXED_DT}const{s,l,boost}=res;

@@ -1,0 +1,17 @@
+{
+  "version": "1.19.0",
+  "assets": [
+    { "id": "brand-favicon", "path": "assets/brand/favicon.svg", "category": "brand", "owner": "Akshat Verma", "license": "Proprietary" },
+    { "id": "brand-logo", "path": "assets/brand/logo.png", "category": "brand", "owner": "Akshat Verma", "license": "Proprietary" },
+    { "id": "brand-poster-jpg", "path": "assets/brand/poster.jpg", "category": "brand", "owner": "Akshat Verma", "license": "Proprietary" },
+    { "id": "brand-poster-png", "path": "assets/brand/poster.png", "category": "brand", "owner": "Akshat Verma", "license": "Proprietary" },
+    { "id": "engine-f1-gtr", "path": "sounds/engines/f1-gtr.ogg", "category": "audio", "owner": "Project-supplied", "license": "Verify before commercial distribution" },
+    { "id": "engine-huayra-r", "path": "sounds/engines/huayra-r.ogg", "category": "audio", "owner": "Project-supplied", "license": "Verify before commercial distribution" },
+    { "id": "engine-jesko", "path": "sounds/engines/jesko.ogg", "category": "audio", "owner": "Project-supplied", "license": "Verify before commercial distribution" },
+    { "id": "engine-m4-gt3", "path": "sounds/engines/m4-gt3.ogg", "category": "audio", "owner": "Project-supplied", "license": "Verify before commercial distribution" },
+    { "id": "engine-s1-pikes-peak", "path": "sounds/engines/s1-pikes-peak.ogg", "category": "audio", "owner": "Project-supplied", "license": "Verify before commercial distribution" },
+    { "id": "engine-s15-2jz", "path": "sounds/engines/s15-2jz.ogg", "category": "audio", "owner": "Project-supplied", "license": "Verify before commercial distribution" },
+    { "id": "engine-valkyrie", "path": "sounds/engines/valkyrie.ogg", "category": "audio", "owner": "Project-supplied", "license": "Verify before commercial distribution" },
+    { "id": "music-last-horizon", "path": "sounds/music/the-last-horizon.mp3", "category": "audio", "owner": "Akshat Verma", "license": "Proprietary" }
+  ]
+}

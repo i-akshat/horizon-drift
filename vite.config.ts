@@ -25,7 +25,12 @@ function copyStaticDirs(dirs: string[]): Plugin {
   };
 }
 
+const pkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8')) as { version: string };
+
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version)
+  },
   plugins: [react(), copyStaticDirs(['js', 'css', 'assets', 'sounds'])],
   build: {
     outDir: 'dist',
