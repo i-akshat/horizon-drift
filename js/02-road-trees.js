@@ -45,4 +45,21 @@ for(let k=0;trees.length<N&&k<20000;k++){const x=(hash(k,1)-.5)*900,z=(hash(k,2)
 const pine=noise(x*.015,z*.015)+y*.01>.55,K0=kinds[pine?0:1],i=K0.leaf.count,w=.7+hash(k,3)*.7;
 o.position.set(x,y-.3,z);o.scale.set(w,w*(.85+hash(k,6)*.4),w);o.rotation.y=hash(k,9)*6.28;o.updateMatrix();K0.leaf.setMatrixAt(i,o.matrix);K0.trunk.setMatrixAt(i,o.matrix);
 K0.leaf.setColorAt(i,new T.Color().setHSL(pine?.3+hash(k,5)*.07:hash(k,4)<.12?.07:.2+hash(k,5)*.08,.65,pine?.11:.19));K0.leaf.count++;K0.trunk.count++;trees.push([x,z])}
+// Basalt rock outcrops & roadside shrub clusters for Deccan Ridge depth
+{const RN=420,rocks=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({...tex([90,86,82],.8,[2,2]),roughness:.92}),RN);
+rocks.castShadow=true;rocks.receiveShadow=true;let rc=0;
+for(let k=0;rc<RN&&k<9000;k++){const x=(hash(k,71)-.5)*880,z=(hash(k,72)-.5)*880,y=height(x,z);
+ if(y<.6||y>36||Math.max(Math.abs(x-TX),Math.abs(z-TZ))<88||Math.abs(Math.hypot(x,z)-rr(Math.atan2(z,x)))<12.5)continue;
+ const sc=.65+hash(k,73)*2.1;o.position.set(x,y-.25*sc,z);o.scale.set(sc*(.9+hash(k,74)*.6),sc*(.55+hash(k,75)*.5),sc*(.9+hash(k,76)*.5));
+ o.rotation.set(hash(k,77)*3,hash(k,78)*6.28,hash(k,79)*3);o.updateMatrix();rocks.setMatrixAt(rc,o.matrix);
+ rocks.setColorAt(rc,new T.Color().setHSL(.08,.08,.28+hash(k,80)*.22));rc++}
+rocks.count=rc;scene.add(rocks)}
+{const SN=520,shrubs=new T.InstancedMesh(new T.DodecahedronGeometry(.55,0),new T.MeshStandardMaterial({color:0xffffff,roughness:.9}),SN);
+shrubs.receiveShadow=true;let sc=0;
+for(let k=0;sc<SN&&k<6000;k++){const i=k%600,a=pts[i],d=pts[(i+1)%600].clone().sub(a).setY(0).normalize(),sd=k&1?1:-1,off=9.8+hash(k,81)*7.5;
+ const x=a.x+d.z*off*sd,z=a.z-d.x*off*sd,y=height(x,z);
+ if(y<.4||Math.max(Math.abs(x-TX),Math.abs(z-TZ))<85)continue;
+ const s=.6+hash(k,82)*.85;o.position.set(x,y+.18*s,z);o.scale.set(s*1.2,s*.75,s*1.2);o.rotation.y=hash(k,83)*6.28;o.updateMatrix();shrubs.setMatrixAt(sc,o.matrix);
+ shrubs.setColorAt(sc,new T.Color().setHSL(.22+hash(k,84)*.1,.45,.16+hash(k,85)*.14));sc++}
+shrubs.count=sc;scene.add(shrubs)}
 

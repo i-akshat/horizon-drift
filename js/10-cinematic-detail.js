@@ -74,15 +74,34 @@ try{
   for(let i=0;i<14;i++){const s=new T.Sprite(new T.SpriteMaterial({map:puffTex,transparent:true,opacity:0,depthWrite:false,color:0xbfc5cb}));
    s.userData={x:cx,y:cy+h,z:cz,ph:i/14,ci};scene.add(s);smokePuffs.push(s)}
  });
- // Trackside service bay by the start gantry
+ // Trackside service bay + 3D Start/Finish Truss Bridge by the start gantry
  const p0=pts[16],n0=pts[17],d0=n0.clone().sub(p0).normalize(),bx=p0.x+d0.z*15,bz=p0.z-d0.x*15;
  const grp=new T.Group();grp.position.set(bx,height(bx,bz),bz);grp.rotation.y=Math.atan2(d0.x,d0.z);scene.add(grp);
- const steel=std(0x394048,.7,.45),redM=std(0x8c161a,.4,.5),darkM=std(0x17191c,.5,.6);
+ const steel=std(0x394048,.7,.45),redM=std(0x8c161a,.4,.5),darkM=std(0x17191c,.5,.6),canopyM=std(0x1e293b,.75,.15);
  const add=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;grp.add(o);return o};
  add(new T.BoxGeometry(4.4,.12,1.2),steel,0,.95,0);for(const x of[-2,2])add(new T.BoxGeometry(.12,.9,1),darkM,x,.45,0);
  add(new T.BoxGeometry(1.1,1.7,.7),redM,-3.1,.85,.2);add(new T.BoxGeometry(1.1,1.7,.7),steel,3.1,.85,-.2);
+ // Paddock canopy tent & fuel drums
+ add(new T.BoxGeometry(7.2,.14,4.2),canopyM,0,3.25,-1.2);
+ for(const cx of[-3.3,3.3])for(const cz of[-3.1,.7])add(new T.CylinderGeometry(.06,.07,3.25,8),steel,cx,1.62,cz);
+ for(let i=0;i<2;i++)add(new T.CylinderGeometry(.32,.32,.95,12),i?redM:std(0xd97706,.45,.35),-4.2,.48,-1.5+i*.85);
  for(let i=0;i<3;i++)add(new T.TorusGeometry(.42,.16,10,20).rotateX(Math.PI/2),darkM,2.2,.18+i*.34,1.3);
  add(new T.BoxGeometry(.7,.25,.3),glow(3.2,2.6,1.6),0,4.4,0);add(new T.CylinderGeometry(.07,.09,4.4,8),steel,0,2.2,-.5);
+ // 3D Steel Truss Start/Finish Bridge across pts[16]
+ const br=new T.Group();br.position.set(p0.x,p0.y,p0.z);br.rotation.y=Math.atan2(d0.x,d0.z);scene.add(br);
+ const bAdd=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;br.add(o);return o};
+ for(const sx of[-9.2,9.2]){
+  bAdd(new T.BoxGeometry(.9,.5,.9),std(0x475569,.85,.1),sx,.25,0);
+  bAdd(new T.BoxGeometry(.55,8.2,.55),steel,sx,4.1,0);
+ }
+ bAdd(new T.BoxGeometry(19.4,1.15,.95),steel,0,7.9,0);
+ bAdd(new T.BoxGeometry(18.6,.12,1.05),redM,0,7.32,0);
+ // 5-light starting gantry pods
+ const lightPodMat=glow(2.8,.18,.12);
+ for(let li=-2;li<=2;li++){
+  bAdd(new T.BoxGeometry(.58,.58,.24),darkM,li*.95,6.85,.5);
+  bAdd(new T.CylinderGeometry(.14,.14,.08,12).rotateX(Math.PI/2),lightPodMat,li*.95,6.85,.62);
+ }
  // cloth flags on the gantry
  const flagTex=paintTex(512,96,g=>{const cols=['#0b3d91','#e8e8e8','#c4161c','#f2a900','#15181d'];cols.forEach((c,i)=>{g.fillStyle=c;g.fillRect(i*103,0,103,96)});g.fillStyle='#fff';g.font='italic bold 42px sans-serif';g.textAlign='center';g.fillText('HORIZON DRIFT',256,62)});
  const flagMat=new T.MeshStandardMaterial({map:flagTex,side:2,roughness:.85});

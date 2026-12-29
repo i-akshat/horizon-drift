@@ -8,18 +8,19 @@
   tach.id = 'hd-hud-tach';
   tach.innerHTML = `
     <div class="hd-tach-arc-wrap">
-      <svg class="hd-tach-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <svg class="hd-tach-svg" viewBox="0 0 76 76" aria-hidden="true">
         <defs>
           <linearGradient id="hdRpmGrad" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stop-color="#38bdf8"/>
-            <stop offset="65%" stop-color="#f3b56c"/>
+            <stop offset="62%" stop-color="#f3b56c"/>
             <stop offset="100%" stop-color="#ef4444"/>
           </linearGradient>
         </defs>
-        <circle class="hd-tach-bg" cx="32" cy="32" r="26"/>
-        <circle class="hd-tach-fg" id="hd-t-arc" cx="32" cy="32" r="26"/>
+        <circle class="hd-tach-bg" cx="38" cy="38" r="31"/>
+        <circle class="hd-tach-ticks" cx="38" cy="38" r="25"/>
+        <circle class="hd-tach-fg" id="hd-t-arc" cx="38" cy="38" r="31"/>
       </svg>
-      <div style="flex:1">
+      <div style="flex:1;min-width:0">
         <div class="hd-tach-top">
           <div>
             <div class="hd-tach-speed" id="hd-t-spd">0</div>
@@ -198,7 +199,9 @@
     $('hd-t-gear').textContent = sv < -1 ? 'R' : gearIdx === 0 ? 'N' : String(gearIdx);
     $('hd-t-rpm').style.width = `${rpmPct.toFixed(0)}%`;
     const arcEl = $('hd-t-arc');
-    if (arcEl) arcEl.style.strokeDasharray = `${(rpmPct / 100 * 148).toFixed(1)} 200`;
+    if (arcEl) arcEl.style.strokeDasharray = `${(rpmPct / 100 * 176).toFixed(1)} 220`;
+    const gearEl = $('hd-t-gear');
+    if (gearEl) gearEl.classList.toggle('redline', rpmPct > 86 && gearIdx > 0);
     const nosPct = typeof nitro !== 'undefined' ? clamp(nitro * 100, 0, 100) : 100;
     $('hd-t-nos').style.width = `${nosPct.toFixed(0)}%`;
 

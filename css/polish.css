@@ -1,18 +1,18 @@
 /* Horizon Drift — Unified Industrial Motorsport Editorial UI System */
 
-:is(.hd-mm-btn,.gbtn,.hd-land-enter,.hd-land-secondary,#practice-start,#mission-start,#mission-stop,#story-start,#free-drive,#audio-toggle,#hd-music-btn,#hd-to-menu,#hd-cine-skip,.garage-close,.hd-modal-close,.hd-modal-sec,.hd-modal-danger){
-  border-radius:10px!important;
+:is(.gbtn,.hd-land-enter,.hd-land-secondary,#practice-start,#mission-start,#mission-stop,#story-start,#free-drive,#audio-toggle,#hd-music-btn,#hd-to-menu,#hd-cine-skip,.garage-close,.hd-modal-close,.hd-modal-sec,.hd-modal-danger){
+  border-radius:6px!important;
   border:1px solid #ffffff26!important;
   transition:transform .16s cubic-bezier(.2,.8,.2,1),filter .16s,box-shadow .16s,border-color .16s;
   cursor:pointer;
-  min-height:44px;
+  min-height:42px;
 }
-:is(.hd-mm-btn,.gbtn,.hd-land-secondary,#mission-stop,#free-drive,#audio-toggle,#hd-music-btn,#hd-to-menu,#hd-cine-skip,.garage-close,.hd-modal-sec){
-  background:linear-gradient(180deg,#1f2936eb,#101720f2)!important;
+:is(.gbtn,.hd-land-secondary,#mission-stop,#free-drive,#audio-toggle,#hd-music-btn,#hd-to-menu,#hd-cine-skip,.garage-close,.hd-modal-sec){
+  background:linear-gradient(180deg,#1b2430eb,#0e141df2)!important;
   color:#f4f1ea!important;
   box-shadow:0 6px 18px #00000066,inset 0 1px #ffffff14;
 }
-:is(.hd-mm-btn.primary,.hd-land-enter,#practice-start,#mission-start,#story-start){
+:is(.hd-land-enter,#practice-start,#mission-start,#story-start){
   background:linear-gradient(135deg,#ff7338,#e03c22)!important;
   border-color:#ff946666!important;
   color:#fff!important;

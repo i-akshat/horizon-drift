@@ -44,31 +44,34 @@
     <div class="hd-land-top">
       <div class="hd-land-brand">
         <img src="assets/brand/logo.png" alt="Horizon Drift">
-        <span>DECCAN RIDGE · MOUNTAIN CIRCUIT</span>
+        <span>DECCAN RIDGE · PROVING CIRCUIT</span>
       </div>
-      <span class="hd-land-ver">PROVING GROUND · v${window.HD_VERSION || '1.19.0'}</span>
+      <div class="hd-land-top-right">
+        <span class="hd-land-live"><i></i>LIVE 3D WORLD</span>
+        <span class="hd-land-ver">BUILD v${window.HD_VERSION || '1.19.0'}</span>
+      </div>
     </div>
     <div class="hd-land-center">
-      <div class="hd-land-eyebrow"><i></i><span>CIRCUIT · TIME ATTACK · DRIFT TEST</span></div>
+      <div class="hd-land-eyebrow"><i></i><span>WATERLINE CAMPAIGN · CIRCUIT · TIME ATTACK · DRIFT</span></div>
       <h1 class="hd-land-title">HORIZON<br><em>DRIFT</em></h1>
-      <p class="hd-land-copy">Forty-six machines. Dynamic monsoon weather, day-to-night lighting, and 4-wheel brake thermal physics across a continuous mountain loop.</p>
+      <p class="hd-land-copy">Forty-six machines across Deccan Ridge’s continuous mountain circuit. Dynamic monsoon weather, day-to-night lighting, and 4-wheel brake thermal telemetry.</p>
       <div class="hd-land-cta-row">
-        <button type="button" class="hd-land-enter" id="hd-land-enter">ENTER CIRCUIT →</button>
+        <button type="button" class="hd-land-enter" id="hd-land-enter">ENTER PADDOCK →</button>
         <button type="button" class="hd-land-secondary" id="hd-land-garage">46-CAR GARAGE · Q</button>
       </div>
       <div class="hd-land-env" aria-label="Preview lighting and weather">
         <small>ATMOSPHERE</small>
         <button type="button" class="on" data-land-env="dusk">DUSK</button>
-        <button type="button" data-land-env="day">DAY</button>
+        <button type="button" class="on-off" data-land-env="day">DAY</button>
         <button type="button" data-land-env="night">NIGHT</button>
         <button type="button" data-land-env="storm">STORM</button>
       </div>
     </div>
     <div class="hd-land-specs">
-      <div><small>ROSTER</small><b>46 VEHICLES</b></div>
-      <div><small>FORMATS</small><b>3 RACE MODES</b></div>
-      <div><small>SIMULATION</small><b>4-WHEEL BRAKE THERMAL</b></div>
-      <div><small>RENDERER</small><b>GLSL SKY &amp; WATER</b></div>
+      <div><small>GARAGE</small><b>46 MACHINES</b></div>
+      <div><small>CAMPAIGN</small><b>10 MISSIONS · 5 SECTORS</b></div>
+      <div><small>PHYSICS</small><b>4-WHEEL BRAKE THERMAL</b></div>
+      <div><small>RENDERER</small><b>GLSL SKY · WATER · RAIN</b></div>
     </div>
   `;
   document.body.appendChild(landing);
@@ -127,60 +130,87 @@
   menuShell.id = 'hd-menu-shell';
   menuShell.hidden = true;
   menuShell.innerHTML = `
-    <div class="hd-mm-top">
-      <div class="hd-mm-live-pill"><i></i><span>LIVE ENGINE · DECCAN RIDGE</span><span class="hd-eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
-      <div id="hd-mm-clock">DECCAN RIDGE · CIRCUIT READY</div>
-    </div>
+    <header class="hd-mm-top">
+      <div class="hd-mm-top-left">
+        <div class="hd-mm-live-pill"><i></i><span>PADDOCK LIVE · DECCAN RIDGE</span><span class="hd-eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
+        <div id="hd-mm-clock">CIRCUIT READY · 46 MACHINES</div>
+      </div>
+      <div class="hd-mm-top-nav">
+        <button type="button" class="hd-mm-chip" data-hd-action="notebook">NOTEBOOK</button>
+        <button type="button" class="hd-mm-chip" data-hd-action="settings">SETTINGS</button>
+        <button type="button" class="hd-mm-chip" data-hd-action="credits">CREDITS</button>
+        <button type="button" class="hd-mm-chip danger" data-hd-action="exit">EXIT</button>
+      </div>
+    </header>
     <div class="hd-mm-grid">
       <div class="hd-mm-body">
-        <div class="hd-mm-kicker"><img class="hd-mm-mark" src="assets/brand/favicon.svg" alt=""><span>DECCAN RIDGE · MOUNTAIN CIRCUIT</span></div>
+        <div class="hd-mm-kicker"><img class="hd-mm-mark" src="assets/brand/favicon.svg" alt=""><span>RACE CONTROL · DECCAN RIDGE</span></div>
         <h1 class="hd-mm-title">HORIZON <em>DRIFT</em></h1>
-        <p class="hd-mm-sub">Pick an event or open the 46-car garage, preview weather and camera angles in real time, and launch straight to the grid.</p>
+        <p class="hd-mm-sub">Select a race discipline, continue the Waterline campaign, or inspect all 46 machines in the live 3D garage.</p>
         <nav class="hd-mm-nav" aria-label="Main Menu">
-          <button class="hd-mm-btn primary" data-hd-action="story"><span id="hd-mm-story-lbl">STORY MODE</span><small id="hd-mm-story-sub">10 MISSIONS · 5 SECTORS →</small></button>
-          <button class="hd-mm-btn" data-hd-action="circuit"><span>CIRCUIT RACE</span><small>3 LAPS · 11 RIVALS</small></button>
-          <button class="hd-mm-btn" data-hd-action="time"><span>TIME ATTACK</span><small>1 LAP · SOLO CLOCK</small></button>
-          <button class="hd-mm-btn" data-hd-action="drift"><span>DRIFT TEST</span><small>1 LAP · ANGLE &amp; SPEED</small></button>
-          <button class="hd-mm-btn" data-hd-action="garage"><span>46-CAR GARAGE</span><small>INSPECT &amp; SELECT · Q</small></button>
-          <div class="hd-mm-util-row">
-            <button class="hd-mm-btn util" data-hd-action="notebook"><span>NOTEBOOK</span><small>STORY</small></button>
-            <button class="hd-mm-btn util" data-hd-action="settings"><span>SETTINGS</span><small>GFX</small></button>
-            <button class="hd-mm-btn util" data-hd-action="credits"><span>CREDITS</span><small>INFO</small></button>
-            <button class="hd-mm-btn util danger" data-hd-action="exit"><span>EXIT GAME</span><small>QUIT</small></button>
-          </div>
+          <button class="hd-mm-btn primary" data-hd-action="story">
+            <div class="hd-mm-btn-main"><em class="hd-mm-idx">01</em><div><span id="hd-mm-story-lbl">STORY MODE · WATERLINE</span><small id="hd-mm-story-sub">10 MISSIONS · 5 SECTORS →</small></div></div>
+            <i class="hd-mm-arrow">→</i>
+          </button>
+          <button class="hd-mm-btn" data-hd-action="circuit">
+            <div class="hd-mm-btn-main"><em class="hd-mm-idx">02</em><div><span>CIRCUIT RACE</span><small>3 LAPS · 11 AI RIVALS</small></div></div>
+            <i class="hd-mm-arrow">→</i>
+          </button>
+          <button class="hd-mm-btn" data-hd-action="time">
+            <div class="hd-mm-btn-main"><em class="hd-mm-idx">03</em><div><span>TIME ATTACK</span><small>1 LAP · SOLO HOTLAP</small></div></div>
+            <i class="hd-mm-arrow">→</i>
+          </button>
+          <button class="hd-mm-btn" data-hd-action="drift">
+            <div class="hd-mm-btn-main"><em class="hd-mm-idx">04</em><div><span>DRIFT TEST</span><small>1 LAP · ANGLE &amp; COMBO</small></div></div>
+            <i class="hd-mm-arrow">→</i>
+          </button>
+          <button class="hd-mm-btn" data-hd-action="garage">
+            <div class="hd-mm-btn-main"><em class="hd-mm-idx">05</em><div><span>46-CAR GARAGE</span><small>INSPECT &amp; CUSTOMIZE · Q</small></div></div>
+            <i class="hd-mm-arrow">→</i>
+          </button>
         </nav>
       </div>
       <aside class="hd-mm-spec-card" aria-label="Active vehicle telemetry">
+        <div class="hd-spec-tag">ACTIVE MACHINE · TELEMETRY</div>
         <h3><span id="hd-spec-name">ACTIVE VEHICLE</span><em id="hd-spec-class">GARAGE SPEC</em></h3>
         <div class="hd-spec-bars">
           <div class="hd-spec-bar"><span>ACCEL</span><i><b id="hd-sb-acc" style="width:72%"></b></i></div>
           <div class="hd-spec-bar"><span>TOP SPD</span><i><b id="hd-sb-spd" style="width:80%"></b></i></div>
           <div class="hd-spec-bar"><span>GRIP</span><i><b id="hd-sb-grp" style="width:76%"></b></i></div>
         </div>
-        <div class="hd-spec-row"><span>POWERTRAIN</span><b id="hd-spec-eng">8 CYLINDER</b></div>
-        <div class="hd-spec-row"><span>TOP SPEED</span><b id="hd-spec-spd">320 KM/H</b></div>
-        <div class="hd-spec-row"><span>BEST LAP</span><b id="hd-mm-best">--:--.-</b></div>
-        <div class="hd-spec-row"><span>ROSTER</span><b>46 VEHICLES READY</b></div>
+        <div class="hd-spec-grid">
+          <div class="hd-spec-kv"><span>POWERTRAIN</span><b id="hd-spec-eng">8 CYLINDER</b></div>
+          <div class="hd-spec-kv"><span>TOP SPEED</span><b id="hd-spec-spd">320 KM/H</b></div>
+          <div class="hd-spec-kv"><span>BEST LAP</span><b id="hd-mm-best">--:--.-</b></div>
+          <div class="hd-spec-kv"><span>ROSTER</span><b>46 READY</b></div>
+        </div>
+        <div class="hd-spec-controls">
+          <div class="hd-spec-ctrl-grp">
+            <span>CAMERA</span>
+            <div class="hd-mm-cam-pills" aria-label="Menu camera angle">
+              <button type="button" class="on" data-cam="hero">HERO</button>
+              <button type="button" data-cam="wheel">BRAKE</button>
+              <button type="button" data-cam="horizon">RIDGE</button>
+              <button type="button" data-cam="chase">REAR</button>
+            </div>
+          </div>
+          <div class="hd-spec-ctrl-grp">
+            <span>WEATHER</span>
+            <div class="hd-mm-cam-pills" aria-label="Menu weather preview">
+              <button type="button" class="on" data-env="dusk">DUSK</button>
+              <button type="button" data-env="day">DAY</button>
+              <button type="button" data-env="night">NIGHT</button>
+              <button type="button" data-env="storm">STORM</button>
+            </div>
+          </div>
+        </div>
         <div class="hd-spec-orbit">DRAG TO ORBIT · SCROLL TO ZOOM</div>
       </aside>
     </div>
-    <div class="hd-mm-foot">
-      <div class="hd-mm-env-wrap">
-        <div class="hd-mm-cam-pills" aria-label="Menu camera angle">
-          <button type="button" class="on" data-cam="hero">HERO 3/4</button>
-          <button type="button" data-cam="wheel">WHEEL DETAIL</button>
-          <button type="button" data-cam="horizon">HORIZON</button>
-          <button type="button" data-cam="chase">REAR</button>
-        </div>
-        <div class="hd-mm-cam-pills" aria-label="Menu weather preview">
-          <button type="button" class="on" data-env="dusk">DUSK</button>
-          <button type="button" data-env="day">DAY</button>
-          <button type="button" data-env="night">NIGHT</button>
-          <button type="button" data-env="storm">STORM</button>
-        </div>
-      </div>
-      <span>WASD DRIVE · SPACE DRIFT · SHIFT BOOST · Q GARAGE</span>
-    </div>
+    <footer class="hd-mm-foot">
+      <span>CONTROLS: WASD / ARROWS DRIVE · SPACE DRIFT · SHIFT BOOST · C CAMERA · Q GARAGE · P PAUSE</span>
+      <span class="hd-mm-foot-tag">DECCAN RIDGE · SECTOR LOOP 01–05</span>
+    </footer>
   `;
   document.body.appendChild(menuShell);
 
