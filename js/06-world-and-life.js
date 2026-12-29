@@ -3,7 +3,7 @@ road.material.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#in
 // grass subsurface translucency
 {const base=grM.onBeforeCompile;grM.onBeforeCompile=q=>{base(q);q.uniforms.sunC=U.sunC;q.uniforms.sunV=U.sunV;q.fragmentShader='uniform vec3 sunC,sunV;\n'+q.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*sunC*pow(max(dot(-normalize(vViewPosition),sunV),0.),3.)*1.1;')};grM.customProgramCacheKey=()=>'grass-sss';grM.needsUpdate=true}
 const inst=(g,m,n,shadow=true)=>{const x=new T.InstancedMesh(g,m,n);x.castShadow=x.receiveShadow=shadow;x.frustumCulled=false;scene.add(x);return x};
-const D=new T.Object3D(),Z=new V(0,0,1),put=(mesh,i,p,q,sx=1,sy=1,sz=1)=>{D.position.copy(p);D.quaternion.copy(q);D.scale.set(sx,sy,sz);D.updateMatrix();mesh.setMatrixAt(i,D.matrix)},Q0=new T.Quaternion();
+const D=new T.Object3D(),Y=new V(0,1,0),Z=new V(0,0,1),put=(mesh,i,p,q,sx=1,sy=1,sz=1)=>{D.position.copy(p);D.quaternion.copy(q);D.scale.set(sx,sy,sz);D.updateMatrix();mesh.setMatrixAt(i,D.matrix)},Q0=new T.Quaternion();
 // modular roofs: cornice, plant units, mast beacons
 const nb=blocks.length,cor=inst(new T.BoxGeometry(13.8,.6,13.8),std(0x55504a,.1,.8),nb*2),unit=inst(new T.BoxGeometry(2.4,1.4,2.4),std(0x8a9096,.7,.4),nb*3),mast=inst(new T.CylinderGeometry(.08,.14,5,6),std(0x333333,.8,.4),nb),bea=inst(new T.SphereGeometry(.28,8,6),glow(6,.3,.2),nb,false);
 blocks.forEach(([x,z],i)=>{const k=cells.findIndex((c,j)=>TX+(j%n-3.5)*18==x&&TZ+((j/n|0)-3.5)*18==z),top=5+10+hash(k,5)*28;
