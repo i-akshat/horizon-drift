@@ -9,10 +9,10 @@
   try {
     if (typeof paint !== 'undefined' && paint.isMeshPhysicalMaterial) {
       paint.clearcoat = 1.0;
-      paint.clearcoatRoughness = 0.08;
-      paint.metalness = 0.72;
-      paint.roughness = 0.22;
-      paint.envMapIntensity = 1.45;
+      paint.clearcoatRoughness = 0.06;
+      paint.metalness = 0.76;
+      paint.roughness = 0.18;
+      paint.envMapIntensity = 1.65;
       paint.needsUpdate = true;
     }
     if (typeof car !== 'undefined') {
