@@ -510,7 +510,16 @@ body[data-hud="visor"] #hd-brake-telemetry { display:none !important; }
   pointer-events:none !important;
 }
 
-/* Hide in-game HUD elements while in Main Menu or Story Cutscene */
+/* Hide in-game HUD elements while booting, in Main Menu, or in Cutscene */
+body.gate-open .h,
+body.gate-open #map,
+body.gate-open #audio-toggle,
+body.gate-open #gbtn,
+body.gate-open #hd-music-btn,
+body.gate-open #hd-race-pill,
+body.gate-open #hd-hud-tach,
+body.gate-open #hd-brake-telemetry,
+body.gate-open #hd-drift-banner,
 body.hd-in-menu #story-intro,
 body.hd-in-menu #lap,
 body.hd-in-menu #wx,

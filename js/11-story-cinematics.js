@@ -4,14 +4,17 @@
   const hasThree = () => typeof THREE !== 'undefined' && typeof scene !== 'undefined' && typeof cam !== 'undefined' && typeof pos !== 'undefined';
 
   // ---- 1. Cinematic Loading Curtain (#hd-loader) ----
-  const loader = document.createElement('div');
-  loader.id = 'hd-loader';
-  loader.innerHTML = `
-    <img class="hd-load-logo" src="assets/brand/logo.png" alt="Horizon Drift">
-    <div class="hd-load-bar"><i id="hd-load-fill"></i></div>
-    <div class="hd-load-sub" id="hd-load-sub">INITIALIZING DECCAN RIDGE TERRAIN</div>
-  `;
-  document.body.appendChild(loader);
+  let loader = $('hd-loader');
+  if (!loader) {
+    loader = document.createElement('div');
+    loader.id = 'hd-loader';
+    loader.innerHTML = `
+      <img class="hd-load-logo" src="assets/brand/logo.png" alt="Horizon Drift">
+      <div class="hd-load-bar"><i id="hd-load-fill"></i></div>
+      <div class="hd-load-sub" id="hd-load-sub">INITIALIZING DECCAN RIDGE TERRAIN</div>
+    `;
+    document.body.appendChild(loader);
+  }
 
   const loadSteps = [
     [20, 'ERODING DECCAN RIDGE HEIGHTFIELD'],
