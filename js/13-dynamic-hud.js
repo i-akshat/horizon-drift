@@ -58,7 +58,7 @@
 
   const racePill = document.createElement('div');
   racePill.id = 'hd-race-pill';
-  racePill.innerHTML = `<b id="hd-rp-pos">P1 / 12</b><span>·</span><span id="hd-rp-mode">CIRCUIT</span><span id="hd-rp-drift"></span><span>·</span><span id="hd-rp-cam">LOW CHASE</span>`;
+  racePill.innerHTML = `<b id="hd-rp-pos">P1 / 12</b><span>·</span><span id="hd-rp-mode">CIRCUIT</span><span id="hd-rp-apex"></span><span id="hd-rp-drift"></span><span>·</span><span id="hd-rp-cam">LOW CHASE</span>`;
   document.body.appendChild(racePill);
 
   const mobFault = document.createElement('div');
@@ -172,6 +172,20 @@
       $('hd-rp-cam').textContent = camNames[typeof view !== 'undefined' ? view : 0] || 'LOW CHASE';
       const dScore = typeof drift !== 'undefined' ? Math.round(drift) : 0;
       $('hd-rp-drift').textContent = dScore > 0 ? `· ${dScore} PTS` : '';
+      const apexEl = $('hd-rp-apex');
+      if (apexEl && typeof pts !== 'undefined' && typeof mine !== 'undefined') {
+        const i0 = ((mine | 0) % 600 + 600) % 600;
+        const p0 = pts[i0], p1 = pts[(i0 + 6) % 600], p2 = pts[(i0 + 14) % 600];
+        if (p0 && p1 && p2) {
+          const a1 = Math.atan2(p1.x - p0.x, p1.z - p0.z);
+          const a2 = Math.atan2(p2.x - p1.x, p2.z - p1.z);
+          let da = a2 - a1;
+          while (da > Math.PI) da -= Math.PI * 2;
+          while (da < -Math.PI) da += Math.PI * 2;
+          const absD = Math.abs(da);
+          apexEl.textContent = absD > 0.55 ? (da > 0 ? '· ↺ HAIRPIN' : '· ↻ HAIRPIN') : absD > 0.28 ? (da > 0 ? '· ↰ TURN' : '· ↱ TURN') : '';
+        }
+      }
     }
 
     if (typeof vel === 'undefined' || typeof yaw === 'undefined') return;

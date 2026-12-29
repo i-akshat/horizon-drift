@@ -326,6 +326,12 @@
       hideMenu();
       document.body.classList.remove('gate-open');
       window.HD_RACE?.startWaterlineMission(idx, m, s);
+      const toast = $('story-toast');
+      if (toast) {
+        toast.innerHTML = `<small>SECTOR ${s.id} · ${s.name.toUpperCase()}</small><strong>${m.id} · ${m.title.toUpperCase()}</strong><div class="radio-caption"><small>${m.radioSpeaker} · RADIO</small><q>${m.radioLine}</q></div>`;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 6500);
+      }
     });
   }
 

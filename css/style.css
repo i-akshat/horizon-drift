@@ -1199,6 +1199,18 @@ body[data-hud="minimal"] #hd-race-pill { display:none !important; }
   background:rgba(56,189,248,0.1); border-left:3px solid var(--hd-cyan);
   color:#e2e8f0; font-size:13px; line-height:1.45;
 }
+.hd-garage-filters {
+  display:flex; flex-wrap:wrap; gap:4px; margin:0 0 8px;
+}
+.hd-garage-filters button {
+  padding:4px 8px; min-height:26px; border-radius:5px;
+  background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.14);
+  color:#9fb0bc; font:700 10px var(--hd-font-mono); letter-spacing:0.1em; cursor:pointer;
+}
+.hd-garage-filters button.on, .hd-garage-filters button:hover {
+  background:rgba(255,87,51,0.22); border-color:var(--hd-accent); color:#fff;
+}
+#hd-rp-apex { color:var(--hd-amber); font-weight:700; }
 
 @media(max-width:920px){
   .hd-mm-grid { grid-template-columns:1fr; }
