@@ -1,7 +1,7 @@
 {
   "name": "@i-akshat/horizon-drift",
   "version": "1.19.0",
-  "description": "Horizon Drift. A 3D browser racing game built with Three.js, GSAP, and custom GLSL shaders.",
+  "description": "Horizon Drift — 3D mountain circuit racing game.",
   "license": "UNLICENSED",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
