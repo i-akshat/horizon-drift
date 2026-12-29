@@ -74,10 +74,10 @@ const night={value:0},bm=new T.ShaderMaterial({uniforms:{night},vertexShader:'va
 fragmentShader:`varying vec3 w,N;uniform float night;void main(){if(N.y>.5){gl_FragColor=vec4(vec3(.06),1.);return;}
 vec3 sz=vec3(3.5,3.2,3.5),d=normalize(w-cameraPosition),p=w-N*.02,c=floor(p/sz),t=((c+step(0.,d))*sz-p)/d;float m=min(t.x,min(t.y,t.z));
 float r=fract(sin(dot(c,vec3(12.9,78.2,37.7)))*43758.5),lit=step(.45,r);
-vec3 col=m==t.y?(d.y>0.?vec3(.9):vec3(.25,.12,.05)):m==t.x?vec3(.5,.35,.22):vec3(.3,.4,.5);
-vec3 h=fract((p+d*m)/sz);if(m!=t.y&&h.y<.3&&abs(h.x+h.z-1.)<.35)col*=.3;col*=mix(.12,mix(.15,2.,lit*night),night)+.15*lit;
-vec3 f=fract(w/sz);float u=abs(N.x)>.5?f.z:f.x;if(u<.18||u>.82||f.y<.28){vec2 bk=vec2(u*9.+floor(f.y*14.)*.5,f.y*14.);float mo=min(step(.9,fract(bk.x))+step(.84,fract(bk.y)),1.),kind=step(.5,fract(sin(dot(floor(w.xz/18.),vec2(3.1,5.7)))*437.));
-col=mix(mix(vec3(.2,.06,.035),vec3(.17,.16,.14),kind),vec3(.28),mo)*(.65+.7*fract(sin(dot(floor(bk),vec2(7.1,3.3)))*999.))*mix(1.,.15,night);col=mix(col,mix(mix(vec3(.2,.06,.035),vec3(.17,.16,.14),kind),vec3(.28),.15)*mix(1.,.15,night),smoothstep(.25,.8,fwidth(f.y*14.)));}gl_FragColor=vec4(col,1.);}`}),
+vec3 col=m==t.y?(d.y>0.?vec3(1.,.94,.82):vec3(.24,.13,.06)):m==t.x?vec3(.48,.36,.24):vec3(.28,.38,.48);
+vec3 h=fract((p+d*m)/sz);if(m!=t.y&&h.y<.3&&abs(h.x+h.z-1.)<.35)col*=.3;col*=mix(.14,mix(.18,2.35,lit*night),night)+.18*lit;
+vec3 f=fract(w/sz);float u=abs(N.x)>.5?f.z:f.x;float mullion=step(.92,fract(u*3.))+step(.92,fract(f.y*2.));if(u<.16||u>.84||f.y<.26||mullion>.5){vec2 bk=vec2(u*9.+floor(f.y*14.)*.5,f.y*14.);float mo=min(step(.9,fract(bk.x))+step(.84,fract(bk.y)),1.),kind=step(.5,fract(sin(dot(floor(w.xz/18.),vec2(3.1,5.7)))*437.));
+col=mix(mix(vec3(.22,.07,.04),vec3(.18,.17,.15),kind),vec3(.28),mo)*(.65+.7*fract(sin(dot(floor(bk),vec2(7.1,3.3)))*999.))*mix(1.,.18,night);col=mix(col,mix(mix(vec3(.22,.07,.04),vec3(.18,.17,.15),kind),vec3(.28),.15)*mix(1.,.18,night),smoothstep(.25,.8,fwidth(f.y*14.)));}gl_FragColor=vec4(col,1.);}`}),
 blocks=[],asphalt=new T.MeshStandardMaterial({color:0x08080a,roughness:.7});
 cells.forEach(([m],i)=>{const x=TX+(i%n-3.5)*18,z=TZ+((i/n|0)-3.5)*18;
 const put=(g,mt,dx,y,dz)=>{const o=new T.Mesh(g,mt);o.position.set(x+dx,y,z+dz);o.receiveShadow=true;scene.add(o);return o};

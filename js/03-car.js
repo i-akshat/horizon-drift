@@ -141,16 +141,18 @@ add(new T.CylinderGeometry(.16,.16,.16,24,1,true).rotateX(Math.PI/2),chrome,x*.3
 for(const k of[.25,.65])box(.04,.22,.5,carbon,x*k,.3,-2.25)}
 box(1.7,.06,.06,tail,0,.86,-2.38);box(1.74,.14,.03,new T.MeshPhysicalMaterial({color:0x550000,emissive:0x440000,transparent:true,opacity:.5,roughness:.05}),0,.86,-2.39);
 for(let i=0;i<6;i++)box(1.1-i*.07,.025,.09,carbon,0,1.06,-1.45-i*.13);
-// wheels: treaded tyre, turbine rim, drilled glowing disc
-const tyre=std(0x0a0a0a,0,.85,{normalMap:dtex((x,y)=>[128,(y+Math.abs((x%128)-64)*.6)%32<7?40:128,230],6,1)});
-const holes=dtex((x,y)=>gray(Math.hypot(x%32-16,y%32-16)<6?20:150),2,2);
-const disc=std(0x777777,.9,.45,{map:holes,emissive:0xff4a10,emissiveMap:holes,emissiveIntensity:0});
+// wheels: directional treaded tyre, turbine rim, slotted cross-drilled glowing rotor & 6-piston caliper
+const tyreMap=dtex((x,y)=>(y<24||y>232)?[24,25,28]:[14,15,18],6,1);tyreMap.encoding=T.sRGBEncoding;
+const tyre=std(0xffffff,0,.86,{map:tyreMap,normalMap:dtex((x,y)=>[128,(y+Math.abs((x%128)-64)*.65)%28<7?32:128,236],6,1),roughnessMap:dtex((x,y)=>gray((y<24||y>232)?180:225))});
+const holes=dtex((x,y)=>{const d=Math.hypot(x%32-16,y%32-16)<5.5,sl=((x+y)%48)<4;return gray(d||sl?24:172)},2,2);
+const disc=std(0x8c949e,.92,.35,{map:holes,emissive:0xff4a10,emissiveMap:holes,emissiveIntensity:0});
 const prof=[[.3,-.2],[.4,-.2],[.45,-.14],[.45,.14],[.4,.2],[.3,.2]].map(([x,y])=>new T.Vector2(x,y));
 const wheels=[];for(const z of[1.4,-1.4])for(const x of[-1,1]){const h=new T.Group(),w=new T.Group(),brake=disc.clone();h.position.set(x*.98,.45,z);h.add(w);car.add(h);
-add(new T.LatheGeometry(prof,48).rotateZ(Math.PI/2),tyre,0,0,0,w);add(new T.CylinderGeometry(.24,.24,.04,32).rotateZ(Math.PI/2),brake,0,0,0,w);
+add(new T.LatheGeometry(prof,48).rotateZ(Math.PI/2),tyre,0,0,0,w);add(new T.CylinderGeometry(.25,.25,.038,32).rotateZ(Math.PI/2),brake,0,0,0,w);
+add(new T.CylinderGeometry(.125,.135,.046,20).rotateZ(Math.PI/2),dark,x*.01,0,0,w);
 add(new T.TorusGeometry(.31,.028,8,48).rotateY(Math.PI/2),chrome,x*.17,0,0,w);add(new T.CylinderGeometry(.08,.08,.1,16).rotateZ(Math.PI/2),orange,x*.19,0,0,w);
 for(let i=0;i<11;i++){const q=new T.Group();q.rotation.x=i/11*Math.PI*2;w.add(q);box(.035,.25,.055,chrome,x*.16,.19,0,q).rotation.set(.35*x,x*.5,0)}
-box(.09,.14,.2,orange,x*.06,.13,-.16,h);wheels.push({h,w,front:z>0,side:x,brake})}
+box(.095,.155,.22,orange,x*.06,.135,-.155,h);box(.105,.04,.16,dark,x*.06,.135,-.155,h);wheels.push({h,w,front:z>0,side:x,brake})}
 window.HD_CAR_SHAPE={canopy,wheels,repairGroup,setStyle(style,variant=-1,shape=[1,1,1]){for(const[k,mesh]of Object.entries(styleShells))mesh.visible=variant<0&&k===style;if(modelShell){body.remove(modelShell);modelShell.geometry.dispose();modelShell=null}if(variant>=0)modelShell=loft(individualStations(style,variant),shellShape,paint);const c={coupe:[1,1,1],hyper:[.9,.86,1.12],track:[.82,.9,1.03],roadster:[.9,.82,1.02],rally:[1.08,1.12,1],drift:[.94,.92,1.04]}[style]||[1,1,1];if(variant>=0){const f=variant%6,wb=[1.12,.94,1.08,.88,1.02,.96][f]+(hash(variant,224)-.5)*.12,tw=[1.02,1.08,1.16,.98,1.12,1.05][f],ride=[.98,.94,.91,1.03,1.1,.96][f];canopy.scale.set(c[0]*(.96+hash(variant,221)*.08),c[1]*(.94+hash(variant,222)*.12),c[2]*(.94+hash(variant,223)*.12));canopy.position.y=(f===0?-.02:f===1?-.05:f===2?-.08:f===3?-.03:f===4?.04:0)+(hash(variant,225)-.5)*.04;for(const w of wheels){w.h.position.x=Math.sign(w.h.position.x)*tw*shape[0];w.h.position.z=(w.front?1.4:-1.4)*wb*shape[2];w.h.position.y=Math.max(.45,.45*ride*shape[1])}}else{canopy.scale.set(...c);canopy.position.y=0;for(const w of wheels){w.h.position.x=Math.sign(w.h.position.x)*.98;w.h.position.y=.45;w.h.position.z=(w.front?1.4:-1.4)}}canopy.visible=style!=='roadster'}};
 // detailing pass: wheel hardware, lamp internals, shell-conforming panel gaps
 paint.envMapIntensity=1.35;chrome.envMapIntensity=1.4;
