@@ -79,7 +79,6 @@
       <button type="button" class="on" data-gcam="hero">3/4 HERO</button>
       <button type="button" class="gcam" data-gcam="brake">FL BRAKE</button>
       <button type="button" class="gcam" data-gcam="rear">REAR AERO</button>
-      <button type="button" class="gcam" data-gstudio="1">R3F STUDIO</button>
       <button type="button" class="rev" data-grev="1">REV ENGINE</button>
     `;
     stage.parentNode.insertBefore(tools, stage);
@@ -111,16 +110,12 @@
       });
     });
 
-    tools.querySelector('[data-gstudio]')?.addEventListener('click', () => {
-      window.HD_SHOWCASE?.open();
-    });
     tools.querySelectorAll('[data-gcam]').forEach(b => {
       b.addEventListener('click', () => {
         tools.querySelectorAll('[data-gcam]').forEach(x => x.classList.remove('on'));
         b.classList.add('on');
-        if (window.HD_CINEMATICS) {
-          const map = { hero: 'hero', brake: 'bracket', rear: 'chase' };
-          window.HD_CINEMATICS.setCamPreset(map[b.dataset.gcam] || 'hero');
+        if (window.HD_GARAGE_CAM) {
+          window.HD_GARAGE_CAM(b.dataset.gcam || 'hero');
         }
       });
     });
