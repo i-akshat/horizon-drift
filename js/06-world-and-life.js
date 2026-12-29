@@ -17,17 +17,57 @@ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttr
 const TC=28,coat=new T.MeshPhysicalMaterial({roughness:.35,metalness:.5,clearcoat:1}),tb=inst(new T.BoxGeometry(1.9,.7,4.2).translate(0,.7,0),coat,TC),tc=inst(new T.BoxGeometry(1.7,.6,2).translate(0,1.3,-.2),std(0x0a1018,.9,.1),TC),
 th=inst(new T.BoxGeometry(1.6,.15,.1).translate(0,.75,2.14),glow(4,4,3.5),TC,false),tt=inst(new T.BoxGeometry(1.6,.15,.1).translate(0,.75,-2.14),glow(3,.1,0),TC,false);
 for(let i=0;i<TC;i++)tb.setColorAt(i,new T.Color().setHSL(hash(i,31),.6,.35));
+// procedural spectator & audience textures
+const jacketTex=paintTex(128,128,(g,w,h)=>{
+  g.fillStyle='#ffffff';g.fillRect(0,0,w,h);
+  // subtle fabric weave
+  g.fillStyle='rgba(0,0,0,0.05)';for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1);
+  // collar & shoulder yoke
+  g.fillStyle='rgba(15,20,30,0.35)';g.fillRect(0,0,w,18);
+  // chest racing stripe & center zipper
+  g.fillStyle='rgba(255,255,255,0.45)';g.fillRect(0,38,w,12);
+  g.fillStyle='rgba(10,14,22,0.45)';g.fillRect(w/2-2,14,4,h-22);
+  // pockets & hem rib
+  g.fillStyle='rgba(0,0,0,0.18)';g.fillRect(14,76,28,20);g.fillRect(w-42,76,28,20);
+  g.fillRect(0,h-14,w,14);
+});
+const jacketBump=paintTex(128,128,(g,w,h)=>{
+  g.fillStyle='#808080';g.fillRect(0,0,w,h);
+  g.fillStyle='#969696';for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1);
+  g.fillStyle='#484848';g.fillRect(w/2-2,14,4,h-22);g.fillRect(14,76,28,2);g.fillRect(w-42,76,28,2);
+});
+const denimTex=paintTex(64,64,(g,w,h)=>{
+  g.fillStyle='#243044';g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(255,255,255,0.06)';for(let i=-w;i<w*2;i+=4){g.beginPath();g.moveTo(i,0);g.lineTo(i+w,h);g.stroke()}
+  // center leg split & shoes
+  g.fillStyle='#0c1018';g.fillRect(w/2-3,8,6,h-8);
+  g.fillStyle='#141820';g.fillRect(0,h-12,w,12);
+  g.fillStyle='#d8dde6';g.fillRect(0,h-4,w,4);
+});
+const faceTex=paintTex(64,64,(g,w,h)=>{
+  g.fillStyle='#ffffff';g.fillRect(0,0,w,h);
+  // stylized eyes, brows & mouth on front face
+  g.fillStyle='rgba(22,18,16,0.75)';g.fillRect(21,26,5,4);g.fillRect(38,26,5,4);
+  g.fillStyle='rgba(35,24,18,0.55)';g.fillRect(20,21,7,2);g.fillRect(37,21,7,2);
+  g.fillStyle='rgba(120,65,55,0.35)';g.fillRect(28,39,8,3);
+});
+const hairTex=paintTex(64,64,(g,w,h)=>{
+  g.fillStyle='#ffffff';g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(0,0,0,0.18)';for(let x=0;x<w;x+=3)g.fillRect(x,0,1,h);
+});
+const crowdPalette=[0xd9482b,0x2563eb,0x1e293b,0xeab308,0x0f766e,0xe2e8f0,0xf97316,0x475569,0x991b1b,0x0284c7];
+const skinTones=[0x6b4432,0x8d5a3b,0xb07a55,0xc99274,0xe0b08f];
 // crowd with steering: arrive at home, separate, flee the car
-const PN=160,ppl=inst(new T.CylinderGeometry(.22,.3,1.2,8).translate(0,.6,0),std(0xffffff,0,.8),PN),hd=inst(new T.SphereGeometry(.22,10,8).translate(0,1.45,0),std(0xffffff,0,.7),PN);
-for(let i=0;i<PN;i++)hd.setColorAt(i,new T.Color([0x6b4432,0x8d5a3b,0xb07a55,0xc99274,0xe0b08f][hash(i,68)*5|0]));
-const crowd=[...Array(PN)].map((_,i)=>{const k=2+(i%40)*.55|0,a=pts[k],d=pts[k+1].clone().sub(a).normalize(),side=i&1?1:-1,off=11+hash(i,61)*5,h=new V(a.x+d.z*off*side,0,a.z-d.x*off*side);h.x+=(hash(i,62)-.5)*3;h.z+=(hash(i,63)-.5)*3;ppl.setColorAt(i,new T.Color().setHSL(hash(i,64),.28,.16+hash(i,65)*.4));return{h,p:h.clone(),v:new V()}});
+const PN=160,ppl=inst(new T.CylinderGeometry(.21,.17,.64,12).translate(0,.92,0),new T.MeshStandardMaterial({color:0xffffff,map:jacketTex,bumpMap:jacketBump,bumpScale:.012,roughness:.78,metalness:.05}),PN),hd=inst(new T.SphereGeometry(.175,14,10).translate(0,1.44,0),new T.MeshStandardMaterial({color:0xffffff,map:faceTex,roughness:.62,metalness:.02}),PN);
+for(let i=0;i<PN;i++)hd.setColorAt(i,new T.Color(skinTones[hash(i,68)*5|0]));
+const crowd=[...Array(PN)].map((_,i)=>{const k=2+(i%40)*.55|0,a=pts[k],d=pts[k+1].clone().sub(a).normalize(),side=i&1?1:-1,off=11+hash(i,61)*5,h=new V(a.x+d.z*off*side,0,a.z-d.x*off*side);h.x+=(hash(i,62)-.5)*3;h.z+=(hash(i,63)-.5)*3;const yaw=Math.atan2(-d.z*side,-d.x*side);ppl.setColorAt(i,new T.Color(crowdPalette[hash(i,64)*crowdPalette.length|0]));return{h,p:h.clone(),v:new V(),yaw}});
 let et=U.time.value,tr=0;const tq=new T.Quaternion(),f=new V(),sep=new V();
 function ext(){const dt=Math.min(.05,Math.max(0,U.time.value-et));et=U.time.value;tr+=dt*.022;
 for(let i=0;i<TC;i++){const u=(tr+i/TC)%1,p=onG(ring.getPointAt(u)),t=ring.getTangentAt(u);put(tb,i,p,tq.setFromUnitVectors(Z,t));for(const m of[tc,th,tt])m.setMatrixAt(i,D.matrix)}
 crowd.forEach((c,i)=>{f.copy(c.h).sub(c.p).setY(0).multiplyScalar(2);sep.copy(c.p).sub(pos).setY(0);const d=sep.length();if(d<9)f.addScaledVector(sep,(9-d)*3/(d+.1));
 for(const o of crowd){if(o===c)continue;const x=c.p.x-o.p.x,z=c.p.z-o.p.z,q=x*x+z*z;if(q<.8&&q>1e-4){f.x+=x*3/q*.4;f.z+=z*3/q*.4}}
 c.v.addScaledVector(f,dt).multiplyScalar(1-2*dt).clampLength(0,6);c.p.addScaledVector(c.v,dt);c.p.y=height(c.p.x,c.p.z);
-const hop=c.v.lengthSq()<.3?Math.max(0,Math.sin(U.time.value*6+i))*.12:0;D.position.copy(c.p);D.position.y+=hop;D.quaternion.identity();D.scale.set(.9+hash(i,66)*.3,.82+hash(i,67)*.33,.9+hash(i,66)*.3);D.updateMatrix();ppl.setMatrixAt(i,D.matrix);hd.setMatrixAt(i,D.matrix)});
+const hop=c.v.lengthSq()<.3?Math.max(0,Math.sin(U.time.value*6+i))*.12:0;D.position.copy(c.p);D.position.y+=hop;D.quaternion.setFromAxisAngle(Y,c.yaw);D.scale.set(.92+hash(i,66)*.24,.88+hash(i,67)*.24,.92+hash(i,66)*.24);D.updateMatrix();ppl.setMatrixAt(i,D.matrix);hd.setMatrixAt(i,D.matrix)});
 for(const m of[tb,tc,th,tt,ppl,hd])m.instanceMatrix.needsUpdate=true}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase(),u=fog.uniforms;if(k=='f')u.wet.value=u.wet.value?0:.5;if(k=='x')u.hq.value=1-u.hq.value});
 {const t=document.body.appendChild(document.createElement('div'));t.hidden=true;t.textContent='O photo mode, B cinematic TV cameras, J timelapse, V rain, F wet road, X reflections and GI quality';t.style.cssText='position:fixed;bottom:4px;left:8px;color:#fff9;font:11px sans-serif;pointer-events:none;white-space:nowrap'}
@@ -48,11 +88,13 @@ const landmark=(k,off)=>{const{p,yaw}=side(k,off),root=new T.Group();root.positi
  return root};[190,550,310,70,430].forEach((k,i)=>landmark(k,i===2?22:26));
 // grandstands with seated audience
 const step=M(box(3,1,12),std(0x777d85,.2,.8),80),roof=M(box(11,.25,12.5),std(0xb3261e,.5,.4),20),post=M(box(.25,8,.25),std(0x222222,.8,.3),40),
-sit=M(box(.5,.7,.4),white,900),sh=M(new T.SphereGeometry(.2,8,6),std(0xc99274,0,.7),900);
+sit=M(box(.48,.62,.36),new T.MeshStandardMaterial({color:0xffffff,map:jacketTex,bumpMap:jacketBump,bumpScale:.01,roughness:.8}),900),
+sh=M(new T.SphereGeometry(.17,12,8),new T.MeshStandardMaterial({color:0xffffff,map:faceTex,roughness:.65}),900),
+shair=M(new T.SphereGeometry(.182,10,6,0,6.283,0,1.6),new T.MeshStandardMaterial({color:0xffffff,map:hairTex,roughness:.88}),900);
 const lamps=M(box(.3,.15,11),glow(5,4.6,3.8),8,false);
 [6,18,30,42].forEach((k,j)=>{const sd=j&1?1:-1,{p,yaw}=side(k,sd*21),q=qy(yaw),o=new V(sd*Math.cos(yaw),0,-sd*Math.sin(yaw));
 for(let t=0;t<4;t++){const c=p.clone().addScaledVector(o,t*2.4);add(step,c.clone().setY(p.y+t*.9),q,.8,1+t*.2,1);
-for(let i=0;i<22;i++){const z=(i-10.5)*.52,h=c.clone().add(new V(Math.sin(yaw)*z,t*.9+1+t*.1,Math.cos(yaw)*z));add(sit,h,q,1,1,1,hsl(hash(i+j*40,t+7),.28,.18+hash(i,t+j+9)*.4));add(sh,h.clone().setY(h.y+.55),q,1,1,1)}}
+for(let i=0;i<22;i++){const z=(i-10.5)*.52,h=c.clone().add(new V(Math.sin(yaw)*z,t*.9+1+t*.1,Math.cos(yaw)*z));add(sit,h,q,1,1,1,new T.Color(crowdPalette[hash(i+j*40,t+7)*crowdPalette.length|0]));add(sh,h.clone().setY(h.y+.52),q,1,1,1,new T.Color(skinTones[hash(i+j*17,t+3)*skinTones.length|0]));add(shair,h.clone().setY(h.y+.54),q,1,1,1,hsl(.06+hash(i+j*13,t+11)*.08,.55,.06+hash(i,t+19)*.35))}}
 add(roof,p.clone().addScaledVector(o,3.6).setY(p.y+8),q,1,1,1);add(lamps,p.clone().addScaledVector(o,1).setY(p.y+7.7),q,1,1,1);for(const z of[-6,6])add(post,p.clone().addScaledVector(o,8).add(new V(Math.sin(yaw)*z,4,Math.cos(yaw)*z)),q,1,1,1);
 for(let z=-4;z<=4;z+=4)solids.push([p.x+Math.sin(yaw)*z+o.x*3,p.z+Math.cos(yaw)*z+o.z*3,3.5])});
 // sponsor boards, marker posts, reflectors
@@ -81,7 +123,7 @@ const hub=new T.Group();hub.position.copy(p).y+=22;hub.rotation.y=yaw;for(let j=
 const sail=new T.BufferGeometry();sail.setAttribute('position',new T.Float32BufferAttribute([0,.6,1.6,0,6,0,0,.6,-1.4],3));sail.computeVertexNormals();
 const hull=M(box(1.4,.6,4),std(0x7a3b1d,.2,.5),14),sails=M(sail,std(0xf4efe4,0,.8,{side:2}),14);hull.count=sails.count=14;
 // cheering arms, camera flashes, night fireworks and fireflies
-const arms=M(new T.CylinderGeometry(.055,.08,.55,6).translate(0,.27,0),white,crowd.length*2,false);arms.count=crowd.length*2;{const c=new T.Color();for(let i=0;i<arms.count;i++){ppl.getColorAt(i>>1,c);arms.setColorAt(i,c)}}
+const arms=M(new T.CylinderGeometry(.048,.068,.5,8).translate(0,.25,0),new T.MeshStandardMaterial({color:0xffffff,map:jacketTex,roughness:.8}),crowd.length*2,false);arms.count=crowd.length*2;{const c=new T.Color();for(let i=0;i<arms.count;i++){ppl.getColorAt(i>>1,c);arms.setColorAt(i,c)}}
 const flash=M(new T.SphereGeometry(.09,6,4),glow(14,14,16),12,false);flash.count=12;
 const pts3=(n,size)=>{const g=new T.BufferGeometry(),p=new Float32Array(n*3).fill(-999);g.setAttribute('position',new T.BufferAttribute(p,3));const m=new T.PointsMaterial({size,color:0xffffff,map:paintTex(64,64,c=>{const q=c.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.35,'#fffa');q.addColorStop(1,'#fff0');c.fillStyle=q;c.fillRect(0,0,64,64)}),blending:T.AdditiveBlending,transparent:true,depthWrite:false}),o=new T.Points(g,m);o.frustumCulled=false;scene.add(o);return{g,p,m,o}};
 const fw=pts3(240,2.2),ff=pts3(160,.07),home=side(20,0).p;ff.m.color.setRGB(3,4,.6);
@@ -91,7 +133,7 @@ balloons.forEach(g=>{const d=g.userData,an=d.a+t*.008;g.position.set(Math.cos(an
 for(let i=0;i<60;i++){const f=i/20|0,an=t*(.09+f*.02)+f*2+hash(i,140)*.5,r=90+f*55+hash(i,141)*18;v.set(Math.cos(an)*r,34+f*9+hash(i,142)*6+Math.sin(t+i),Math.sin(an)*r);put(birds,i,v,qy(-an),1,Math.sin(t*8+i)*1.6,1)}
 mills.forEach((h,i)=>h.children.forEach((c,j)=>c.rotation.z=j*2.094+t*.8+i));
 for(let i=0;i<14;i++){const an=i*.45+t*.006*(1+i%3),r=60+(i%5)*24;v.set(Math.cos(an)*r,.15+Math.sin(t*1.5+i)*.08,Math.sin(an)*r);put(hull,i,v,qy(-an),1,1,1);put(sails,i,v,qy(-an),1,1,1)}
-crowd.forEach((c,i)=>{const cheer=c.p.distanceTo(pos)<35?1:.25;for(const sd of[-1,1]){v.copy(c.p);v.x+=sd*.2;v.y+=1.1;put(arms,i*2+(sd>0),v,new T.Quaternion().setFromAxisAngle(Z,-sd*(2.6-cheer*2.1+Math.sin(t*9+i)*.4*cheer)),1,1,1)}});
+crowd.forEach((c,i)=>{const cheer=c.p.distanceTo(pos)<35?1:.25,cx=Math.cos(c.yaw),sx=Math.sin(c.yaw);for(const sd of[-1,1]){v.copy(c.p);v.x+=cx*sd*.21;v.z-=sx*sd*.21;v.y+=1.14;put(arms,i*2+(sd>0),v,new T.Quaternion().setFromAxisAngle(Y,c.yaw).multiply(new T.Quaternion().setFromAxisAngle(Z,-sd*(2.6-cheer*2.1+Math.sin(t*9+i)*.4*cheer))),1,1,1)}});
 for(let i=0;i<12;i++){const k=(t*8|0)*12+i,c=crowd[hash(k,150)*crowd.length|0];v.copy(c.p).y+=1.6;const on=hash(k,151)<.2?1:0;put(flash,i,v,Q0,on,on,on)}
 for(const x of[arms,flash,birds,hull,sails])x.instanceMatrix.needsUpdate=true;
 fw.o.visible=ff.o.visible=night.value>0;if(!night.value)return;
@@ -121,10 +163,10 @@ const w=comp.uniforms;w.sp.value.copy(fog.uniforms.sp.value);if(raining)w.sp.val
 if(!raining)return;const c=cam.position;for(let i=0;i<RN;i++){const x=wrap(hash(i,180)*50,c.x,50),z=wrap(hash(i,181)*50,c.z,50),y=wrap(hash(i,182)*24-t*26,c.y,24);rp.set([x,y,z,x+.12,y+.9,z],i*6)}rg.attributes.position.needsUpdate=true}})();
 
 let RF=0;const ext4=(()=>{
-const hair=inst(new T.SphereGeometry(.235,10,6,0,6.283,0,1.6).translate(0,1.48,0),std(0xffffff,0,.9),PN),legs=inst(new T.BoxGeometry(.34,.45,.2).translate(0,.1,0),std(0x1c2233,0,.9),PN),c=new T.Color(),m=new T.Matrix4();
-for(let i=0;i<PN;i++)hair.setColorAt(i,c.setHSL(.06+hash(i,190)*.05,.6,.03+hash(i,191)**2*.4));
+const hair=inst(new T.SphereGeometry(.188,12,8,0,6.283,0,1.65).translate(0,1.46,0),new T.MeshStandardMaterial({color:0xffffff,map:hairTex,roughness:.88}),PN),caps=inst(new T.CylinderGeometry(.185,.19,.085,12).translate(0,1.56,0),std(0xffffff,0,.7),PN),legs=inst(new T.CylinderGeometry(.16,.14,.58,10).translate(0,.29,0),new T.MeshStandardMaterial({color:0xffffff,map:denimTex,roughness:.86}),PN),c=new T.Color(),m=new T.Matrix4(),m0=new T.Matrix4().makeScale(0,0,0);
+for(let i=0;i<PN;i++){hair.setColorAt(i,c.setHSL(.06+hash(i,190)*.05,.6,.04+hash(i,191)**2*.38));caps.setColorAt(i,c.setHex(crowdPalette[hash(i,192)*crowdPalette.length|0]));legs.setColorAt(i,c.setHSL(.6,0.15,0.65+hash(i,193)*0.3))}
 let tidy=false,touched=false;addEventListener('keydown',e=>{if(e.isTrusted&&e.key.toLowerCase()=='h')touched=true});
-return()=>{for(let i=0;i<PN;i++){hd.getMatrixAt(i,m);hair.setMatrixAt(i,m);legs.setMatrixAt(i,m)}hair.instanceMatrix.needsUpdate=legs.instanceMatrix.needsUpdate=true;
+return()=>{for(let i=0;i<PN;i++){hd.getMatrixAt(i,m);hair.setMatrixAt(i,m);legs.setMatrixAt(i,m);caps.setMatrixAt(i,(i%3===0)?m:m0)}hair.instanceMatrix.needsUpdate=caps.instanceMatrix.needsUpdate=legs.instanceMatrix.needsUpdate=true;
 if(!tidy&&!touched&&Math.hypot(vel.x,vel.z)>18){tidy=true;$('help').style.display='none'}}})();
 
 const ext5=(()=>{

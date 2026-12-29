@@ -50,11 +50,86 @@ const repair=new T.MeshPhysicalMaterial({color:0xffffff,metalness:.84,roughness:
 for(const side of[-1,1])for(const z of[-1.08,-.62,.46]){const x=side*(z<-.8?1.055:.985),panel=box(.026,.135,.34,repair,x,.67,z,repairGroup);panel.rotation.y=side*.06;for(const zz of[z-.135,z+.135])add(new T.SphereGeometry(.022,10,8),rivet,x+side*.016,.67,zz,repairGroup)}
 const canopy=loft([[-1.45,.3,1.02],[-.8,.64,1.4],[-.15,.68,1.53],[.4,.62,1.4],[1.1,.46,.96]],([z,w,t])=>sym([[0,t],[w*.6,t-.05],[w,.98],[0,.92]]),glass);
 for(const x of[-.3,.3]){box(.32,.42,.12,dark,x,1.14,-.45).rotation.x=-.25;box(.1,.34,.02,orange,x,1.16,-.38).rotation.x=-.25}
-const wheelM=add(new T.TorusGeometry(.14,.025,8,24),dark,.3,1.14,.3);wheelM.rotation.x=-.3;box(.27,.035,.02,chrome,0,0,0,wheelM);
-// driver: suit, helmet, visor, arms on the wheel
-const suit=std(0xe8e8e8,.1,.7),limb=(a,b,w)=>{const d=b.clone().sub(a),m=add(new T.CylinderGeometry(w*.8,w,d.length(),10),suit,0,0,0);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize())};
-limb(new V(.3,.95,-.36),new V(.3,1.23,-.3),.17);for(const k of[-1,1]){const sh=new V(.3+k*.18,1.2,-.3),el=new V(.3+k*.23,1.08,-.05),hd=new V(.3+k*.13,1.15,.27);limb(sh,el,.065);limb(el,hd,.055);add(new T.SphereGeometry(.05,10,8),dark,hd.x,hd.y,hd.z)}
-const headM=add(new T.SphereGeometry(.13,24,16),orange,.3,1.36,-.28);add(new T.SphereGeometry(.134,24,8,Math.PI*.15,Math.PI*.7,Math.PI*.34,Math.PI*.22),dark,0,0,0,headM);
+// procedural driver & cockpit textures
+const mkDrvTex=(sz,fn,srgb=true)=>{const c=document.createElement('canvas');c.width=c.height=sz;fn(c.getContext('2d'),sz);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;if(srgb)t.encoding=T.sRGBEncoding;t.anisotropy=4;return t};
+const suitMap=mkDrvTex(256,(g,s)=>{
+  g.fillStyle='#e9edf2';g.fillRect(0,0,s,s);
+  // Nomex quilted diamond stitching
+  g.strokeStyle='rgba(36,48,66,0.14)';g.lineWidth=1.5;
+  for(let i=-s;i<s*2;i+=24){g.beginPath();g.moveTo(i,0);g.lineTo(i+s,s);g.stroke();g.beginPath();g.moveTo(i,s);g.lineTo(i+s,0);g.stroke()}
+  // Navy side rib panels & shoulder yoke
+  g.fillStyle='#161e2b';g.fillRect(0,0,34,s);g.fillRect(s-34,0,34,s);g.fillRect(0,0,s,32);
+  // Racing stripes (orange + cyan)
+  g.fillStyle='#ff5a1f';g.fillRect(34,0,12,s);g.fillRect(s-46,0,12,s);
+  g.fillStyle='#22d3ee';g.fillRect(48,0,4,s);g.fillRect(s-52,0,4,s);
+  // Waist belt & stitched seams
+  g.fillStyle='#1b2230';g.fillRect(0,s-44,s,22);
+  g.fillStyle='#c4ccd6';g.fillRect(s/2-18,s-42,36,18);
+  // Chest emblem & driver number
+  g.fillStyle='#111722';g.fillRect(s/2-34,64,68,40);
+  g.fillStyle='#ff5a1f';g.fillRect(s/2-34,64,68,5);
+  g.fillStyle='#f8fafc';g.font='bold 20px sans-serif';g.textAlign='center';g.fillText('04',s/2,95);
+});
+const suitBump=mkDrvTex(256,(g,s)=>{
+  g.fillStyle='#808080';g.fillRect(0,0,s,s);
+  g.strokeStyle='#b8b8b8';g.lineWidth=2;
+  for(let i=-s;i<s*2;i+=24){g.beginPath();g.moveTo(i,0);g.lineTo(i+s,s);g.stroke();g.beginPath();g.moveTo(i,s);g.lineTo(i+s,0);g.stroke()}
+  g.fillStyle='#505050';g.fillRect(34,0,14,s);g.fillRect(s-48,0,14,s);
+},false);
+const suitRough=mkDrvTex(256,(g,s)=>{
+  g.fillStyle='#d8d8d8';g.fillRect(0,0,s,s);
+  g.fillStyle='#888888';g.fillRect(34,0,18,s);g.fillRect(s-52,0,18,s);
+},false);
+const helmetMap=mkDrvTex(256,(g,s)=>{
+  g.fillStyle='#f2f5f9';g.fillRect(0,0,s,s);
+  // Carbon lower chin band & top aero spine
+  g.fillStyle='#141922';g.fillRect(0,s*.68,s,s*.32);
+  g.fillStyle='#1c2330';g.fillRect(s/2-24,0,48,s*.5);
+  // Bold orange & cyan speed chevrons
+  g.fillStyle='#ff5a1f';g.fillRect(0,s*.54,s,18);g.fillRect(s/2-14,0,28,s*.48);
+  g.fillStyle='#22d3ee';g.fillRect(0,s*.50,s,6);
+  // Side number roundel
+  g.fillStyle='#ffffff';g.beginPath();g.arc(s*.22,s*.58,18,0,Math.PI*2);g.fill();
+  g.fillStyle='#111722';g.font='bold 16px sans-serif';g.textAlign='center';g.fillText('04',s*.22,s*.60);
+});
+const gloveMap=mkDrvTex(128,(g,s)=>{
+  g.fillStyle='#161b24';g.fillRect(0,0,s,s);
+  g.fillStyle='#ff5a1f';g.fillRect(14,24,s-28,22);
+  g.strokeStyle='#3a4558';g.lineWidth=3;g.strokeRect(8,8,s-16,s-16);
+});
+const suit=new T.MeshStandardMaterial({color:0xffffff,map:suitMap,bumpMap:suitBump,bumpScale:.008,roughnessMap:suitRough,roughness:.84,metalness:.08});
+const gloveMat=new T.MeshStandardMaterial({color:0xffffff,map:gloveMap,roughness:.7,metalness:.14});
+const helmetMat=new T.MeshPhysicalMaterial({color:0xffffff,map:helmetMap,roughness:.18,metalness:.25,clearcoat:.9,clearcoatRoughness:.08});
+const visorMat=new T.MeshPhysicalMaterial({color:0x0a1526,roughness:.05,metalness:.65,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.6});
+const hansMat=std(0x1b2029,.35,.42),buckleMat=std(0xd8dee6,.88,.22);
+// GT steering wheel with carbon hub, spokes, 12-o'clock marker & shift LEDs
+const wheelM=add(new T.TorusGeometry(.138,.022,10,28),dark,.3,1.14,.3);wheelM.rotation.x=-.3;
+add(new T.CylinderGeometry(.044,.048,.034,16),carbon,0,0,0,wheelM).rotation.x=Math.PI/2;
+box(.25,.034,.018,carbon,0,0,0,wheelM);box(.034,.11,.018,carbon,0,-.06,0,wheelM);
+box(.016,.046,.046,orange,0,.138,0,wheelM);
+box(.085,.011,.022,std(0x00e5ff,.2,.2,{emissive:0x00aaff,emissiveIntensity:.95}),0,.038,.012,wheelM);
+// driver: Nomex suit, HANS collar, 6-point harness, sculpted arms & racing gloves
+const limb=(a,b,w,mat=suit)=>{const d=b.clone().sub(a),m=add(new T.CylinderGeometry(w*.82,w,d.length(),12),mat,0,0,0);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize());return m};
+limb(new V(.3,.94,-.36),new V(.3,1.24,-.3),.165);
+box(.35,.075,.175,suit,.3,1.20,-.31);
+// HANS neck brace & harness straps
+const hans=add(new T.TorusGeometry(.108,.022,8,18,Math.PI*1.35),hansMat,.3,1.255,-.295);hans.rotation.set(Math.PI*.48,0,Math.PI*.82);
+for(const k of[-1,1]){const st=add(new T.BoxGeometry(.038,.22,.02),hansMat,.3+k*.075,1.13,-.21);st.rotation.set(.32,0,-k*.14)}
+add(new T.CylinderGeometry(.028,.028,.018,12),buckleMat,.3,1.03,-.20).rotation.x=Math.PI/2;
+for(const k of[-1,1]){
+  const sh=new V(.3+k*.185,1.2,-.3),el=new V(.3+k*.235,1.08,-.05),hd=new V(.3+k*.13,1.15,.265);
+  limb(sh,el,.062);add(new T.SphereGeometry(.056,10,8),hansMat,el.x,el.y,el.z);
+  limb(el,hd,.052);
+  add(new T.CylinderGeometry(.044,.048,.04,10),gloveMat,hd.x,hd.y,hd.z-.025).rotation.x=Math.PI/2;
+  const glv=add(new T.BoxGeometry(.056,.072,.072),gloveMat,hd.x,hd.y,hd.z);glv.rotation.set(-.25,0,k*.2);
+}
+// full-face aero helmet with tinted visor, chin guard, vents & rear spoiler
+const headM=add(new T.SphereGeometry(.128,28,20),helmetMat,.3,1.365,-.28);headM.scale.set(.96,1.03,1.12);
+add(new T.SphereGeometry(.132,24,12,Math.PI*.16,Math.PI*.68,Math.PI*.32,Math.PI*.24),visorMat,0,.005,.006,headM);
+const chin=add(new T.CylinderGeometry(.116,.102,.072,16,1,false,-Math.PI*.4,Math.PI*.8),carbon,0,-.065,.02,headM);chin.rotation.x=.12;
+box(.11,.022,.055,carbon,0,.095,-.095,headM);
+box(.045,.018,.075,hansMat,0,.118,.015,headM);
+for(const k of[-1,1])add(new T.CylinderGeometry(.02,.02,.014,10),buckleMat,k*.124,.012,.015,headM).rotation.z=Math.PI/2;
 box(1.75,.05,.45,carbon,0,.25,2.3);box(2.02,.05,.45,carbon,0,1.42,-2.15).rotation.x=-.07;
 const glow=(r,g,b)=>new T.MeshBasicMaterial({color:new T.Color(r,g,b)}),tail=glow(2,0,0),head=glow(5,6,7);
 for(const x of[-1,1]){box(.04,.32,.55,carbon,x*1.02,1.4,-2.15);box(.06,.5,.12,carbon,x*.55,1.15,-2.1);
