@@ -137,11 +137,13 @@
         <h1 class="hd-mm-title">HORIZON <em>DRIFT</em></h1>
         <p class="hd-mm-sub">Pick an event or open the 46-car garage, preview weather and camera angles in real time, and launch straight to the grid.</p>
         <nav class="hd-mm-nav" aria-label="Main Menu">
-          <button class="hd-mm-btn primary" data-hd-action="circuit"><span>CIRCUIT RACE</span><small>3 LAPS · 11 RIVALS →</small></button>
+          <button class="hd-mm-btn primary" data-hd-action="story"><span id="hd-mm-story-lbl">STORY MODE · WATERLINE</span><small id="hd-mm-story-sub">10 MISSIONS · 5 SECTORS →</small></button>
+          <button class="hd-mm-btn" data-hd-action="circuit"><span>CIRCUIT RACE</span><small>3 LAPS · 11 RIVALS</small></button>
           <button class="hd-mm-btn" data-hd-action="time"><span>TIME ATTACK</span><small>1 LAP · SOLO CLOCK</small></button>
           <button class="hd-mm-btn" data-hd-action="drift"><span>DRIFT TEST</span><small>1 LAP · ANGLE &amp; SPEED</small></button>
           <button class="hd-mm-btn" data-hd-action="garage"><span>46-CAR GARAGE</span><small>INSPECT &amp; SELECT · Q</small></button>
           <div class="hd-mm-util-row">
+            <button class="hd-mm-btn util" data-hd-action="notebook"><span>NOTEBOOK</span><small>STORY</small></button>
             <button class="hd-mm-btn util" data-hd-action="settings"><span>SETTINGS</span><small>GFX</small></button>
             <button class="hd-mm-btn util" data-hd-action="credits"><span>CREDITS</span><small>INFO</small></button>
             <button class="hd-mm-btn util danger" data-hd-action="exit"><span>EXIT GAME</span><small>QUIT</small></button>
@@ -206,6 +208,211 @@
   modalPanel.innerHTML = `<div class="hd-modal-card" id="hd-modal-card"></div>`;
   document.body.appendChild(modalPanel);
   modalPanel.addEventListener('click', e => { if (e.target === modalPanel) modalPanel.hidden = true; });
+
+  // ---- 4b. WATERLINE Story Mode Director (10 Missions, 6 Cinematics, Conversations, Notebook) ----
+  const WL_KEY = 'hd-waterline-v3';
+  function getWaterlineSave() {
+    try {
+      return window.HD_STORAGE ? window.HD_STORAGE.parseWaterlineSave(localStorage.getItem(WL_KEY)) : { completedMissions: 0, choices: {}, endingId: null };
+    } catch (_) {
+      return { completedMissions: 0, choices: {}, endingId: null };
+    }
+  }
+  function saveWaterline(st) {
+    try { localStorage.setItem(WL_KEY, JSON.stringify(st)); } catch (_) {}
+  }
+
+  function syncStoryMenuButton() {
+    const st = getWaterlineSave();
+    const lbl = $('hd-mm-story-lbl'), sub = $('hd-mm-story-sub');
+    if (!lbl || !sub) return;
+    if (st.completedMissions >= 10) {
+      lbl.textContent = 'STORY MODE · WATERLINE (COMPLETE)';
+      sub.textContent = `ENDING ${st.endingId || 'A'} · REPLAY`;
+    } else if (st.completedMissions > 0) {
+      const m = window.HD_WATERLINE?.missions?.[st.completedMissions];
+      lbl.textContent = `CONTINUE STORY · ${m ? m.id : 'NEXT'}`;
+      sub.textContent = `${st.completedMissions} / 10 COMPLETE →`;
+    } else {
+      lbl.textContent = 'STORY MODE · WATERLINE';
+      sub.textContent = '10 MISSIONS · 5 SECTORS →';
+    }
+  }
+
+  function openNotebook() {
+    const card = $('hd-modal-card');
+    const st = getWaterlineSave();
+    const entries = window.HD_WATERLINE?.notebook || [];
+    const missions = window.HD_WATERLINE?.missions || [];
+    const rows = entries.map(nb => {
+      const reqIdx = missions.findIndex(m => m.id === nb.after);
+      const unlocked = reqIdx < 0 || st.completedMissions > reqIdx;
+      return `<div class="hd-modal-row ${unlocked ? '' : 'locked'}">
+        <span><b>${nb.id}</b> · ${unlocked ? nb.title : 'LOCKED CORNER NOTE'}</span>
+        <b>${unlocked ? nb.after : `AFTER ${nb.after}`}</b>
+      </div>${unlocked ? `<p class="hd-ev-desc">${nb.note}</p>` : ''}`;
+    }).join('');
+    card.innerHTML = `
+      <div class="hd-modal-head"><h2>BALA’S NOTEBOOK · WATERLINE</h2><small>${st.completedMissions} / 10 MISSIONS</small></div>
+      <p class="hd-modal-lead">Kharwadi’s bends named after the people who lived and worked along the low road before the reservoir rises.</p>
+      <div class="hd-dossier-grid">${rows}</div>
+      <div class="hd-modal-actions">
+        <button type="button" class="hd-modal-sec" id="hd-nb-reset">RESET STORY</button>
+        <button type="button" class="hd-modal-close" id="hd-m-close">CLOSE NOTEBOOK</button>
+      </div>
+    `;
+    modalPanel.hidden = false;
+    $('hd-nb-reset')?.addEventListener('click', () => {
+      saveWaterline({ completedMissions: 0, choices: {}, endingId: null });
+      syncStoryMenuButton();
+      openNotebook();
+    });
+    $('hd-m-close')?.addEventListener('click', () => { modalPanel.hidden = true; });
+  }
+
+  function playWaterlineCinematic(cineId, onDone) {
+    const cine = window.HD_WATERLINE?.cinematics?.find(c => c.id === cineId);
+    if (!cine) { onDone(); return; }
+    let beatIdx = 0;
+    const renderBeat = () => {
+      const b = cine.beats[beatIdx];
+      const card = $('hd-modal-card');
+      const isLast = beatIdx >= cine.beats.length - 1;
+      card.innerHTML = `
+        <div class="hd-modal-head"><h2>${cine.id} · ${cine.title.toUpperCase()}</h2><small>BEAT ${String(beatIdx + 1).padStart(2, '0')} / ${String(cine.beats.length).padStart(2, '0')}</small></div>
+        <div class="hd-wl-speaker" style="border-left-color:${b.color}"><b style="color:${b.color}">${b.who}</b><span>${b.role}</span></div>
+        <blockquote class="hd-wl-quote">“${b.line}”</blockquote>
+        <div class="hd-modal-actions">
+          <button type="button" class="hd-modal-sec" id="hd-wl-skip">SKIP SCENE</button>
+          <button type="button" class="hd-mm-btn primary" id="hd-wl-next"><span>${isLast ? 'CONTINUE' : 'NEXT'}</span><small>→</small></button>
+        </div>
+      `;
+      modalPanel.hidden = false;
+      $('hd-wl-skip')?.addEventListener('click', () => { modalPanel.hidden = true; onDone(); });
+      $('hd-wl-next')?.addEventListener('click', () => {
+        if (!isLast) { beatIdx++; renderBeat(); }
+        else { modalPanel.hidden = true; onDone(); }
+      });
+    };
+    renderBeat();
+  }
+
+  function openMissionBriefing(idx) {
+    const wl = window.HD_WATERLINE;
+    const m = wl?.missions?.[idx];
+    if (!m) { showMenu(); return; }
+    const s = wl.sectors.find(sec => sec.id === m.sector) || wl.sectors[0];
+    try { window.HD_WEATHER?.(s.tod, s.rain); } catch (_) {}
+    const card = $('hd-modal-card');
+    card.innerHTML = `
+      <div class="hd-modal-head"><h2>${m.id} · ${m.title.toUpperCase()}</h2><small>SECTOR ${s.id} · ${s.name.toUpperCase()}</small></div>
+      <p class="hd-modal-lead">${m.purpose}</p>
+      <div class="hd-wl-meta">
+        <div><small>FORMAT</small><b>${m.modeLabel}</b></div>
+        <div><small>SECTOR</small><b>${s.name.toUpperCase()}</b></div>
+      </div>
+      <p class="hd-ev-desc" style="margin:0 0 10px">${s.summary}</p>
+      <div class="hd-wl-speaker"><b style="color:#f3b56c">${m.radioSpeaker}</b><span>OPEN CHANNEL</span></div>
+      <blockquote class="hd-wl-quote">“${m.radioLine}”</blockquote>
+      <div class="hd-modal-actions">
+        <button type="button" class="hd-modal-sec" id="hd-wl-menu">MAIN MENU</button>
+        <button type="button" class="hd-mm-btn primary" id="hd-wl-go"><span>START ${m.id}</span><small>GRID →</small></button>
+      </div>
+    `;
+    modalPanel.hidden = false;
+    $('hd-wl-menu')?.addEventListener('click', () => { modalPanel.hidden = true; showMenu(); });
+    $('hd-wl-go')?.addEventListener('click', () => {
+      modalPanel.hidden = true;
+      hideMenu();
+      document.body.classList.remove('gate-open');
+      window.HD_RACE?.startWaterlineMission(idx, m, s);
+    });
+  }
+
+  function startWaterlineStory() {
+    const st = getWaterlineSave();
+    const idx = st.completedMissions >= 10 ? 0 : st.completedMissions;
+    if (st.completedMissions >= 10) saveWaterline({ completedMissions: 0, choices: {}, endingId: null });
+    if (idx === 0) {
+      playWaterlineCinematic('C00', () => openMissionBriefing(0));
+    } else {
+      openMissionBriefing(idx);
+    }
+  }
+
+  window.addEventListener('hd:waterline-complete', (ev) => {
+    const { index = 0, place = 1, elapsed = 0, drift = 0 } = ev.detail || {};
+    const wl = window.HD_WATERLINE;
+    const m = wl?.missions?.[index];
+    if (!m) return;
+    const st = getWaterlineSave();
+    st.completedMissions = Math.max(st.completedMissions, index + 1);
+    if (index >= 9 && !st.endingId) {
+      st.endingId = place <= 2 ? 'A' : place <= 5 ? 'B' : 'C';
+    }
+    saveWaterline(st);
+    syncStoryMenuButton();
+
+    const conv = wl.conversations.find(c => c.after === m.id);
+    const cine = wl.cinematics.find(c => c.after === m.id);
+    const proceedNext = () => {
+      if (index >= 9) {
+        const end = wl.endings.find(e => e.id === (st.endingId || 'A')) || wl.endings[0];
+        const card = $('hd-modal-card');
+        card.innerHTML = `
+          <div class="hd-modal-head"><h2>WATERLINE · ENDING ${end.id}</h2><small>${end.title.toUpperCase()}</small></div>
+          <p class="hd-modal-lead">${end.outcome}</p>
+          <div class="hd-modal-actions">
+            <button type="button" class="hd-modal-sec" id="hd-wl-nb">VIEW NOTEBOOK</button>
+            <button type="button" class="hd-mm-btn primary" id="hd-wl-fin"><span>MAIN MENU</span><small>HUB</small></button>
+          </div>
+        `;
+        modalPanel.hidden = false;
+        $('hd-wl-nb')?.addEventListener('click', openNotebook);
+        $('hd-wl-fin')?.addEventListener('click', () => { modalPanel.hidden = true; showMenu(); });
+      } else {
+        openMissionBriefing(index + 1);
+      }
+    };
+    const afterConv = () => {
+      if (cine) playWaterlineCinematic(cine.id, proceedNext);
+      else proceedNext();
+    };
+
+    const card = $('hd-modal-card');
+    card.innerHTML = `
+      <div class="hd-modal-head"><h2>${m.id} COMPLETE · ${m.title.toUpperCase()}</h2><small>P${place} · ${elapsed.toFixed(1)}S</small></div>
+      <div class="hd-wl-meta">
+        <div><small>POSITION</small><b>P${place}</b></div>
+        <div><small>TIME</small><b>${elapsed.toFixed(1)}S</b></div>
+        <div><small>DRIFT</small><b>${drift} PTS</b></div>
+      </div>
+      ${conv ? `<p class="hd-modal-lead">${conv.prompt}</p>
+        <div class="hd-modal-actions stack">
+          <button type="button" class="hd-mm-btn" id="hd-wl-c0"><span>${conv.choices[0].label}</span><small>CHOICE</small></button>
+          <button type="button" class="hd-mm-btn" id="hd-wl-c1"><span>${conv.choices[1].label}</span><small>CHOICE</small></button>
+        </div>
+        <div id="hd-wl-reply" class="hd-wl-reply" hidden></div>` : ''}
+      <div class="hd-modal-actions" style="margin-top:14px">
+        <button type="button" class="hd-modal-sec" id="hd-wl-hub">MAIN MENU</button>
+        <button type="button" class="hd-mm-btn primary" id="hd-wl-cont"><span>${index >= 9 ? 'EPILOGUE' : 'CONTINUE'}</span><small>→</small></button>
+      </div>
+    `;
+    modalPanel.hidden = false;
+    if (conv) {
+      [0, 1].forEach(ci => {
+        $(`hd-wl-c${ci}`)?.addEventListener('click', () => {
+          const curSt = getWaterlineSave();
+          curSt.choices[conv.id] = conv.choices[ci].id;
+          saveWaterline(curSt);
+          const rep = $('hd-wl-reply');
+          if (rep) { rep.textContent = conv.choices[ci].reply; rep.hidden = false; }
+        });
+      });
+    }
+    $('hd-wl-hub')?.addEventListener('click', () => { modalPanel.hidden = true; showMenu(); });
+    $('hd-wl-cont')?.addEventListener('click', () => { modalPanel.hidden = true; afterConv(); });
+  });
 
   function openSettings() {
     const card = $('hd-modal-card');
@@ -372,6 +579,7 @@
     document.body.classList.add('hd-in-menu');
     syncLegacyOverlays(true);
     syncSpecCard();
+    syncStoryMenuButton();
     try { locked = true; } catch (_) {}
     menuShell.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('on', b.dataset.cam === 'hero'));
     setCamPreset('hero');
@@ -400,7 +608,11 @@
     btn.addEventListener('click', () => {
       const act = btn.dataset.hdAction;
       if (window.sound) window.sound();
-      if (act === 'circuit' || act === 'time' || act === 'drift') {
+      if (act === 'story') {
+        startWaterlineStory();
+      } else if (act === 'notebook') {
+        openNotebook();
+      } else if (act === 'circuit' || act === 'time' || act === 'drift') {
         startMode(act);
       } else if (act === 'garage') {
         hideMenu();

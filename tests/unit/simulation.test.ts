@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createFourCornerBrakes, stepBrakes } from '../../src/game/simulation/brakes';
 import { computeDriftPoints, computeTireGripFactor } from '../../src/game/simulation/drift';
 import { gameBus } from '../../src/core/events/bus';
-import { DEFAULT_SETTINGS, parseBestLap, parseSettings } from '../../src/platform/storage';
+import { DEFAULT_SETTINGS, DEFAULT_WATERLINE_SAVE, parseBestLap, parseSettings, parseWaterlineSave } from '../../src/platform/storage';
+import { WATERLINE_MISSIONS, WATERLINE_SECTORS } from '../../src/story/waterlineData';
 
 describe('4-corner brake thermal & fault simulation', () => {
   it('heats front brakes faster than rear under braking and computes fade above 310C', () => {
@@ -98,5 +99,25 @@ describe('Persisted storage validation', () => {
     expect(brakes.fl.temp).toBeLessThanOrEqual(940);
     expect(brakes.fl.fade).toBeLessThanOrEqual(0.35);
     expect(brakes.fl.wear).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('WATERLINE story mode data & save validation', () => {
+  it('defines 10 missions mapped to 5 valid sectors', () => {
+    expect(WATERLINE_SECTORS).toHaveLength(5);
+    expect(WATERLINE_MISSIONS).toHaveLength(10);
+    const sectorIds = new Set(WATERLINE_SECTORS.map((s) => s.id));
+    for (const m of WATERLINE_MISSIONS) {
+      expect(sectorIds.has(m.sector)).toBe(true);
+    }
+  });
+
+  it('sanitizes corrupt and out-of-range WATERLINE save payloads', () => {
+    expect(parseWaterlineSave('{bad')).toEqual(DEFAULT_WATERLINE_SAVE);
+    expect(parseWaterlineSave(JSON.stringify({ completedMissions: 99, choices: { S01: 'told_time', bad: 12 }, endingId: 'Z' }))).toEqual({
+      completedMissions: 10,
+      choices: { S01: 'told_time' },
+      endingId: null
+    });
   });
 });

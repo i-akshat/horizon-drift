@@ -21,6 +21,39 @@ export function parseBestLap(raw: string | null): number {
   return Number.isFinite(n) && n > 0 && n < 36000 ? n : 0;
 }
 
+export interface WaterlineSaveState {
+  completedMissions: number;
+  choices: Record<string, string>;
+  endingId: 'A' | 'B' | 'C' | null;
+}
+
+export const DEFAULT_WATERLINE_SAVE: WaterlineSaveState = {
+  completedMissions: 0,
+  choices: {},
+  endingId: null
+};
+
+export function parseWaterlineSave(raw: string | null): WaterlineSaveState {
+  if (!raw) return { ...DEFAULT_WATERLINE_SAVE, choices: {} };
+  try {
+    const p = JSON.parse(raw) as Record<string, unknown>;
+    if (!p || typeof p !== 'object') return { ...DEFAULT_WATERLINE_SAVE, choices: {} };
+    const completed = typeof p.completedMissions === 'number' && Number.isFinite(p.completedMissions)
+      ? Math.max(0, Math.min(10, Math.floor(p.completedMissions)))
+      : 0;
+    const choices: Record<string, string> = {};
+    if (p.choices && typeof p.choices === 'object') {
+      for (const [k, v] of Object.entries(p.choices as Record<string, unknown>)) {
+        if (typeof v === 'string') choices[k] = v;
+      }
+    }
+    const endingId = p.endingId === 'A' || p.endingId === 'B' || p.endingId === 'C' ? p.endingId : null;
+    return { completedMissions: completed, choices, endingId };
+  } catch {
+    return { ...DEFAULT_WATERLINE_SAVE, choices: {} };
+  }
+}
+
 export function parseSettings(raw: string | null): SettingsState {
   if (!raw) return { ...DEFAULT_SETTINGS };
   try {

@@ -7,7 +7,15 @@ import { App } from './app/App';
 import { gameBus } from './core/events/bus';
 import { createFourCornerBrakes, stepBrakes } from './game/simulation/brakes';
 import { computeDriftPoints, computeTireGripFactor } from './game/simulation/drift';
-import { parseBestLap, parseSettings, sanitizeQualityTier } from './platform/storage';
+import { parseBestLap, parseSettings, parseWaterlineSave, sanitizeQualityTier } from './platform/storage';
+import {
+  WATERLINE_CINEMATICS,
+  WATERLINE_CONVERSATIONS,
+  WATERLINE_ENDINGS,
+  WATERLINE_MISSIONS,
+  WATERLINE_NOTEBOOK,
+  WATERLINE_SECTORS
+} from './story/waterlineData';
 
 declare const __APP_VERSION__: string;
 
@@ -25,7 +33,16 @@ declare global {
     HD_STORAGE: {
       parseBestLap: typeof parseBestLap;
       parseSettings: typeof parseSettings;
+      parseWaterlineSave: typeof parseWaterlineSave;
       sanitizeQualityTier: typeof sanitizeQualityTier;
+    };
+    HD_WATERLINE: {
+      sectors: typeof WATERLINE_SECTORS;
+      missions: typeof WATERLINE_MISSIONS;
+      cinematics: typeof WATERLINE_CINEMATICS;
+      conversations: typeof WATERLINE_CONVERSATIONS;
+      notebook: typeof WATERLINE_NOTEBOOK;
+      endings: typeof WATERLINE_ENDINGS;
     };
   }
 }
@@ -43,7 +60,16 @@ window.HD_SIM = {
 window.HD_STORAGE = {
   parseBestLap,
   parseSettings,
+  parseWaterlineSave,
   sanitizeQualityTier
+};
+window.HD_WATERLINE = {
+  sectors: WATERLINE_SECTORS,
+  missions: WATERLINE_MISSIONS,
+  cinematics: WATERLINE_CINEMATICS,
+  conversations: WATERLINE_CONVERSATIONS,
+  notebook: WATERLINE_NOTEBOOK,
+  endings: WATERLINE_ENDINGS
 };
 
 const ENGINE_SCRIPTS = [

@@ -1171,6 +1171,35 @@ body[data-hud="minimal"] #hd-race-pill { display:none !important; }
 .hd-report-cell.warn { border-top-color:var(--hd-danger); }
 .hd-report-cell.ok { border-top-color:var(--hd-ok); }
 
+/* WATERLINE Story Mode Briefing, Cinematics & Notebook */
+.hd-wl-speaker {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 12px; margin-bottom:8px;
+  background:rgba(255,255,255,0.04); border-left:3px solid var(--hd-amber);
+  font-family:var(--hd-font-mono); font-size:11px; letter-spacing:0.14em;
+}
+.hd-wl-speaker span { color:#94a3b8; }
+.hd-wl-quote {
+  margin:0 0 16px; padding:12px 14px;
+  background:rgba(7,11,17,0.75); border:1px solid rgba(255,255,255,0.1);
+  border-radius:8px; color:#f4f1ea; font:italic 15px/1.55 Georgia,serif;
+}
+.hd-wl-meta {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; margin:12px 0;
+}
+.hd-wl-meta > div {
+  padding:8px 10px; background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.1); border-top:2px solid var(--hd-cyan);
+  font-family:var(--hd-font-mono);
+}
+.hd-wl-meta small { display:block; font-size:10px; color:#8ea1b2; letter-spacing:0.14em; margin-bottom:3px; }
+.hd-wl-meta b { font-size:12px; color:#f8fafc; letter-spacing:0.06em; }
+.hd-wl-reply {
+  margin-top:10px; padding:10px 12px;
+  background:rgba(56,189,248,0.1); border-left:3px solid var(--hd-cyan);
+  color:#e2e8f0; font-size:13px; line-height:1.45;
+}
+
 @media(max-width:920px){
   .hd-mm-grid { grid-template-columns:1fr; }
   .hd-mm-spec-card { display:none; }

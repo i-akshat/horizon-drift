@@ -165,7 +165,9 @@
       const runNow = (typeof mine !== 'undefined' && typeof begin !== 'undefined') ? (mine - begin) : 0;
       const lapNow = Math.min(3, Math.max(1, 1 + (runNow / 600 | 0)));
       const rm = typeof raceMode !== 'undefined' ? raceMode : 'circuit';
-      $('hd-rp-mode').textContent = rm === 'circuit' ? `LAP ${lapNow} / 3` : rm === 'time' ? 'TIME ATTACK' : `DRIFT ${typeof drift !== 'undefined' ? (drift | 0) : 0} PTS`;
+      const wlIdx = typeof campaignMission !== 'undefined' ? campaignMission : -1;
+      const wlM = window.HD_STORY_MODE && wlIdx >= 0 ? window.HD_WATERLINE?.missions?.[wlIdx] : null;
+      $('hd-rp-mode').textContent = wlM ? `${wlM.id} · ${wlM.title.toUpperCase()}` : (rm === 'circuit' ? `LAP ${lapNow} / 3` : rm === 'time' ? 'TIME ATTACK' : `DRIFT ${typeof drift !== 'undefined' ? (drift | 0) : 0} PTS`);
       const camNames = ['LOW CHASE', 'FAR CHASE', 'HOOD CAM', 'ROOF CAM'];
       $('hd-rp-cam').textContent = camNames[typeof view !== 'undefined' ? view : 0] || 'LOW CHASE';
       const dScore = typeof drift !== 'undefined' ? Math.round(drift) : 0;
