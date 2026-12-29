@@ -1,6 +1,7 @@
 // ---- Horizon Drift: Authoritative Presentation, Story Cinematics, Main Menu, Modals & Pause ----
 (()=>{
   const $ = id => document.getElementById(id);
+  const BUILD = 'v1.19.0';
   const hasThree = () => typeof cam !== 'undefined' && typeof pos !== 'undefined' && typeof car !== 'undefined';
 
   // ---- 0. Cinematic Loading Curtain ----
@@ -141,7 +142,7 @@
   landing.innerHTML = `
     <div class="hd-land-top">
       <span>VANGUARD PLANT 4 · DECCAN RIDGE CIRCUIT</span>
-      <span>16:15 HRS · SHUTDOWN 18:00 · BUILD v1.18.1</span>
+      <span>16:15 HRS · SHUTDOWN 18:00 · BUILD ${BUILD}</span>
     </div>
     <div class="hd-land-center">
       <div class="hd-land-eyebrow"><i></i><span>BAY 7 · HOMOLOGATION WINDOW OPEN</span></div>
@@ -176,12 +177,6 @@
       landingShotIdx = (landingShotIdx + 1) % landingShots.length;
       setCamPreset(landingShots[landingShotIdx]);
     }, 4500);
-    if (window.gsap && localStorage.getItem('hd-reduced') !== '1') {
-      gsap.fromTo(landing.querySelectorAll('.hd-land-eyebrow, .hd-land-title, .hd-land-copy, .hd-land-cta-row'),
-        { y: 24, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.7, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' }
-      );
-    }
   }
 
   $('hd-land-enter')?.addEventListener('click', () => {
@@ -391,7 +386,7 @@
   function openCredits() {
     const card = $('hd-modal-card');
     card.innerHTML = `
-      <div class="hd-modal-head"><h2>CREDITS &amp; CANON</h2><small>BUILD v1.18.1</small></div>
+      <div class="hd-modal-head"><h2>CREDITS &amp; CANON</h2><small>BUILD ${BUILD}</small></div>
       <div class="hd-modal-row"><span>GAME &amp; DIRECTION</span><b>HORIZON DRIFT · AKSHAT VERMA</b></div>
       <div class="hd-modal-row"><span>CAMPAIGN STORY</span><b>THE LAST SIGNAL · VANGUARD PLANT 4</b></div>
       <div class="hd-modal-row"><span>MAIN THEME</span><b>THE LAST HORIZON © 2026 AKSHAT VERMA</b></div>
@@ -439,14 +434,14 @@
       modalPanel.hidden = true;
       hideMenu();
       pauseEl.hidden = true;
-      try { paused = true; locked = true; window.HD_AUDIO?.pause(true); } catch (_) {}
+      deactivateRun();
       revealLanding();
     });
     $('hd-ex-quit')?.addEventListener('click', () => {
       modalPanel.hidden = true;
       hideMenu();
       pauseEl.hidden = true;
-      try { paused = true; locked = true; window.HD_AUDIO?.pause(true); } catch (_) {}
+      deactivateRun();
       exitScreen.hidden = false;
     });
     $('hd-m-close')?.addEventListener('click', () => { modalPanel.hidden = true; });
@@ -485,6 +480,20 @@
   // ---- 6. Camera Choreography & Environment Controls ----
   let activeCutscene = null, cutsceneBeat = 0, cutsceneDoneCb = null;
   const camState = { yaw: 0.78, pitch: 0.14, dist: 7.2, height: 1.55, fov: 44, lookY: 0.72 };
+  // Time-based camera tween (wall clock, not frame count) so slow machines still land on the target pose.
+  let camTween = null;
+  const reducedMotion = () => {
+    try { return localStorage.getItem('hd-reduced') === '1' || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    catch (_) { return false; }
+  };
+  const easeOutCubic = x => 1 - Math.pow(1 - x, 3);
+  function stepCamTween() {
+    if (!camTween) return;
+    const k = Math.min(1, Math.max(0, (performance.now() - camTween.t0) / camTween.dur));
+    const e = easeOutCubic(k);
+    for (const key in camTween.to) camState[key] = camTween.from[key] + (camTween.to[key] - camTween.from[key]) * e;
+    if (k >= 1) camTween = null;
+  }
 
   function setCamPreset(mode, instant = false) {
     try { if (typeof oy !== 'undefined') oy = 0; if (typeof op !== 'undefined') op = 0; if (typeof zoom !== 'undefined') zoom = 1; } catch (_) {}
@@ -496,10 +505,11 @@
       cockpit: { yaw: 0.18, pitch: 0.05, dist: 2.3, height: 1.35, fov: 48, lookY: 0.95 }
     };
     const target = presets[mode] || presets.hero;
-    if (window.gsap && !instant && localStorage.getItem('hd-reduced') !== '1') {
-      gsap.to(camState, { ...target, duration: 1.05, ease: 'power3.out' });
-    } else {
+    if (instant || reducedMotion()) {
+      camTween = null;
       Object.assign(camState, target);
+    } else {
+      camTween = { from: { ...camState }, to: target, t0: performance.now(), dur: 950 };
     }
   }
 
@@ -554,15 +564,9 @@
     menuShell.querySelector('[data-hd-action="story"] span').textContent = at ? `CONTINUE · RACE 0${at + 1}` : 'LAUNCH STORY CAMPAIGN';
     menuShell.querySelector('[data-hd-action="newstory"]').hidden = !at;
     if (oldIntro) oldIntro.hidden = true;
-    try { locked = true; } catch (_) {}
+    deactivateRun();
     menuShell.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('on', b.dataset.cam === 'hero'));
     setCamPreset('hero');
-    if (window.gsap && localStorage.getItem('hd-reduced') !== '1') {
-      gsap.fromTo(menuShell.querySelectorAll('.hd-mm-kicker, .hd-mm-title, .hd-mm-sub, .hd-mm-btn'),
-        { y: 18, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.52, stagger: 0.05, ease: 'power3.out', clearProps: 'transform' }
-      );
-    }
   }
 
   function hideMenu() {
@@ -575,21 +579,24 @@
     if (!activeCutscene) return;
     const beat = activeCutscene.beats[cutsceneBeat];
     const cast = CAST[beat.who] || CAST.AR;
+    const meta = activeCutscene._meta;
     $('hd-c-id').textContent = activeCutscene.id;
-    $('hd-c-title').textContent = activeCutscene.title;
+    $('hd-c-title').textContent = (meta && meta.elapsed) ? `${activeCutscene.title} · P${meta.place || 1} (${meta.elapsed.toFixed(1)}s)` : activeCutscene.title;
     $('hd-c-av').innerHTML = cast.svg;
     $('hd-c-av').style.borderColor = cast.color;
     $('hd-c-bottom').style.borderTopColor = cast.color;
     $('hd-c-beat').textContent = `BEAT ${String(cutsceneBeat + 1).padStart(2, '0')} / ${String(activeCutscene.beats.length).padStart(2, '0')}`;
     $('hd-c-who').textContent = `${cast.name} · ${cast.role}`;
     $('hd-c-sub').textContent = beat.sub;
-    $('hd-c-line').textContent = `“${beat.line}”`;
+    const lineEl = $('hd-c-line');
+    lineEl.textContent = `“${beat.line}”`;
+    // Restart the CSS fade for each new beat without depending on GSAP's frame loop.
+    lineEl.style.animation = 'none';
+    void lineEl.offsetWidth;
+    lineEl.style.animation = '';
     const isLast = cutsceneBeat >= activeCutscene.beats.length - 1;
     $('hd-c-next').textContent = isLast ? 'CONTINUE [SPACE] →' : 'NEXT BEAT [SPACE] →';
     setCamPreset(beat.cam || 'hero');
-    if (window.gsap && localStorage.getItem('hd-reduced') !== '1') {
-      gsap.fromTo('.hd-cine-line', { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out' });
-    }
   }
 
   function playCutscene(chapterIdx, onDone, raceMeta = null) {
@@ -616,9 +623,6 @@
     } catch (_) {}
     cineEl.hidden = false;
     renderCutsceneBeat();
-    if (raceMeta && raceMeta.elapsed) {
-      $('hd-c-title').textContent = `${cs.title} · P${raceMeta.place || 1} (${raceMeta.elapsed.toFixed(1)}s)`;
-    }
   }
 
   function endCutscene() {
@@ -749,6 +753,7 @@
   const pauseEl = document.createElement('section');
   pauseEl.id = 'hd-pause-overlay';
   pauseEl.hidden = true;
+  pauseEl.setAttribute('data-i18n-skip', ''); // keep authored uppercase labels; the legacy i18n walker uses sentence case
   pauseEl.innerHTML = `
     <div class="hd-pause-card">
       <h2>RACE PAUSED</h2>
@@ -781,10 +786,22 @@
   $('hd-p-settings')?.addEventListener('click', openSettings);
   $('hd-p-menu')?.addEventListener('click', () => {
     pauseEl.hidden = true;
-    try { paused = true; locked = true; if (typeof msg !== 'undefined' && msg) msg.textContent = ''; window.HD_AUDIO?.pause(true); } catch (_) {}
+    deactivateRun();
     showMenu();
   });
   $('hd-p-exit')?.addEventListener('click', openExitConfirm);
+
+  // Leaving a run (pause -> menu, exit -> title, landing -> menu) must end the active race cleanly
+  // so the hub is never left with HD_RACE_ACTIVE / garage lock / audio-pause state from the old run.
+  function deactivateRun() {
+    try {
+      window.HD_RACE_ACTIVE = false;
+      window.HD_GARAGE?.setRaceActive(false);
+      paused = true; locked = true;
+      if (typeof msg !== 'undefined' && msg) msg.textContent = '';
+      window.HD_AUDIO?.pause(true);
+    } catch (_) {}
+  }
 
   setInterval(() => {
     const inRacePause = typeof paused !== 'undefined' && paused && !window.HD_PRESENTATION_ACTIVE() && $('mission-board')?.hidden && $('garage')?.hidden && modalPanel.hidden && !(typeof done !== 'undefined' && done);
@@ -807,17 +824,19 @@
 
     if (!landing.hidden || !menuShell.hidden || activeCutscene) {
       syncLegacyOverlays(true);
+      stepCamTween();
       const now = performance.now();
-      const extraYaw = (!activeCutscene && typeof oy !== 'undefined') ? oy : 0;
-      const extraPitch = (!activeCutscene && typeof op !== 'undefined') ? op : 0;
+      const still = reducedMotion();
+      const extraYaw = (!activeCutscene && !still && typeof oy !== 'undefined') ? oy : 0;
+      const extraPitch = (!activeCutscene && !still && typeof op !== 'undefined') ? op : 0;
       const zMul = (!activeCutscene && typeof zoom !== 'undefined') ? zoom : 1;
-      const driftAngle = camState.yaw + extraYaw + Math.sin(now * 0.00025) * 0.14;
+      const driftAngle = camState.yaw + extraYaw + (still ? 0 : Math.sin(now * 0.00025) * 0.14);
       const cy = typeof yaw !== 'undefined' ? yaw : 0;
       const a = cy + driftAngle;
       const d = camState.dist * zMul;
       cam.position.set(
         pos.x + Math.sin(a) * d,
-        Math.max(pos.y + 0.45, pos.y + camState.height + extraPitch * 3.2 + Math.sin(now * 0.0006) * 0.08),
+        Math.max(pos.y + 0.45, pos.y + camState.height + extraPitch * 3.2 + (still ? 0 : Math.sin(now * 0.0006) * 0.08)),
         pos.z + Math.cos(a) * d
       );
       cam.up.set(0, 1, 0);

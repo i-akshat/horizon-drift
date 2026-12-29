@@ -46,7 +46,7 @@ function individualStations(style,variant){const src=shellStations[style]||shell
  return src.map(([z,w,c,h],j)=>{const front=Math.max(0,(3-j)/3),roof=Math.max(0,1-Math.abs(j-4)/3),rear=Math.max(0,(j-5)/3);return[z*(1+nose*front+tail*rear+r(80+j)*.018),w*(1+wide+nose*front*.2+tail*rear*.22+r(120+j)*.035),c*(1+cabin*roof+r(160+j)*.018),h*(1+wide*.45+cabin*roof*.7+r(200+j)*.025)]})}
 // Hand-fitted repair plates and fasteners make the story car read as a workshop build.
 const repairTex=dtex((x,y)=>{const grain=(hash(x*3,y)-.5)*15;return[150+grain,158+grain,160+grain]},2,1);repairTex.encoding=T.sRGBEncoding;
-const repair=std(0xffffff,.84,.34,{map:repairTex,metalnessMap:dtex((x,y)=>gray(225+hash(x,y)*25)),roughnessMap:dtex((x,y)=>gray(72+noise(x/8,y/2,32)*42)),clearcoat:.3,clearcoatRoughness:.28}),rivet=std(0x4b5356,.8,.27),repairGroup=new T.Group();body.add(repairGroup);
+const repair=new T.MeshPhysicalMaterial({color:0xffffff,metalness:.84,roughness:.34,map:repairTex,metalnessMap:dtex((x,y)=>gray(225+hash(x,y)*25)),roughnessMap:dtex((x,y)=>gray(72+noise(x/8,y/2,32)*42)),clearcoat:.3,clearcoatRoughness:.28}),rivet=std(0x4b5356,.8,.27),repairGroup=new T.Group();body.add(repairGroup);
 for(const side of[-1,1])for(const z of[-1.08,-.62,.46]){const x=side*(z<-.8?1.055:.985),panel=box(.026,.135,.34,repair,x,.67,z,repairGroup);panel.rotation.y=side*.06;for(const zz of[z-.135,z+.135])add(new T.SphereGeometry(.022,10,8),rivet,x+side*.016,.67,zz,repairGroup)}
 const canopy=loft([[-1.45,.3,1.02],[-.8,.64,1.4],[-.15,.68,1.53],[.4,.62,1.4],[1.1,.46,.96]],([z,w,t])=>sym([[0,t],[w*.6,t-.05],[w,.98],[0,.92]]),glass);
 for(const x of[-.3,.3]){box(.32,.42,.12,dark,x,1.14,-.45).rotation.x=-.25;box(.1,.34,.02,orange,x,1.16,-.38).rotation.x=-.25}

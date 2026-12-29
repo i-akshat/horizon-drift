@@ -100,7 +100,7 @@ try{ // Kestrel #04 roundels + centre stripe decals (children of body, scale wit
 }catch(err){console.warn('[HD] decals skipped',err)}
 try{ // braking-zone boards ahead of the sharpest corners (curvature-scanned)
  const scored=[];
- for(let k=20;k<600;k+=10){const a=pts[k-15],b=pts[k],c=pts[k+15];
+ for(let k=20;k<600;k+=10){const a=pts[(k-15+600)%600],b=pts[k],c=pts[(k+15)%600];
   const v1=b.clone().sub(a).normalize(),v2=c.clone().sub(b).normalize();scored.push({k,ang:v1.angleTo(v2)})}
  scored.sort((x,y)=>y.ang-x.ang);
  const mkBoard=(txt)=>paintTex(256,128,g=>{g.fillStyle='#14181d';g.fillRect(0,0,256,128);g.fillStyle='#d71920';g.fillRect(0,0,256,14);

@@ -1,5 +1,8 @@
 /* Horizon Drift — Unified Industrial Motorsport Editorial UI System */
 
+/* The HTML hidden attribute must always win over ID/class display rules (e.g. #story-intro, #hd-landing-hero, dossier tabs). */
+[hidden]{display:none!important}
+
 :is(.hd-mm-btn,.gbtn,.hd-land-enter,.hd-land-secondary,#practice-start,#mission-start,#mission-stop,#story-start,#free-drive,#audio-toggle,#hd-music-btn,#hd-to-menu,#hd-cine-skip,.garage-close,.hd-modal-close,.hd-modal-sec,.hd-modal-danger){
   border-radius:10px!important;
   border:1px solid #ffffff26!important;
@@ -81,7 +84,9 @@ button:focus-visible,#hd-lang:focus-visible,input:focus-visible,select:focus-vis
 .hd-mm-util-row{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:440px;
 }
-.hd-mm-btn.util{padding:10px 8px!important;font-size:11px!important;gap:3px;min-height:42px}
+.hd-mm-btn.util{flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 10px!important;font-size:10.5px!important;letter-spacing:.02em!important;gap:2px;min-height:48px}
+.hd-mm-btn.util span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hd-mm-btn.util small{font-size:9px!important;letter-spacing:.1em!important;opacity:.68!important}
 .hd-mm-nav .hd-mm-btn{letter-spacing:.04em!important}
 .hd-mm-nav [data-hd-action="practice"]{border-color:#ff7a4588!important;border-width:1.5px!important}
 .hd-spec-orbit{
@@ -133,11 +138,26 @@ button:focus-visible,#hd-lang:focus-visible,input:focus-visible,select:focus-vis
 
 /* Animations & Motion Safety */
 @keyframes hd-rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes hd-fade{from{opacity:0}}
 .story-panel>*,.mission-panel>*{animation:hd-rise .45s ease both}
 :is(.story-panel,.mission-panel)>:nth-child(2){animation-delay:.06s}
 :is(.story-panel,.mission-panel)>:nth-child(3){animation-delay:.12s}
 :is(.story-panel,.mission-panel)>:nth-child(n+4){animation-delay:.18s}
-@media(prefers-reduced-motion:reduce){button{transition:none}button:hover{transform:none}.story-panel>*,.mission-panel>*{animation:none}}
+/* Landing / menu / cutscene entrances use wall-clock CSS keyframes (never a frame-loop tween),
+   so text is visible within a fixed time even on very slow GPUs. */
+.hd-land-eyebrow,.hd-land-title,.hd-land-copy,.hd-land-cta-row{animation:hd-rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+.hd-land-title{animation-delay:.06s}.hd-land-copy{animation-delay:.12s}.hd-land-cta-row{animation-delay:.18s}
+.hd-mm-kicker,.hd-mm-title,.hd-mm-sub,.hd-mm-nav .hd-mm-btn{animation:hd-fade .42s ease backwards}
+.hd-mm-title{animation-delay:.04s}.hd-mm-sub{animation-delay:.08s}.hd-mm-nav .hd-mm-btn:nth-child(1){animation-delay:.1s}.hd-mm-nav .hd-mm-btn:nth-child(2){animation-delay:.13s}.hd-mm-nav .hd-mm-btn:nth-child(3){animation-delay:.16s}
+#hd-cutscene .hd-cine-line{animation:hd-fade .3s ease}
+@media(prefers-reduced-motion:reduce){
+  button{transition:none}
+  button:hover{transform:none}
+  .story-panel>*,.mission-panel>*,
+  .hd-land-eyebrow,.hd-land-title,.hd-land-copy,.hd-land-cta-row,
+  .hd-mm-kicker,.hd-mm-title,.hd-mm-sub,.hd-mm-nav .hd-mm-btn,
+  #hd-cutscene .hd-cine-line{animation:none}
+}
 body.hd-reduced-motion *{animation:none!important;transition:none!important}
 
 /* Responsive Laptop Fit (no clipped buttons) */
@@ -200,8 +220,8 @@ body.hd-reduced-motion *{animation:none!important;transition:none!important}
   min-height:36px!important;padding:6px 12px!important;
   font:700 11px 'Space Grotesk',sans-serif!important;letter-spacing:.1em!important;
 }
-#audio-toggle{right:268px!important}
-#hd-music-btn{right:374px!important}
+#audio-toggle{right:296px!important}
+#hd-music-btn{right:392px!important}
 
 /* Controls card & Language selector */
 #help .key-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:2px 0}

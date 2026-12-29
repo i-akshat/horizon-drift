@@ -183,7 +183,7 @@ body.gate-open{overflow:hidden}#story-intro{position:fixed;z-index:20;inset:0;di
   display:flex;
   flex-direction:column;
   gap:9px;
-  max-width:390px;
+  max-width:440px;
 }
 .hd-mm-btn {
   display:flex;
@@ -927,6 +927,7 @@ body[data-hud="minimal"] #hd-race-pill { display:none !important; }
 #hd-menu-shell:not([hidden]) {
   overflow-y:auto;
   display:grid !important;
+  grid-template-columns:minmax(0, 1fr);
   grid-template-rows:auto 1fr auto;
   gap:16px;
 }
@@ -937,6 +938,8 @@ body[data-hud="minimal"] #hd-race-pill { display:none !important; }
   align-items:center;
   gap:28px;
   width:100%;
+  max-width:1320px;
+  margin-inline:auto;
 }
 .hd-mm-spec-card {
   padding:20px 22px;

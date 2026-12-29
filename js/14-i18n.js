@@ -20,9 +20,9 @@ ar:['العربية','ابدأ القصة|شاهد المقدمة|قيادة ح�
 const keys=['W A S D / ↑↓←→','Space','C','Shift','V','O','R','P','M','H'],seen=new WeakMap();
 let lang='en';try{lang=localStorage.hdLang||navigator.language.slice(0,2)}catch(e){}if(!L[lang])lang='en';
 const words=()=>L[lang][1].split('|');
-const fix=n=>{let r=seen.get(n);if(!r||n.nodeValue!==r.out)r={src:n.nodeValue};
+const fix=n=>{if(n.parentElement&&n.parentElement.closest('[data-i18n-skip]'))return;let r=seen.get(n);if(!r||n.nodeValue!==r.out)r={src:n.nodeValue};
  const m=r.src.trim().match(/^(.*?)(\s*→)?$/s),i=K.indexOf(m[1].replace(/\s+/g,' ').toLowerCase());if(i<0)return;
- r.out=words()[i]+(m[2]||'');seen.set(n,r);if(n.nodeValue!==r.out)n.nodeValue=r.out};
+ r.out=words()[i===10?20:i]+(m[2]||'');seen.set(n,r);if(n.nodeValue!==r.out)n.nodeValue=r.out};
 const walk=x=>{if(x.nodeType==3)return fix(x);const w=document.createTreeWalker(x,4);for(let n;n=w.nextNode();)fix(n)};
 const apply=()=>{document.documentElement.lang=lang;walk(document.body);const h=document.getElementById('help'),w=words();h.dir=lang=='ar'?'rtl':'ltr';
  h.innerHTML=keys.map((k,i)=>`<div class="key-row"><kbd dir="ltr">${k}</kbd><span>${w[10+i]}</span></div>`).join('')+'<div dir="ltr" lang="en">B TV cameras · G town · T time jump · J timelapse · U HUD<br>F wet road · X reflections<br>Drag to look · scroll to zoom</div>'};
