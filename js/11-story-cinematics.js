@@ -420,6 +420,31 @@
     $('hd-wl-cont')?.addEventListener('click', () => { modalPanel.hidden = true; afterConv(); });
   });
 
+  window.addEventListener('hd:practice-complete', (ev) => {
+    const { mode = 'circuit', place = 1, elapsed = 0, drift = 0, best = 0, totalCars = 12 } = ev.detail || {};
+    const fmtT = (t) => `${(t / 60 | 0)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+    const modeLabel = mode === 'drift' ? 'DRIFT TEST' : mode === 'time' ? 'TIME ATTACK' : 'CIRCUIT RACE';
+    const card = $('hd-modal-card');
+    card.innerHTML = `
+      <div class="hd-modal-head"><h2>${modeLabel} COMPLETE</h2><small>${window.CAR?.name?.toUpperCase() || 'DECCAN RIDGE'}</small></div>
+      <div class="hd-wl-meta">
+        <div><small>POSITION</small><b>${mode === 'circuit' ? `P${place} / ${totalCars}` : 'SOLO'}</b></div>
+        <div><small>TOTAL TIME</small><b>${fmtT(elapsed)}</b></div>
+        <div><small>DRIFT SCORE</small><b>${drift} PTS</b></div>
+        <div><small>BEST LAP</small><b>${best > 0 ? fmtT(best) : '--:--.-'}</b></div>
+      </div>
+      <div class="hd-modal-actions">
+        <button type="button" class="hd-modal-sec" id="hd-pr-menu">MAIN MENU</button>
+        <button type="button" class="hd-modal-sec" id="hd-pr-garage">GARAGE</button>
+        <button type="button" class="hd-mm-btn primary" id="hd-pr-again"><span>RACE AGAIN</span><small>GRID →</small></button>
+      </div>
+    `;
+    modalPanel.hidden = false;
+    $('hd-pr-menu')?.addEventListener('click', () => { modalPanel.hidden = true; showMenu(); });
+    $('hd-pr-garage')?.addEventListener('click', () => { modalPanel.hidden = true; window.HD_GARAGE?.openForPractice(); });
+    $('hd-pr-again')?.addEventListener('click', () => { modalPanel.hidden = true; window.HD_RACE?.startPractice(mode); });
+  });
+
   function openSettings() {
     const card = $('hd-modal-card');
     const o = window.HD_CINEDETAIL?.opt || {};
