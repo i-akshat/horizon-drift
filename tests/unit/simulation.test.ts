@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createFourCornerBrakes, stepBrakes } from '../../src/game/simulation/brakes';
 import { computeDriftPoints, computeTireGripFactor } from '../../src/game/simulation/drift';
 import { gameBus } from '../../src/core/events/bus';
+import { DEFAULT_SETTINGS, parseBestLap, parseSettings } from '../../src/platform/storage';
 
 describe('4-corner brake thermal & fault simulation', () => {
   it('heats front brakes faster than rear under braking and computes fade above 310C', () => {
@@ -67,5 +68,25 @@ describe('Typed event bus & brake cooling', () => {
     off();
     gameBus.emit('RACE_PAUSED', { paused: true });
     expect(count).toBe(1);
+  });
+});
+
+describe('Persisted storage validation', () => {
+  it('handles corrupt JSON and clamps out-of-range settings', () => {
+    expect(parseSettings('{bad json')).toEqual(DEFAULT_SETTINGS);
+    expect(parseSettings(JSON.stringify({ masterVolume: 5, musicVolume: -2, quality: 'ultra', cameraShake: 99, reducedMotion: 1 }))).toEqual({
+      masterVolume: 1,
+      musicVolume: 0,
+      quality: 'high',
+      cameraShake: 1.5,
+      reducedMotion: true
+    });
+  });
+
+  it('validates best lap times safely', () => {
+    expect(parseBestLap(null)).toBe(0);
+    expect(parseBestLap('-5')).toBe(0);
+    expect(parseBestLap('NaN')).toBe(0);
+    expect(parseBestLap('74.25')).toBeCloseTo(74.25);
   });
 });
