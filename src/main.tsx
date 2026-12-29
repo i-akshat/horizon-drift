@@ -7,6 +7,7 @@ import { App } from './app/App';
 import { gameBus } from './core/events/bus';
 import { createFourCornerBrakes, stepBrakes } from './game/simulation/brakes';
 import { computeDriftPoints, computeTireGripFactor } from './game/simulation/drift';
+import { parseBestLap, parseSettings, sanitizeQualityTier } from './platform/storage';
 
 declare const __APP_VERSION__: string;
 
@@ -21,6 +22,11 @@ declare global {
       computeDriftPoints: typeof computeDriftPoints;
       computeTireGripFactor: typeof computeTireGripFactor;
     };
+    HD_STORAGE: {
+      parseBestLap: typeof parseBestLap;
+      parseSettings: typeof parseSettings;
+      sanitizeQualityTier: typeof sanitizeQualityTier;
+    };
   }
 }
 
@@ -33,6 +39,11 @@ window.HD_SIM = {
   stepBrakes,
   computeDriftPoints,
   computeTireGripFactor
+};
+window.HD_STORAGE = {
+  parseBestLap,
+  parseSettings,
+  sanitizeQualityTier
 };
 
 const ENGINE_SCRIPTS = [

@@ -12,7 +12,7 @@ for(const n of document.querySelectorAll('[data-k]')){n.onpointerdown=()=>key(n.
 let place=1,pos=new V(),yaw=0,camYaw=0,camFov=65,vel=new V(),steer=0,next=0,start=0,drift=0,best=0,tireTemp=24,brakeTemp=24,frontLeftBrakeFailed=false;
 const brakes=window.HD_SIM.createFourCornerBrakes();
 function resetBrakes(keepFault=false){for(const k of['fl','fr','rl','rr']){brakes[k].temp=24;brakes[k].wear=0;brakes[k].fade=0;brakes[k].pressure=1;if(!keepFault)brakes[k].fault=false;}if(!keepFault)frontLeftBrakeFailed=false;brakeTemp=24;}
-try{best=+localStorage.getItem('hd-best')||0}catch(_){}
+try{best=window.HD_STORAGE.parseBestLap(localStorage.getItem('hd-best'))}catch(_){}
 let pS=0,pY=0,pit=0,pv=0,rol=0,rv=0;
 function reset(){let k=0,m=1e9;pts.forEach((p,i)=>{const d=p.distanceToSquared(pos);if(d<m){m=d;k=i}});pos.copy(pts[k]);const n=pts[(k+2)%600];yaw=Math.atan2(n.x-pos.x,n.z-pos.z);vel.set(0,0,0);steer=0;pS=0;pY=yaw;pit=pv=rol=rv=0;body.rotation.set(0,0,0)}
 pos.copy(pts[10]);reset();camYaw=yaw;cam.position.copy(pos).add(new V(0,3.8,-10));
