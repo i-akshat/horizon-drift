@@ -1,8 +1,5 @@
 /* Horizon Drift — Unified Industrial Motorsport Editorial UI System */
 
-/* The HTML hidden attribute must always win over ID/class display rules (e.g. #story-intro, #hd-landing-hero, dossier tabs). */
-[hidden]{display:none!important}
-
 :is(.hd-mm-btn,.gbtn,.hd-land-enter,.hd-land-secondary,#practice-start,#mission-start,#mission-stop,#story-start,#free-drive,#audio-toggle,#hd-music-btn,#hd-to-menu,#hd-cine-skip,.garage-close,.hd-modal-close,.hd-modal-sec,.hd-modal-danger){
   border-radius:10px!important;
   border:1px solid #ffffff26!important;
@@ -22,11 +19,12 @@
   box-shadow:0 10px 28px #e03c2259,inset 0 1px #ffffff38;
 }
 .hd-mm-btn.danger,.hd-modal-danger{
-  background:linear-gradient(180deg,#44161be8,#270c10f2)!important;
-  border-color:#f43f5e55!important;
-  color:#ffd8de!important;
+  background:linear-gradient(180deg,#591c24f0,#330f14f7)!important;
+  border-color:#fb718577!important;
+  color:#ffe4e8!important;
   box-shadow:0 6px 18px #00000066;
 }
+.hd-mm-btn.danger small{color:#fda4af!important}
 .hd-mm-btn{margin-block:3px}
 @media(hover:hover){
   button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.12)}
@@ -82,11 +80,22 @@ button:focus-visible,#hd-lang:focus-visible,input:focus-visible,select:focus-vis
 
 /* Main Menu Utility Row */
 .hd-mm-util-row{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:440px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:480px;
 }
-.hd-mm-btn.util{flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 10px!important;font-size:10.5px!important;letter-spacing:.02em!important;gap:2px;min-height:48px}
-.hd-mm-btn.util span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.hd-mm-btn.util small{font-size:9px!important;letter-spacing:.1em!important;opacity:.68!important}
+.hd-mm-btn.util{padding:10px 12px!important;font-size:11px!important;gap:6px;min-height:42px;margin:0!important;white-space:nowrap}
+@media(max-width:600px){
+  .hd-mm-util-row{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;gap:6px}
+  #hd-menu-shell{padding:14px!important;gap:10px!important}
+  .hd-mm-top{flex-wrap:wrap;gap:6px}
+  .hd-mm-logo{max-height:36px!important;width:auto!important;margin-bottom:4px!important}
+  .hd-mm-title{font-size:clamp(28px,8vw,40px)!important;margin:2px 0 6px!important}
+  .hd-mm-sub{font-size:12px!important;margin-bottom:8px!important}
+  .hd-mm-sectors{gap:4px;margin:4px 0}
+  .hd-mm-sectors [data-sector]{padding:5px 7px;font-size:10px}
+  .hd-mm-btn{min-height:40px;padding:8px 12px!important}
+  .hd-mm-foot{gap:8px;flex-wrap:wrap}
+  .hd-land-top{flex-wrap:wrap;gap:6px}
+}
 .hd-mm-nav .hd-mm-btn{letter-spacing:.04em!important}
 .hd-mm-nav [data-hd-action="practice"]{border-color:#ff7a4588!important;border-width:1.5px!important}
 .hd-spec-orbit{
@@ -138,26 +147,11 @@ button:focus-visible,#hd-lang:focus-visible,input:focus-visible,select:focus-vis
 
 /* Animations & Motion Safety */
 @keyframes hd-rise{from{opacity:0;transform:translateY(14px)}}
-@keyframes hd-fade{from{opacity:0}}
 .story-panel>*,.mission-panel>*{animation:hd-rise .45s ease both}
 :is(.story-panel,.mission-panel)>:nth-child(2){animation-delay:.06s}
 :is(.story-panel,.mission-panel)>:nth-child(3){animation-delay:.12s}
 :is(.story-panel,.mission-panel)>:nth-child(n+4){animation-delay:.18s}
-/* Landing / menu / cutscene entrances use wall-clock CSS keyframes (never a frame-loop tween),
-   so text is visible within a fixed time even on very slow GPUs. */
-.hd-land-eyebrow,.hd-land-title,.hd-land-copy,.hd-land-cta-row{animation:hd-rise .55s cubic-bezier(.2,.8,.2,1) backwards}
-.hd-land-title{animation-delay:.06s}.hd-land-copy{animation-delay:.12s}.hd-land-cta-row{animation-delay:.18s}
-.hd-mm-kicker,.hd-mm-title,.hd-mm-sub,.hd-mm-nav .hd-mm-btn{animation:hd-fade .42s ease backwards}
-.hd-mm-title{animation-delay:.04s}.hd-mm-sub{animation-delay:.08s}.hd-mm-nav .hd-mm-btn:nth-child(1){animation-delay:.1s}.hd-mm-nav .hd-mm-btn:nth-child(2){animation-delay:.13s}.hd-mm-nav .hd-mm-btn:nth-child(3){animation-delay:.16s}
-#hd-cutscene .hd-cine-line{animation:hd-fade .3s ease}
-@media(prefers-reduced-motion:reduce){
-  button{transition:none}
-  button:hover{transform:none}
-  .story-panel>*,.mission-panel>*,
-  .hd-land-eyebrow,.hd-land-title,.hd-land-copy,.hd-land-cta-row,
-  .hd-mm-kicker,.hd-mm-title,.hd-mm-sub,.hd-mm-nav .hd-mm-btn,
-  #hd-cutscene .hd-cine-line{animation:none}
-}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:hover{transform:none}.story-panel>*,.mission-panel>*{animation:none}}
 body.hd-reduced-motion *{animation:none!important;transition:none!important}
 
 /* Responsive Laptop Fit (no clipped buttons) */
@@ -220,15 +214,12 @@ body.hd-reduced-motion *{animation:none!important;transition:none!important}
   min-height:36px!important;padding:6px 12px!important;
   font:700 11px 'Space Grotesk',sans-serif!important;letter-spacing:.1em!important;
 }
-#audio-toggle{right:296px!important}
-#hd-music-btn{right:392px!important}
+#audio-toggle{right:268px!important}
+#hd-music-btn{right:374px!important}
 
-/* Controls card & Language selector */
+/* Controls card (English-only per spec Section 39) */
 #help .key-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:2px 0}
 #help kbd{font:600 11px ui-monospace,monospace;background:#ffffff1a;border:1px solid #ffffff30;border-bottom-width:2px;border-radius:5px;padding:2px 6px;white-space:nowrap}
-#hd-lang{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9999;background:#121821e6;color:#fff;border:1px solid #ffffff38;border-radius:999px;padding:7px 14px;font:600 13px system-ui,sans-serif}
-html:is([lang=hi],[lang=mr],[lang=bn],[lang=ta],[lang=te],[lang=ar]) :is(button,button *,#help *){letter-spacing:normal!important}
-body:not(:has(#hd-menu-shell:not([hidden]))) #hd-lang{display:none}
 #help{left:auto!important;right:12px!important;top:12px!important;width:min(280px,46vw);display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:8px 10px!important;background:#0c121ae0;border:1px solid #ffffff1f;border-radius:10px;font-size:11px!important;line-height:1.3!important;text-align:start!important}
 #help .key-row{justify-content:flex-start;gap:6px;padding:0;min-width:0}
 #help kbd{font-size:11px;padding:1px 5px}

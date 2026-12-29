@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { createFourCornerBrakes, stepBrakes } from '../../src/game/simulation/brakes';
+import { computeDriftPoints, computeTireGripFactor } from '../../src/game/simulation/drift';
+import { gameBus } from '../../src/core/events/bus';
+
+describe('4-corner brake thermal & fault simulation', () => {
+  it('heats front brakes faster than rear under braking and computes fade above 310C', () => {
+    const brakes = createFourCornerBrakes();
+    for (let i = 0; i < 3600; i++) {
+      stepBrakes(brakes, {
+        dt: 1 / 60,
+        speed: 160,
+        lateralVel: -10,
+        braking: true,
+        wet: false,
+        rain: 0
+      });
+    }
+    expect(brakes.fl.temp).toBeGreaterThan(brakes.rl.temp);
+    expect(brakes.fl.temp).toBeGreaterThan(310);
+    expect(brakes.fl.fade).toBeGreaterThan(0);
+    expect(brakes.fl.wear).toBeGreaterThan(0);
+  });
+
+  it('reduces front-left pressure and total efficiency when FL fault is active', () => {
+    const nominal = createFourCornerBrakes();
+    const faulted = createFourCornerBrakes();
+    const rNom = stepBrakes(nominal, { dt: 1 / 60, speed: 50, lateralVel: 0, braking: true, wet: false, rain: 0, frontLeftFault: false });
+    const rFlt = stepBrakes(faulted, { dt: 1 / 60, speed: 50, lateralVel: 0, braking: true, wet: false, rain: 0, frontLeftFault: true });
+    expect(faulted.fl.fault).toBe(true);
+    expect(faulted.fl.pressure).toBeCloseTo(0.28);
+    expect(rFlt.totalEfficiency).toBeLessThan(rNom.totalEfficiency);
+  });
+});
+
+describe('Drift & tyre grip calculations', () => {
+  it('awards drift points only above lateral and forward speed thresholds', () => {
+    expect(computeDriftPoints(2, 20, 0.1)).toBe(0);
+    expect(computeDriftPoints(8, 25, 0.1)).toBeCloseTo(4);
+  });
+
+  it('penalizes cold and overheated tyres within [0.62, 1]', () => {
+    expect(computeTireGripFactor(85)).toBe(1);
+    expect(computeTireGripFactor(24)).toBeLessThan(1);
+    expect(computeTireGripFactor(140)).toBeLessThan(1);
+    expect(computeTireGripFactor(0)).toBeGreaterThanOrEqual(0.62);
+  });
+});
+
+describe('Typed event bus', () => {
+  it('delivers and unsubscribes typed events cleanly', () => {
+    let count = 0;
+    const off = gameBus.on('RACE_PAUSED', (p) => {
+      if (p.paused) count++;
+    });
+    gameBus.emit('RACE_PAUSED', { paused: true });
+    off();
+    gameBus.emit('RACE_PAUSED', { paused: true });
+    expect(count).toBe(1);
+  });
+});

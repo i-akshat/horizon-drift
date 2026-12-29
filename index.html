@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Horizon Drift — The Factory's Final Lap</title>
-<meta name="description" content="Race Project Kestrel through a changing mountain circuit before Vanguard Plant 4 closes. A story-driven browser racing game.">
-<meta property="og:title" content="Horizon Drift — The Factory's Final Lap">
-<meta property="og:description" content="One Kestrel run before Plant 4 closes at six. Five races, one fault, the whole truth.">
+<html lang="en"><head><meta charset="utf-8"><title>Horizon Drift</title>
+<meta name="description" content="Race 46 cars across Deccan Ridge's mountain circuit with dynamic weather, day-to-night lighting, and 4-wheel brake telemetry.">
+<meta property="og:title" content="Horizon Drift">
+<meta property="og:description" content="Mountain circuit racing on Deccan Ridge with 46 cars, dynamic weather, and 4-wheel brake telemetry.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://horizon-drift.akshatverma.workers.dev/assets/brand/poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,38 +21,7 @@
 <button id="audio-toggle" type="button" aria-label="Toggle game audio" aria-pressed="false">AUDIO ON</button>
 <div id="hud-mode" role="status" aria-live="polite"></div>
 <div id="story-toast" aria-live="polite"></div>
-<section id="mission-board" role="dialog" aria-modal="true" aria-labelledby="mission-title" hidden>
-  <div class="mission-panel"><div class="mission-kicker">VANGUARD PLANT 4 <span id="mission-clock">BAY 7 / PRE-RACE</span></div><p id="mission-index">CAMPAIGN BRIEFING · 01 / 05</p><ol class="mission-progress" aria-label="Five mission campaign"><li>LAST SHIFT</li><li>BENCHMARK</li><li>WARNING</li><li>QUARRY</li><li>GANTRY</li></ol><div class="mission-route"><canvas id="mission-route-map" width="480" height="100" aria-label="Map of this campaign race leg"></canvas><div><b id="route-place">DECCAN RIDGE</b><span id="route-detail">FULL CIRCUIT · 1 LAP</span></div></div><h2 id="mission-title"></h2><p id="mission-copy"></p><div class="mission-inspection"><b id="inspection-label">PRE-RACE CHECK</b><span id="inspection-note">PROJECT KESTREL #04 · HYBRID PROTOTYPE · BAY 7 REPAIRS LOGGED</span></div><blockquote id="mission-radio"></blockquote><div class="mission-actions"><button id="mission-start" type="button">START RACE 01 →</button><button id="mission-stop" type="button" hidden>FILE FAULT &amp; END CAMPAIGN</button></div></div>
-</section>
-<section id="story-intro" role="dialog" aria-modal="true" aria-labelledby="story-title">
-  <div class="story-panel">
-    <div class="story-kicker"><span>VANGUARD PLANT 4</span><span>4:15 PM / BAY 7</span></div>
-    <div class="story-rule"></div>
-    <p class="story-overline"><span>A LAST-LAP STORY</span><span>5 LINKED SECTORS</span></p>
-    <h1 id="story-title">THE FACTORY’S<br><em>FINAL LAP</em></h1>
-    <p class="story-lede">Plant 4 closes at six. One Kestrel run can put 450 workers in the buyer’s safety review. It cannot promise their jobs back.</p>
-    <div class="story-note"><span>450</span><span>workers · one homologation record · five continuous sectors</span></div>
-    <blockquote>“Scrap steel’s tougher than their spreadsheets.”<cite>Raghav · Bay 7</cite></blockquote>
-    <div class="story-actions"><button id="story-start" type="button">START THE STORY <span>→</span></button><button id="free-drive" type="button">PRACTICE RUN <small>· 46 CARS</small></button></div>
-    <div class="story-foot"><span>STORY: KESTREL #04 · PRACTICE: 46-CAR GARAGE (Q)</span><span>W A S D / ARROWS TO DRIVE</span></div>
-  </div>
-</section>
 <div id="pad"><div><button data-k="a">Left</button><button data-k="d">Right</button><button data-k="t">Time</button><button data-k="u">HUD</button></div><div><button data-k="shift">Boost</button><button data-k=" ">Drift</button><button data-k="s">Brake</button><button data-k="w">Gas</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="js/01-core.js"></script>
-<script src="js/02-road-trees.js"></script>
-<script src="js/03-car.js"></script>
-<script src="js/04-sky-water-post.js"></script>
-<script src="js/05-driving-race.js"></script>
-<script src="js/06-world-and-life.js"></script>
-<script src="js/07-garage.js"></script>
-<script src="js/08-engine-smoke.js"></script>
-<script src="js/09-story-audio.js"></script>
-<script src="js/10-cinematic-detail.js"></script>
-<script src="js/11-story-cinematics.js"></script>
-<script src="js/12-glsl-fx.js"></script>
-<script src="js/13-dynamic-hud.js"></script>
-<script src="js/15-trackside.js"></script>
-<script src="js/14-i18n.js"></script>
+<div id="hd-react-root"></div>
+<script type="module" src="/src/main.tsx"></script>
 </body></html>

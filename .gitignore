@@ -1,5 +1,8 @@
 .wrangler/
 node_modules/
+dist/
+release/
+dummy-non-existing-folder/
 
 # Hide internal development, planning, audit, and reference notes from public repo
 docs/

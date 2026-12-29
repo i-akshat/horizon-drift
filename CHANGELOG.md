@@ -1,15 +1,11 @@
 # CHANGELOG
 
-## v1.19.0 (2026-12-29)
-- **Hidden-state regression fixed:** `[hidden]` now always hides (`display:none!important` in `css/polish.css`). This removes the legacy story-intro ghosting behind the landing page and main menu, fixes the Evidence Locker tab showing the crew roster at the same time, and stops the title screen from being painted behind the main menu.
-- **Build label:** Landing and Credits now render a single build constant that matches `package.json` (`v1.19.0`).
-- **Garage close flow:** Closing the garage (×, Esc or Q) without starting a run now returns to the main menu instead of leaving an empty "Race Paused" overlay on screen.
-- **Practice restarts:** Starting or restarting Circuit / Time Attack / Drift Test now always places the car on the grid with a clean camera and rivals, and the restart prompt keeps the event type you were driving.
-- **Mission board focus fix:** Closing the mission board (starting a race, or the next briefing) now releases keyboard focus and the board no longer swallows key events while hidden. Previously the first key press after clicking **Start race** was lost (W did not register, P did not pause).
-- **Leaving a run:** Returning to the main menu from the pause overlay, or exiting to the title / Shift Ended screens, now ends the active run cleanly (`HD_RACE_ACTIVE`, garage lock and audio pause state are reset) instead of keeping the old run flagged as active.
-- **HUD spacing:** The Music / Audio buttons no longer overlap the bottom-right tachometer panel (8 px gap at 1440×900).
-- **Pause overlay labels:** Authored uppercase pause labels are preserved (`EXIT GAME`), and the debrief cutscene title keeps its placement/result suffix on every beat.
-- **Repo verification:** `tools/verify_repo.js` now checks the global `[hidden]` rule, build-label/package version sync, and i18n table shape.
+## v1.19.0 (2026-12-30)
+- **Vite, React 18 & TypeScript Foundation:** Replaced CDN Three.js/GSAP dependencies with a reproducible Vite + TypeScript + React 18 build outputting to `dist/` (`wrangler.jsonc` updated to `./dist`).
+- **R3F + Drei Studio Pilot & Design System:** Added `AGENTS.md`, `DESIGN.md`, `src/ui/design-system/tokens.css`, typed event bus (`src/core/events/bus.ts`), and an isolated R3F + Drei 3D vehicle showcase (`R3F STUDIO` in Garage).
+- **Focused Horizon Drift Identity & English-Only Scope:** Removed Vanguard Plant 4, Project Kestrel #04, "The Factory's Final Lap", and the multilingual `#hd-lang` selector; centered the experience on Deccan Ridge circuit racing, the 46-car garage (`Q`), Circuit / Time Attack / Drift Test modes, dynamic weather/time, and 4-wheel brake telemetry.
+- **P0/P1 Stability & UI Fixes:** Fixed `pS` TDZ crash in `js/05-driving-race.js`, `#story-intro` double-overlay & HUD bleed-through, `#hud-mode` toast overlap, `RPM`/`NOS` label clipping, `Q` shortcut on Main Menu, and mobile 2-column utility button alignment.
+- **Automated Verification:** Added Vitest unit tests (`tests/unit/simulation.test.ts`), Python asset validator (`scripts/validate_assets.py`), and expanded `tools/verify_repo.js`.
 
 ## v1.18.2 (2026-12-28)
 - **Unified Presentation & Menu Authority:** Removed duplicate menu/settings/camera controllers so one authoritative system drives the Landing Hero, Main Menu, Cutscenes, Modals, and Pause Overlay.

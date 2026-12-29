@@ -1,0 +1,76 @@
+:root {
+  --hd-surface-world: #05080d;
+  --hd-surface-panel: rgba(11, 17, 25, 0.92);
+  --hd-surface-elevated: rgba(21, 31, 44, 0.95);
+  --hd-text-primary: #f4f1ea;
+  --hd-text-secondary: #b8c7d4;
+  --hd-text-muted: #8ea1b2;
+  --hd-accent-primary: #ff5733;
+  --hd-accent-amber: #f3b56c;
+  --hd-accent-cyan: #38bdf8;
+  --hd-state-danger: #ef4444;
+  --hd-state-ok: #34d399;
+  --hd-focus-ring: 3px solid #ffd08a;
+}
+
+.hd-r3f-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(4, 7, 12, 0.88);
+  backdrop-filter: blur(12px);
+}
+
+.hd-r3f-card {
+  width: min(880px, 100%);
+  height: min(560px, 86vh);
+  display: flex;
+  flex-direction: column;
+  background: var(--hd-surface-panel);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 3px solid var(--hd-accent-primary);
+  border-radius: 14px;
+  overflow: hidden;
+  color: var(--hd-text-primary);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+
+.hd-r3f-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hd-r3f-head h3 {
+  margin: 0;
+  font-family: "Saira Condensed", sans-serif;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+}
+
+.hd-r3f-head small {
+  color: var(--hd-accent-amber);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+}
+
+.hd-r3f-canvas {
+  flex: 1;
+  min-height: 0;
+}
+
+.hd-r3f-close {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #1a2430;
+  color: var(--hd-text-primary);
+  font-weight: 700;
+  cursor: pointer;
+}

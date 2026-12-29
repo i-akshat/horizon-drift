@@ -1,0 +1,39 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
+import react from '@vitejs/plugin-react';
+
+function copyStaticDirs(dirs: string[]): Plugin {
+  let outDir = 'dist';
+  let rootDir = process.cwd();
+  return {
+    name: 'hd-copy-static-dirs',
+    configResolved(cfg) {
+      outDir = cfg.build.outDir;
+      rootDir = cfg.root;
+    },
+    closeBundle() {
+      const targetRoot = path.resolve(rootDir, outDir);
+      for (const dir of dirs) {
+        const src = path.resolve(rootDir, dir);
+        const dest = path.resolve(targetRoot, dir);
+        if (fs.existsSync(src)) {
+          fs.cpSync(src, dest, { recursive: true, force: true });
+        }
+      }
+    }
+  };
+}
+
+export default defineConfig({
+  plugins: [react(), copyStaticDirs(['js', 'css', 'assets', 'sounds'])],
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    chunkSizeWarningLimit: 900
+  },
+  server: {
+    port: 5173,
+    strictPort: false
+  }
+});

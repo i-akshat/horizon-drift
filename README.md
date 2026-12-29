@@ -1,4 +1,4 @@
-# Horizon Drift — The Factory’s Final Lap
+# Horizon Drift
 
 A story-driven 3D browser racing game built with **Three.js `r147`**, **GSAP `3.12.5`**, and custom **GLSL** shaders.
 
@@ -8,10 +8,9 @@ A story-driven 3D browser racing game built with **Three.js `r147`**, **GSAP `3.
 
 ## Features
 
-- **Story Campaign (*The Last Signal*):** Five uninterrupted one-lap sectors around Deccan Ridge between **4:15 PM** and **6:00 PM** before Vanguard Plant 4 closes. Drive **Project Kestrel #04**, uncover the front-left brake discrepancy through post-race 3D cutscenes, inspect the **Case File** (Crew Roster & Evidence Locker), and make the final call at Emergency Bay 4.
-- **Practice & 46-Car Garage:** Open the searchable 46-car garage (`Q`) and race **Circuit** (3 laps with traffic), **Time Attack** (1 solo lap), or **Drift Test** (1 solo lap).
+- **46-Car Garage & Race Modes:** Open the searchable 46-car garage (`Q`) and race **Circuit** (3 laps with traffic), **Time Attack** (1 solo lap), or **Drift Test** (1 solo lap).
 - **Custom 3D & GLSL Pipeline:** Hydraulic-eroded terrain with 4-level geometry clipmaps, Rayleigh/Mie atmospheric sky, planar-reflected water, volumetric fog, ACES filmic tone mapping, 4-wheel brake thermal/wear simulation, and sampled Web Audio engine loops.
-- **15 UI Languages:** Built-in language selector for English, Hindi, Marathi, Bengali, Tamil, Telugu, Spanish, French, German, Portuguese, Russian, Japanese, Chinese, Korean, and Arabic.
+- **English-Only Interface:** Clean English UI, telemetry, radio transcripts, and control reference.
 
 ---
 

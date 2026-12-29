@@ -1,6 +1,8 @@
 const T=THREE,V=T.Vector3,$=i=>document.getElementById(i);
 const R=new T.WebGLRenderer({powerPreference:'high-performance'});
 R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(R.domElement);
+R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();console.warn('[HD] WebGL context lost')});
+R.domElement.addEventListener('webglcontextrestored',()=>{console.info('[HD] WebGL context restored');if(typeof size==='function')size()});
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(65,1,.5,2000),U={time:{value:0},sunC:{value:new T.Color()},sunV:{value:new V()},sunD:{value:new V()}};
 
 // procedural noise

@@ -53,12 +53,12 @@ function musicTick(){
  if(tv==0&&music.volume<.02&&!music.paused)music.pause();
 }
 
-/* ---------- visible detailing: Plant 4 sign, Bay 7, chimneys+smoke, flags, decals, brake boards ---------- */
+/* ---------- visible detailing: track gantry, chimneys+smoke, flags, decals, brake boards ---------- */
 let smokePuffs=[];
 try{
  const signTex=paintTex(1024,160,g=>{g.fillStyle='#14181d';g.fillRect(0,0,1024,160);g.fillStyle='#d71920';g.fillRect(0,132,1024,10);
-  g.fillStyle='#e8e9ea';g.font='700 60px sans-serif';g.textAlign='center';g.fillText('VANGUARD MOTORS — PLANT 4',512,72);
-  g.fillStyle='#9aa3ad';g.font='28px sans-serif';g.fillText('PROJECT KESTREL · FINAL EVALUATION',512,112)});
+  g.fillStyle='#e8e9ea';g.font='700 60px sans-serif';g.textAlign='center';g.fillText('HORIZON DRIFT — DECCAN RIDGE',512,72);
+  g.fillStyle='#9aa3ad';g.font='28px sans-serif';g.fillText('MOUNTAIN CIRCUIT · TIME & WEATHER TRIAL',512,112)});
  const sx=TX-92,sy=height(sx,TZ);
  const sign=new T.Mesh(new T.PlaneGeometry(30,4.7),new T.MeshStandardMaterial({map:signTex,roughness:.7,metalness:.3,side:2}));
  sign.position.set(sx,sy+7.5,TZ);sign.rotation.y=-Math.PI/2;scene.add(sign);
@@ -74,7 +74,7 @@ try{
   for(let i=0;i<14;i++){const s=new T.Sprite(new T.SpriteMaterial({map:puffTex,transparent:true,opacity:0,depthWrite:false,color:0xbfc5cb}));
    s.userData={x:cx,y:cy+h,z:cz,ph:i/14,ci};scene.add(s);smokePuffs.push(s)}
  });
- // Bay 7 work area by the start gantry
+ // Trackside service bay by the start gantry
  const p0=pts[16],n0=pts[17],d0=n0.clone().sub(p0).normalize(),bx=p0.x+d0.z*15,bz=p0.z-d0.x*15;
  const grp=new T.Group();grp.position.set(bx,height(bx,bz),bz);grp.rotation.y=Math.atan2(d0.x,d0.z);scene.add(grp);
  const steel=std(0x394048,.7,.45),redM=std(0x8c161a,.4,.5),darkM=std(0x17191c,.5,.6);
@@ -91,7 +91,7 @@ try{
  [[16,0,9.3],[16,-8,7.4],[16,8,7.4]].forEach(([k,off,y])=>{const p=pts[k],n=pts[(k+1)%600],d=n.clone().sub(p).normalize();
   const f=new T.Mesh(new T.PlaneGeometry(6,1.15,20,4),flagMat);f.position.set(p.x+d.z*off,p.y+y,p.z-d.x*off);f.rotation.y=Math.atan2(d.x,d.z);scene.add(f)});
 }catch(err){console.warn('[HD] Plant4/Bay7 dressing skipped',err)}
-try{ // Kestrel #04 roundels + centre stripe decals (children of body, scale with garage picks)
+try{ // Car number roundels + centre stripe decals (children of body, scale with garage picks)
  const roundel=paintTex(256,256,g=>{g.clearRect(0,0,256,256);g.beginPath();g.arc(128,128,112,0,7);g.fillStyle='#e8e9ea';g.fill();
   g.lineWidth=10;g.strokeStyle='#14181d';g.stroke();g.fillStyle='#14181d';g.font='italic 800 118px sans-serif';g.textAlign='center';g.fillText('04',128,168)});
  roundel.encoding=T.sRGBEncoding;
@@ -211,7 +211,7 @@ function applyCarIdentity(c){
   hubMats.forEach(m=>{m.color.copy(col).lerp(new T.Color(0xffffff),.25)});
   body.position.y=((h%100)/100-.4)*.07;
   let num=null;try{const bs=[...document.querySelectorAll('#garage .list button')];const bi=bs.findIndex(b=>b.classList.contains('on'));if(bi>=0)num=String(bi+1).padStart(2,'0')}catch(_){}
-  redrawRoundel(/kestrel/i.test(nm)?'04':(num||String(h%46+1).padStart(2,'0')));
+  redrawRoundel(num||String(h%46+1).padStart(2,'0'));
  }catch(_){}
 }
 addEventListener('hd:car-change',e=>{enforceSingleBody();applyCarIdentity(e.detail||window.CAR)});
