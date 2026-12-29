@@ -91,11 +91,11 @@ const step=M(box(3,1,12),std(0x777d85,.2,.8),80),roof=M(box(11,.25,12.5),std(0xb
 sit=M(box(.48,.62,.36),new T.MeshStandardMaterial({color:0xffffff,map:jacketTex,bumpMap:jacketBump,bumpScale:.01,roughness:.8}),900),
 sh=M(new T.SphereGeometry(.17,12,8),new T.MeshStandardMaterial({color:0xffffff,map:faceTex,roughness:.65}),900),
 shair=M(new T.SphereGeometry(.182,10,6,0,6.283,0,1.6),new T.MeshStandardMaterial({color:0xffffff,map:hairTex,roughness:.88}),900);
-const lamps=M(box(.3,.15,11),glow(5,4.6,3.8),8,false);
+const lamps=M(box(.3,.15,11),glow(5,4.6,3.8),8,false),ledFascia=M(box(.14,.14,12.2),glow(3.8,.16,.18),20,false);
 [6,18,30,42].forEach((k,j)=>{const sd=j&1?1:-1,{p,yaw}=side(k,sd*21),q=qy(yaw),o=new V(sd*Math.cos(yaw),0,-sd*Math.sin(yaw));
 for(let t=0;t<4;t++){const c=p.clone().addScaledVector(o,t*2.4);add(step,c.clone().setY(p.y+t*.9),q,.8,1+t*.2,1);
 for(let i=0;i<22;i++){const z=(i-10.5)*.52,h=c.clone().add(new V(Math.sin(yaw)*z,t*.9+1+t*.1,Math.cos(yaw)*z));add(sit,h,q,1,1,1,new T.Color(crowdPalette[hash(i+j*40,t+7)*crowdPalette.length|0]));add(sh,h.clone().setY(h.y+.52),q,1,1,1,new T.Color(skinTones[hash(i+j*17,t+3)*skinTones.length|0]));add(shair,h.clone().setY(h.y+.54),q,1,1,1,hsl(.06+hash(i+j*13,t+11)*.08,.55,.06+hash(i,t+19)*.35))}}
-add(roof,p.clone().addScaledVector(o,3.6).setY(p.y+8),q,1,1,1);add(lamps,p.clone().addScaledVector(o,1).setY(p.y+7.7),q,1,1,1);for(const z of[-6,6])add(post,p.clone().addScaledVector(o,8).add(new V(Math.sin(yaw)*z,4,Math.cos(yaw)*z)),q,1,1,1);
+add(roof,p.clone().addScaledVector(o,3.6).setY(p.y+8),q,1,1,1);add(lamps,p.clone().addScaledVector(o,1).setY(p.y+7.7),q,1,1,1);add(ledFascia,p.clone().addScaledVector(o,-1.45).setY(p.y+7.85),q,1,1,1);for(const z of[-6,6])add(post,p.clone().addScaledVector(o,8).add(new V(Math.sin(yaw)*z,4,Math.cos(yaw)*z)),q,1,1,1);
 for(let z=-4;z<=4;z+=4)solids.push([p.x+Math.sin(yaw)*z+o.x*3,p.z+Math.cos(yaw)*z+o.z*3,3.5])});
 // sponsor boards, marker posts, reflectors
 const words=['HORIZON','DRIFT','APEX FUEL','NITRO'],boards=words.map((w,i)=>M(box(.2,1.1,6),new T.MeshStandardMaterial({map:paintTex(384,64,g=>{g.fillStyle=['#0b3d91','#c4161c','#f2a900','#111'][i];g.fillRect(0,0,384,64);g.fillStyle='#fff';g.font='italic bold 40px sans-serif';g.textAlign='center';g.fillText(w,192,46)}),roughness:.5}),40));
