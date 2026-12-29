@@ -570,11 +570,41 @@ body.hd-in-cutscene #hd-drift-banner {
   display:none !important;
 }
 
-/* Fix garage clipping at 800px viewport height */
+/* Widescreen 2-Column Motorsport Showroom (#garage) */
 #garage {
+  left:50% !important;
+  top:50% !important;
+  transform:translate(-50%,-50%) !important;
+  width:min(1040px, calc(100vw - 28px)) !important;
+  height:min(760px, calc(100vh - 28px)) !important;
+  max-height:calc(100vh - 28px) !important;
+  padding:18px 22px 14px !important;
   box-sizing:border-box !important;
-  height:auto !important;
-  max-height:calc(100vh - 32px) !important;
+  border-radius:14px !important;
+}
+.garage-body {
+  display:grid;
+  grid-template-columns:minmax(320px, 430px) minmax(0, 1fr);
+  gap:20px;
+  flex:1;
+  min-height:0;
+  padding-top:10px;
+}
+.garage-left, .garage-right {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+.garage-left .car-card { padding:4px 0 10px; min-height:0; }
+.garage-right .event-select { margin:0 0 10px; }
+.garage-right .list { flex:1; min-height:0; }
+.garage-stage { flex:1 !important; min-height:210px !important; height:auto !important; margin:0 0 10px !important; border-radius:10px; }
+#garage footer { border-top:1px solid rgba(255,255,255,0.1); margin-top:10px; padding-top:10px; }
+@media(max-width:860px){
+  #garage { height:calc(100vh - 20px) !important; width:calc(100vw - 20px) !important; padding:14px 14px 10px !important; overflow-y:auto !important; }
+  .garage-body { grid-template-columns:1fr; gap:12px; overflow:visible; }
+  .garage-stage { min-height:170px !important; flex:0 0 170px !important; }
+  .garage-right .list { max-height:260px; }
 }
 
 /* Cinematic Loading / Landing Curtain (Sequences A-E) */
@@ -945,7 +975,6 @@ body[data-hud="minimal"] #hd-race-pill { display:none !important; }
 
 /* Garage Typography & Stage Polish */
 #garage { font-family:var(--hd-font-ui) !important; }
-.garage-stage { flex:0 0 160px !important; height:160px !important; }
 @media(max-width:600px){
   #hd-race-pill { gap:8px; padding:6px 10px; font-size:11px; }
 }
