@@ -137,7 +137,7 @@
         <h1 class="hd-mm-title">HORIZON <em>DRIFT</em></h1>
         <p class="hd-mm-sub">Pick an event or open the 46-car garage, preview weather and camera angles in real time, and launch straight to the grid.</p>
         <nav class="hd-mm-nav" aria-label="Main Menu">
-          <button class="hd-mm-btn primary" data-hd-action="story"><span id="hd-mm-story-lbl">STORY MODE · WATERLINE</span><small id="hd-mm-story-sub">10 MISSIONS · 5 SECTORS →</small></button>
+          <button class="hd-mm-btn primary" data-hd-action="story"><span id="hd-mm-story-lbl">STORY MODE</span><small id="hd-mm-story-sub">10 MISSIONS · 5 SECTORS →</small></button>
           <button class="hd-mm-btn" data-hd-action="circuit"><span>CIRCUIT RACE</span><small>3 LAPS · 11 RIVALS</small></button>
           <button class="hd-mm-btn" data-hd-action="time"><span>TIME ATTACK</span><small>1 LAP · SOLO CLOCK</small></button>
           <button class="hd-mm-btn" data-hd-action="drift"><span>DRIFT TEST</span><small>1 LAP · ANGLE &amp; SPEED</small></button>
@@ -227,14 +227,14 @@
     const lbl = $('hd-mm-story-lbl'), sub = $('hd-mm-story-sub');
     if (!lbl || !sub) return;
     if (st.completedMissions >= 10) {
-      lbl.textContent = 'STORY MODE · WATERLINE (COMPLETE)';
-      sub.textContent = `ENDING ${st.endingId || 'A'} · REPLAY`;
+      lbl.textContent = 'STORY MODE';
+      sub.textContent = `COMPLETE · ENDING ${st.endingId || 'A'} · REPLAY`;
     } else if (st.completedMissions > 0) {
       const m = window.HD_WATERLINE?.missions?.[st.completedMissions];
-      lbl.textContent = `CONTINUE STORY · ${m ? m.id : 'NEXT'}`;
-      sub.textContent = `${st.completedMissions} / 10 COMPLETE →`;
+      lbl.textContent = 'STORY MODE';
+      sub.textContent = `CONTINUE ${m ? m.id : 'NEXT'} (${st.completedMissions}/10) →`;
     } else {
-      lbl.textContent = 'STORY MODE · WATERLINE';
+      lbl.textContent = 'STORY MODE';
       sub.textContent = '10 MISSIONS · 5 SECTORS →';
     }
   }
