@@ -38,11 +38,10 @@ export default defineConfig({
     chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {
-        manualChunks: {
-          three: ['three'],
-          'react-vendor': ['react', 'react-dom'],
-          'r3f-drei': ['@react-three/fiber', '@react-three/drei'],
-          gsap: ['gsap']
+        manualChunks(id) {
+          if (id.includes('node_modules/three/')) return 'three';
+          if (id.includes('node_modules/gsap/')) return 'gsap';
+          if (id.includes('node_modules/@react-three/') || id.includes('node_modules/react')) return 'r3f-react';
         }
       }
     }
