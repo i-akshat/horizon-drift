@@ -138,7 +138,7 @@ addEventListener('keydown',e=>{if(document.body.classList.contains('gate-open'))
 // Pause only a live run: never over results, menus, cutscenes, the garage or an open dialog.
 function canPause(){return window.HD_RACE_ACTIVE!==false&&!done&&!window.HD_PRESENTATION_ACTIVE?.()&&$('garage')?.hidden!==false&&$('hd-modal-panel')?.hidden!==false}
 function setPause(on){paused=on;msg.textContent=on?'Paused':'';if(au&&window.HD_AUDIO)window.HD_AUDIO.pause(on)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&canPause())setPause(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(typeof K!=='undefined')for(const k in K)K[k]=false;if(!paused&&canPause())setPause(true)}});
 let done='',clock=0,lapT=0,laps=0,off=false,storyStage=-1,campaignMission=-1,missionCleared=false;const fmt=t=>(t/60|0)+':'+(t%60).toFixed(1).padStart(4,'0');
 window.HD_RACE={preparePractice(){resetBrakes(false);tireTemp=24;paused=true;locked=true;count=-1;done='';window.HD_RACE_ACTIVE=false;window.HD_AUDIO?.pause(true)},startPractice(mode='circuit'){raceMode=['circuit','time','drift'].includes(mode)?mode:'circuit';drift=0;tireTemp=24;resetBrakes(false);done='';begin=mine;count=3.99;shown=0;clock=lapT=laps=0;locked=true;paused=false;window.HD_RACE_ACTIVE=true;window.HD_GARAGE?.setRaceActive(true);window.HD_AUDIO?.pause(false)}};
 {const c=document.createElement('canvas');c.width=1024;c.height=256;const g=c.getContext('2d');for(let i=0;i<c.width;i+=64)for(let j=0;j<c.height;j+=32){g.fillStyle=((i/64+j/32)&1)?'#20252b':'#e5e7e6';g.fillRect(i,j,64,32)}

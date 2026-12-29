@@ -47,7 +47,17 @@ describe('Drift & tyre grip calculations', () => {
   });
 });
 
-describe('Typed event bus', () => {
+describe('Typed event bus & brake cooling', () => {
+  it('cools brakes down toward ambient 24C when not braking', () => {
+    const brakes = createFourCornerBrakes();
+    brakes.fl.temp = 260;
+    for (let i = 0; i < 600; i++) {
+      stepBrakes(brakes, { dt: 1 / 60, speed: 40, lateralVel: 0, braking: false, wet: true, rain: 0.5 });
+    }
+    expect(brakes.fl.temp).toBeLessThan(260);
+    expect(brakes.fl.temp).toBeGreaterThanOrEqual(24);
+  });
+
   it('delivers and unsubscribes typed events cleanly', () => {
     let count = 0;
     const off = gameBus.on('RACE_PAUSED', (p) => {
