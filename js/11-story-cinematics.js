@@ -59,12 +59,14 @@
     const detail = ev.detail || {};
     if (loadSub) loadSub.textContent = 'INITIALIZATION FAILED · ' + (detail.message || 'CHECK CONNECTION AND RELOAD');
     if (loadBar) loadBar.setAttribute('role', 'alert');
-    const retry = document.createElement('button');
-    retry.type = 'button';
-    retry.className = 'hd-load-retry';
-    retry.textContent = 'RELOAD GAME';
-    retry.addEventListener('click', () => window.location.reload(), { once: true });
-    loader.appendChild(retry);
+    if (!loader.querySelector('.hd-load-retry')) {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'hd-load-retry';
+      retry.textContent = 'RELOAD GAME';
+      retry.addEventListener('click', () => window.location.reload(), { once: true });
+      loader.appendChild(retry);
+    }
   }
   window.addEventListener('hd:boot-progress', updateBootProgress);
   window.addEventListener('hd:boot-ready', finishBoot, { once: true });
