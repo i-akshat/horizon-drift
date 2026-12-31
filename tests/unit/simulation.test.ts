@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createFourCornerBrakes, stepBrakes } from '../../src/game/simulation/brakes';
 import { computeDriftPoints, computeTireGripFactor } from '../../src/game/simulation/drift';
-import { brakePrecisionGrade, buildBrakePrecisionCheckpoints, createBrakePrecisionRun, recordBrakePrecisionProgress } from '../../src/game/simulation/waterlineObjectives';
+import { brakePrecisionGrade, buildBrakePrecisionCheckpoints, createBrakePrecisionRun, createInspectionRun, finishInspectionRun, recordBrakePrecisionProgress, stepInspectionRun } from '../../src/game/simulation/waterlineObjectives';
 import { gameBus } from '../../src/core/events/bus';
 import { DEFAULT_SETTINGS, DEFAULT_WATERLINE_SAVE, parseBestLap, parseSettings, parseWaterlineSave } from '../../src/platform/storage';
 import { WATERLINE_MISSIONS, WATERLINE_SECTORS } from '../../src/story/waterlineData';
@@ -163,3 +163,25 @@ describe('Waterline brake precision objective', () => {
     expect(checkpoints[1]).toBeLessThan(checkpoints[2]);
   });
 });
+
+describe('Waterline low-road inspection objective', () => {
+  it('records a site only when the car slows inside its inspection zone', () => {
+    let run = createInspectionRun([100, 200]);
+    run = stepInspectionRun(run, 90, 24);
+    expect(run.inspected).toBe(0);
+    run = stepInspectionRun(run, 100, 17);
+    expect(run.inspected).toBe(1);
+    expect(run.next).toBe(1);
+  });
+
+  it('clearly records high-speed and skipped sites as missed', () => {
+    let run = createInspectionRun([100, 200]);
+    run = stepInspectionRun(run, 100, 25);
+    expect(run.active).toBe(true);
+    run = stepInspectionRun(run, 125, 25);
+    expect(run.missed).toBe(1);
+    run = finishInspectionRun(run);
+    expect(run).toMatchObject({ inspected: 0, missed: 2, next: 2, active: false });
+  });
+});
+
