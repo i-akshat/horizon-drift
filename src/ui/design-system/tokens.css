@@ -74,3 +74,18 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+
+/* Hindi script support: keep Devanagari legible without changing Latin wordmarks. */
+body.hd-language-hi{
+  font-family:"Noto Sans Devanagari","Mangal",system-ui,sans-serif!important;
+  font-style:normal;
+  letter-spacing:normal;
+}
+body.hd-language-hi :is(.hd-mm-live-pill,#hd-mm-clock,.hd-mm-chip,.hd-mm-sub,.hd-mm-btn,.hd-mm-spec-card,.hd-spec-controls,.hd-mm-foot,.hd-land-copy,.hd-land-env,.hd-land-specs,.hd-modal-card,.hd-pause-card,.hd-exit-card,#help,#lap,#wx,#hd-race-pill,#hd-brake-telemetry,#hd-drift-banner){
+  font-family:"Noto Sans Devanagari","Mangal",system-ui,sans-serif!important;
+  font-style:normal!important;
+  letter-spacing:normal!important;
+}
+#hd-language{min-width:142px;min-height:38px;padding:7px 10px;background:#0d141d;color:#f4f1ea;border:1px solid #ffffff36;border-radius:7px;font:600 13px "Noto Sans Devanagari","Mangal",system-ui,sans-serif}
+.hd-language-row{align-items:center}
