@@ -446,3 +446,32 @@ body{
 }
 #hd-loader .hd-load-retry:hover{background:#202a35}
 #hd-loader .hd-load-retry:focus-visible{outline:3px solid #ffd08a;outline-offset:3px}
+
+/* Waterline narration: clear radio hierarchy and explicit voice playback state. */
+.hd-wl-speaker{
+  position:relative;display:flex;align-items:center;gap:10px;
+  min-height:34px;padding:6px 10px 6px 13px;
+  background:linear-gradient(90deg,#18212b,#0d131b);
+  border:1px solid #ffffff16;border-left:3px solid var(--hd-accent-amber,#f3b56c);
+}
+.hd-wl-speaker:after{
+  content:"";width:7px;height:7px;margin-left:auto;border-radius:50%;
+  background:#ff6b4a;box-shadow:0 0 12px #ff6b4a88;
+}
+.hd-wl-quote{
+  position:relative;margin:12px 0;padding:16px 18px 16px 22px;
+  border:1px solid #ffffff16;border-left:2px solid #f3b56c;
+  background:linear-gradient(110deg,#141d27e8,#0b1119d9);
+  color:#f4f1ea;font:500 clamp(15px,1.45vw,18px)/1.65 "Space Grotesk",sans-serif;
+  text-wrap:pretty;box-shadow:0 12px 32px #0003;
+}
+.hd-wl-quote:before{content:"RADIO TRANSCRIPT";display:block;margin-bottom:8px;color:#f3b56c;font:700 10px/1.2 "JetBrains Mono",monospace;letter-spacing:.16em}
+.hd-modal-actions .hd-wl-voice{border-color:#f3b56c66;color:#f3b56c;background:#f3b56c0d}
+.hd-modal-actions .hd-wl-voice:hover{border-color:#f3b56c;background:#f3b56c1c;color:#fff}
+.hd-modal-actions .hd-wl-voice[aria-pressed="true"]{border-color:#ff704b;color:#fff;background:#ff704b20}
+.hd-modal-actions .hd-wl-voice:disabled{opacity:.55;cursor:not-allowed}
+#hd-modal-card #hd-wl-reply{margin-top:10px;padding:12px 14px;border-left:2px solid #38bdf8;background:#0b1720;color:#e4edf2;font:500 13px/1.55 "Space Grotesk",sans-serif}
+@keyframes hd-story-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#hd-modal-card .hd-wl-quote,#hd-modal-card .hd-wl-speaker{animation:hd-story-arrive .32s ease both}
+@media(prefers-reduced-motion:reduce){#hd-modal-card .hd-wl-quote,#hd-modal-card .hd-wl-speaker{animation:none}}
+@media(max-width:600px){.hd-wl-quote{font-size:14px;line-height:1.55;padding:12px 13px}.hd-modal-actions .hd-wl-voice{flex:1 1 100%}}

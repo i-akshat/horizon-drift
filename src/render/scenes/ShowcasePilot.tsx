@@ -1,137 +1,80 @@
 import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, ContactShadows } from '@react-three/drei';
+import { ContactShadows, OrbitControls } from '@react-three/drei';
 import type * as THREE from 'three';
 import type { VehicleSpec } from '../../core/types';
 
-interface ShowcaseVehicleProps {
-  paintHex: number;
-}
-
-function ShowcaseVehicle({ paintHex }: ShowcaseVehicleProps) {
-  const groupRef = useRef<THREE.Group>(null);
-
-  useFrame((_, delta) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += Math.min(delta, 0.05) * 0.35;
-    }
-  });
-
-  const wheels: Array<[number, number]> = [
-    [-0.94, 1.38],
-    [0.94, 1.38],
-    [-0.96, -1.38],
-    [0.96, -1.38]
-  ];
-
+function DetailedWheel({ x, z }: { x: number; z: number }) {
+  const side = x < 0 ? -1 : 1;
   return (
-    <group ref={groupRef} position={[0, 0.44, 0]}>
-      {/* Lower chassis & sculpted body */}
-      <mesh position={[0, 0.02, 0]} castShadow receiveShadow>
-        <boxGeometry args={[1.92, 0.42, 4.46]} />
-        <meshPhysicalMaterial
-          color={paintHex}
-          metalness={0.64}
-          roughness={0.24}
-          clearcoat={1}
-          clearcoatRoughness={0.07}
-        />
-      </mesh>
-      {/* Front nose slope */}
-      <mesh position={[0, -0.04, 2.08]} rotation={[0.16, 0, 0]} castShadow>
-        <boxGeometry args={[1.82, 0.24, 0.56]} />
-        <meshPhysicalMaterial color={paintHex} metalness={0.64} roughness={0.24} clearcoat={1} />
-      </mesh>
-      {/* Carbon front splitter & side skirts */}
-      <mesh position={[0, -0.2, 2.24]} castShadow>
-        <boxGeometry args={[1.96, 0.05, 0.32]} />
-        <meshStandardMaterial color={0x11151b} metalness={0.4} roughness={0.55} />
-      </mesh>
-      {([-0.94, 0.94] as const).map((x) => (
-        <mesh key={x} position={[x, -0.19, 0]} castShadow>
-          <boxGeometry args={[0.1, 0.05, 2.4]} />
-          <meshStandardMaterial color={0x11151b} metalness={0.4} roughness={0.55} />
-        </mesh>
-      ))}
-      {/* Tinted glasshouse cabin */}
-      <mesh position={[0, 0.36, -0.18]} castShadow>
-        <boxGeometry args={[1.42, 0.34, 1.98]} />
-        <meshStandardMaterial color={0x0b1017} metalness={0.9} roughness={0.1} />
-      </mesh>
-      {/* Rear GT wing & uprights */}
-      <mesh position={[0, 0.58, -2.06]} castShadow>
-        <boxGeometry args={[1.88, 0.05, 0.34]} />
-        <meshStandardMaterial color={0x11151b} metalness={0.5} roughness={0.35} />
-      </mesh>
-      {([-0.58, 0.58] as const).map((x) => (
-        <mesh key={x} position={[x, 0.4, -2.04]} castShadow>
-          <boxGeometry args={[0.05, 0.34, 0.14]} />
-          <meshStandardMaterial color={0x11151b} metalness={0.6} roughness={0.4} />
-        </mesh>
-      ))}
-      {/* Headlight & taillight light bars */}
-      {([-0.68, 0.68] as const).map((x) => (
-        <mesh key={`hl_${x}`} position={[x, 0.06, 2.25]}>
-          <boxGeometry args={[0.36, 0.07, 0.04]} />
-          <meshBasicMaterial color={0xe6f4ff} />
-        </mesh>
-      ))}
-      <mesh position={[0, 0.14, -2.24]}>
-        <boxGeometry args={[1.54, 0.06, 0.04]} />
-        <meshBasicMaterial color={0xff2b2b} />
-      </mesh>
-      {/* Wheels, alloy hubs & brake rotors */}
-      {wheels.map(([x, z]) => (
-        <group key={`${x}_${z}`} position={[x, -0.14, z]} rotation={[0, 0, Math.PI / 2]}>
-          <mesh castShadow>
-            <cylinderGeometry args={[0.34, 0.34, 0.27, 28]} />
-            <meshStandardMaterial color={0x15181d} roughness={0.85} metalness={0.12} />
-          </mesh>
-          <mesh>
-            <cylinderGeometry args={[0.22, 0.22, 0.28, 16]} />
-            <meshStandardMaterial color={0xb8c2cc} metalness={0.85} roughness={0.22} />
-          </mesh>
-          <mesh position={[0, x < 0 ? -0.04 : 0.04, 0]}>
-            <cylinderGeometry args={[0.17, 0.17, 0.06, 16]} />
-            <meshStandardMaterial color={0xff5733} metalness={0.6} roughness={0.35} />
-          </mesh>
-        </group>
-      ))}
+    <group position={[x, -0.12, z]} rotation={[0, 0, Math.PI / 2]}>
+      <mesh castShadow><cylinderGeometry args={[0.38, 0.38, 0.3, 36]} /><meshStandardMaterial color="#090c10" roughness={0.9} metalness={0.08} /></mesh>
+      <mesh position={[0, side * 0.158, 0]}><cylinderGeometry args={[0.25, 0.25, 0.02, 32]} /><meshStandardMaterial color="#87929b" roughness={0.24} metalness={0.94} /></mesh>
+      <mesh position={[0, side * 0.172, 0]}><cylinderGeometry args={[0.11, 0.11, 0.025, 24]} /><meshStandardMaterial color="#d1d8dc" roughness={0.2} metalness={0.96} /></mesh>
+      {Array.from({ length: 5 }, (_, i) => <mesh key={i} position={[0, side * 0.175, 0]} rotation={[0, i * Math.PI / 5, 0]}><boxGeometry args={[0.035, 0.025, 0.23]} /><meshStandardMaterial color="#d6dde0" roughness={0.25} metalness={0.9} /></mesh>)}
+      <mesh position={[side * 0.18, 0.02, 0.19]}><boxGeometry args={[0.08, 0.17, 0.13]} /><meshStandardMaterial color="#d94b31" emissive="#9a1e0b" emissiveIntensity={0.28} /></mesh>
     </group>
   );
 }
 
-interface ShowcasePilotProps {
-  vehicle: VehicleSpec | null;
-  onClose: () => void;
+function ShowcaseVehicle({ paintHex }: { paintHex: number }) {
+  const groupRef = useRef<THREE.Group>(null);
+  const wheels: Array<[number, number]> = [[-0.96, 1.38], [0.96, 1.38], [-0.98, -1.38], [0.98, -1.38]];
+  useFrame((_, delta) => { if (groupRef.current) groupRef.current.rotation.y += Math.min(delta, 0.05) * 0.14; });
+  return (
+    <group ref={groupRef} position={[0, 0.5, 0]}>
+      {/* Rounded GT body, hood and rear haunches replace the old box-only silhouette. */}
+      <mesh position={[0, 0.03, 0]} scale={[1.02, 0.25, 2.3]} castShadow receiveShadow><sphereGeometry args={[1, 40, 22]} /><meshPhysicalMaterial color={paintHex} metalness={0.72} roughness={0.2} clearcoat={1} clearcoatRoughness={0.055} envMapIntensity={1.45} /></mesh>
+      <mesh position={[0, 0.075, 1.23]} scale={[0.94, 0.18, 0.92]} castShadow><sphereGeometry args={[1, 32, 18]} /><meshPhysicalMaterial color={paintHex} metalness={0.68} roughness={0.22} clearcoat={1} /></mesh>
+      <mesh position={[0, 0.07, -1.32]} scale={[0.94, 0.16, 0.78]} castShadow><sphereGeometry args={[1, 32, 18]} /><meshPhysicalMaterial color={paintHex} metalness={0.7} roughness={0.23} clearcoat={1} /></mesh>
+      {/* Raised glasshouse, windshield and rear glass. */}
+      <mesh position={[0, 0.34, -0.18]} scale={[0.69, 0.29, 1.05]} castShadow><sphereGeometry args={[1, 32, 18]} /><meshPhysicalMaterial color="#101923" metalness={0.66} roughness={0.16} clearcoat={0.8} /></mesh>
+      <mesh position={[0, 0.39, 0.48]} rotation={[0.28, 0, 0]}><planeGeometry args={[1.16, 0.54]} /><meshPhysicalMaterial color="#78a6bd" metalness={0.58} roughness={0.12} transparent opacity={0.62} /></mesh>
+      <mesh position={[0, 0.39, -0.88]} rotation={[-0.28, Math.PI, 0]}><planeGeometry args={[1.08, 0.49]} /><meshPhysicalMaterial color="#6d8fa7" metalness={0.52} roughness={0.16} transparent opacity={0.56} /></mesh>
+      {([-1, 1] as const).map(side => <group key={side}>
+        <mesh position={[side * 0.7, 0.31, -0.18]}><boxGeometry args={[0.025, 0.31, 1.55]} /><meshStandardMaterial color="#202a32" metalness={0.8} roughness={0.24} /></mesh>
+        <mesh position={[side * 0.71, 0.38, 0.53]} rotation={[0, side * 0.18, 0]}><planeGeometry args={[0.42, 0.28]} /><meshPhysicalMaterial color="#6e9bb0" metalness={0.5} roughness={0.17} transparent opacity={0.55} side={2} /></mesh>
+        <mesh position={[side * 1.02, 0.18, 0.48]}><boxGeometry args={[0.24, 0.12, 0.23]} /><meshPhysicalMaterial color={paintHex} metalness={0.68} roughness={0.22} clearcoat={1} /></mesh>
+        <mesh position={[side * 1.04, 0.21, 0.48]}><boxGeometry args={[0.08, 0.035, 0.12]} /><meshBasicMaterial color="#d8f4ff" /></mesh>
+        <mesh position={[side * 0.86, -0.1, -0.05]}><boxGeometry args={[0.13, 0.045, 2.45]} /><meshStandardMaterial color="#10151a" metalness={0.46} roughness={0.48} /></mesh>
+        <mesh position={[side * 0.88, 0.18, 1]}><boxGeometry args={[0.035, 0.065, 0.27]} /><meshBasicMaterial color="#ffbf78" /></mesh>
+        {[-0.26, -0.38, -0.5].map(z => <mesh key={z} position={[side * 0.91, 0.14, z]}><boxGeometry args={[0.045, 0.02, 0.11]} /><meshStandardMaterial color="#111820" metalness={0.5} roughness={0.45} /></mesh>)}
+      </group>)}
+      {/* Layered grille and jewel headlights. */}
+      <mesh position={[0, -0.02, 2.2]}><boxGeometry args={[1.28, 0.18, 0.11]} /><meshStandardMaterial color="#080b10" metalness={0.48} roughness={0.52} /></mesh>
+      {Array.from({ length: 9 }, (_, i) => <mesh key={i} position={[-0.48 + i * 0.12, -0.02, 2.264]}><boxGeometry args={[0.018, 0.14, 0.018]} /><meshStandardMaterial color="#59626a" metalness={0.72} roughness={0.34} /></mesh>)}
+      {([-0.67, 0.67] as const).map(x => <group key={x}><mesh position={[x, 0.18, 2.08]}><boxGeometry args={[0.42, 0.13, 0.055]} /><meshStandardMaterial color="#101820" metalness={0.4} roughness={0.2} /></mesh><mesh position={[x, 0.19, 2.112]}><boxGeometry args={[0.34, 0.045, 0.018]} /><meshBasicMaterial color="#d9f2ff" /></mesh><mesh position={[x, 0.19, 2.13]}><sphereGeometry args={[0.035, 12, 8]} /><meshBasicMaterial color="#ffffff" /></mesh></group>)}
+      <mesh position={[0, -0.18, 2.23]}><boxGeometry args={[1.96, 0.055, 0.33]} /><meshStandardMaterial color="#10151b" metalness={0.52} roughness={0.4} /></mesh>
+      {/* Functional-looking diffuser, twin exhausts and supported wing. */}
+      <mesh position={[0, -0.14, -2.13]}><boxGeometry args={[1.55, 0.12, 0.19]} /><meshStandardMaterial color="#0a0d12" metalness={0.5} roughness={0.45} /></mesh>
+      {([-0.45, 0.45] as const).map(x => <mesh key={x} position={[x, -0.16, -2.22]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.075, 0.075, 0.08, 16]} /><meshStandardMaterial color="#aeb9c1" metalness={0.9} roughness={0.2} /></mesh>)}
+      {([-0.58, 0.58] as const).map(x => <mesh key={x} position={[x, 0.08, -2.11]}><boxGeometry args={[0.045, 0.28, 0.12]} /><meshStandardMaterial color="#272d33" metalness={0.68} roughness={0.32} /></mesh>)}
+      <mesh position={[0, 0.245, -2.17]}><boxGeometry args={[1.96, 0.045, 0.24]} /><meshStandardMaterial color="#1b2128" metalness={0.64} roughness={0.3} /></mesh>
+      {wheels.map(([x, z]) => <DetailedWheel key={`${x}_${z}`} x={x} z={z} />)}
+      <mesh position={[0, 0.32, 0.12]}><boxGeometry args={[0.045, 0.016, 0.52]} /><meshStandardMaterial color="#ffd08a" emissive="#e87a42" emissiveIntensity={0.32} /></mesh>
+    </group>
+  );
 }
 
+function StudioStage() {
+  return <group>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} receiveShadow><circleGeometry args={[4.5, 96]} /><meshStandardMaterial color="#0c1219" metalness={0.52} roughness={0.32} /></mesh>
+    <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}><torusGeometry args={[3.65, 0.012, 8, 120]} /><meshBasicMaterial color="#ff704b" transparent opacity={0.75} /></mesh>
+    <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.008, 0]}><torusGeometry args={[3.9, 0.006, 6, 120]} /><meshBasicMaterial color="#3c9cc4" transparent opacity={0.58} /></mesh>
+  </group>;
+}
+
+interface ShowcasePilotProps { vehicle: VehicleSpec | null; onClose: () => void; }
 export function ShowcasePilot({ vehicle, onClose }: ShowcasePilotProps) {
   const paintColor = vehicle?.paint ?? 0xff5733;
-  return (
-    <div className="hd-r3f-modal" role="dialog" aria-modal="true" aria-label="R3F Vehicle Showcase">
-      <div className="hd-r3f-card">
-        <div className="hd-r3f-head">
-          <div>
-            <h3>{vehicle?.name ?? 'HORIZON GT'}</h3>
-            <small>R3F + DREI STUDIO VIEW · DRAG TO ORBIT · SCROLL TO ZOOM</small>
-          </div>
-          <button type="button" className="hd-r3f-close" onClick={onClose}>
-            CLOSE
-          </button>
-        </div>
-        <div className="hd-r3f-canvas">
-          <Canvas shadows dpr={[1, 1.5]} camera={{ position: [4.8, 2.2, 5.2], fov: 38 }}>
-            <color attach="background" args={['#090e15']} />
-            <ambientLight intensity={0.48} />
-            <directionalLight position={[5, 8, 5]} intensity={2.2} color="#ffd7b5" castShadow />
-            <directionalLight position={[-5, 4, -5]} intensity={1.15} color="#6eaeff" />
-            <ShowcaseVehicle paintHex={paintColor} />
-            <ContactShadows position={[0, 0.01, 0]} opacity={0.65} scale={10} blur={2.2} far={4} />
-            <OrbitControls enablePan={false} minDistance={3.2} maxDistance={9} maxPolarAngle={Math.PI / 2 - 0.08} />
-          </Canvas>
-        </div>
-      </div>
+  return <div className="hd-r3f-modal" role="dialog" aria-modal="true" aria-label="R3F Vehicle Showcase">
+    <div className="hd-r3f-card">
+      <div className="hd-r3f-head"><div><h3>{vehicle?.name ?? 'HORIZON GT'}</h3><small>HORIZON GT STUDIO · DRAG TO INSPECT · SCROLL TO ZOOM</small></div><button type="button" className="hd-r3f-close" onClick={onClose}>CLOSE</button></div>
+      <div className="hd-r3f-canvas"><Canvas shadows dpr={[1, 1.5]} camera={{ position: [4.8, 2.2, 5.2], fov: 38 }}>
+        <color attach="background" args={['#080d13']} /><fog attach="fog" args={['#080d13', 9, 18]} />
+        <ambientLight intensity={0.3} /><directionalLight position={[5, 8, 5]} intensity={2.4} color="#ffd7b5" castShadow shadow-mapSize={[1024, 1024]} /><directionalLight position={[-5, 4, -5]} intensity={1.35} color="#6eaeff" /><pointLight position={[0, 3, 1]} intensity={22} distance={10} color="#ff704b" />
+        <StudioStage /><ShowcaseVehicle paintHex={paintColor} /><ContactShadows position={[0, 0.01, 0]} opacity={0.62} scale={10} blur={2.2} far={4} /><OrbitControls enablePan={false} minDistance={3.4} maxDistance={9} maxPolarAngle={Math.PI / 2 - 0.08} />
+      </Canvas></div>
     </div>
-  );
+  </div>;
 }

@@ -15,7 +15,8 @@ Modes & Campaign
 
 - WATERLINE Story Campaign: 10 linked missions across 5 sectors, 6
   cinematics (C00-C05), 5 conversations, Bala's Notebook (NB-01..06) and
-  three endings (A/B/C) determined by your finishing position in M10.
+  three endings (A/B/C) determined by your finishing position in M10. Cinematic
+  beats are camera directed and offer optional English/Hindi read-aloud controls.
 - Circuit: 3 laps with 11 rivals.
 - Time Attack: solo hotlap.
 - Drift Test: solo drift-scoring lap.

@@ -410,28 +410,100 @@
     $('hd-m-close')?.addEventListener('click', () => { modalPanel.hidden = true; if (typeof onClose === 'function') onClose(); });
   }
 
+  let activeNarrationButton = null;
+  const narrationLabel = (key) => {
+    const hi = document.body.classList.contains('hd-language-hi');
+    const labels = hi
+      ? { hear: 'आवाज़ सुनें', radio: 'रेडियो सुनें', scene: 'दृश्य सुनें', reply: 'जवाब सुनें', stop: 'आवाज़ रोकें', unavailable: 'आवाज़ उपलब्ध नहीं' }
+      : { hear: 'HEAR LINE', radio: 'HEAR RADIO', scene: 'HEAR SCENE', reply: 'HEAR REPLY', stop: 'STOP VOICE', unavailable: 'VOICE UNAVAILABLE' };
+    return labels[key] || labels.hear;
+  };
+  function stopWaterlineNarration() {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (activeNarrationButton) {
+      activeNarrationButton.textContent = narrationLabel('hear');
+      activeNarrationButton.setAttribute('aria-pressed', 'false');
+      activeNarrationButton = null;
+    }
+  }
+  function narrateWaterlineLine(text, button) {
+    const synth = window.speechSynthesis;
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+      button.disabled = true;
+      button.textContent = narrationLabel('unavailable');
+      button.setAttribute('aria-label', 'Narration is not supported by this browser');
+      return;
+    }
+    if (activeNarrationButton === button && synth.speaking) {
+      stopWaterlineNarration();
+      return;
+    }
+    stopWaterlineNarration();
+    const line = String(text || '').trim();
+    if (!line) return;
+    const isHindi = document.body.classList.contains('hd-language-hi');
+    const language = isHindi ? 'hi-IN' : 'en-IN';
+    const utterance = new SpeechSynthesisUtterance(line);
+    utterance.lang = language;
+    utterance.rate = 0.92;
+    utterance.pitch = 0.96;
+    const voices = synth.getVoices();
+    utterance.voice = voices.find(v => v.lang.toLowerCase() === language.toLowerCase())
+      || voices.find(v => v.lang.toLowerCase().startsWith(isHindi ? 'hi' : 'en'))
+      || null;
+    activeNarrationButton = button;
+    button.textContent = narrationLabel('stop');
+    button.setAttribute('aria-pressed', 'true');
+    utterance.onend = utterance.onerror = () => {
+      if (activeNarrationButton === button) {
+        button.textContent = narrationLabel('hear');
+        button.setAttribute('aria-pressed', 'false');
+        activeNarrationButton = null;
+      }
+    };
+    synth.speak(utterance);
+  }
+
   function playWaterlineCinematic(cineId, onDone) {
     const cine = window.HD_WATERLINE?.cinematics?.find(c => c.id === cineId);
     if (!cine) { onDone(); return; }
     let beatIdx = 0;
+    const cameraBeats = {
+      C00: ['horizon', 'hero', 'chase'],
+      C01: ['horizon', 'hero'],
+      C02: ['wheel', 'horizon'],
+      C03: ['hero', 'wheel', 'hero'],
+      C04: ['horizon', 'hero'],
+      C05: ['horizon', 'hero', 'chase']
+    };
     const renderBeat = () => {
+      stopWaterlineNarration();
+      const shots = cameraBeats[cine.id] || ['hero'];
+      setCamPreset(shots[beatIdx % shots.length]);
       const b = cine.beats[beatIdx];
       const card = $('hd-modal-card');
       const isLast = beatIdx >= cine.beats.length - 1;
       card.innerHTML = `
         <div class="hd-modal-head"><h2>${cine.id} · ${cine.title.toUpperCase()}</h2><small>BEAT ${String(beatIdx + 1).padStart(2, '0')} / ${String(cine.beats.length).padStart(2, '0')}</small></div>
         <div class="hd-wl-speaker" style="border-left-color:${b.color}"><b style="color:${b.color}">${b.who}</b><span>${b.role}</span></div>
-        <blockquote class="hd-wl-quote">“${b.line}”</blockquote>
+        <blockquote class="hd-wl-quote" id="hd-wl-quote">“${b.line}”</blockquote>
         <div class="hd-modal-actions">
+          <button type="button" class="hd-modal-sec hd-wl-voice" id="hd-wl-voice" aria-pressed="false">HEAR LINE</button>
           <button type="button" class="hd-modal-sec" id="hd-wl-skip">SKIP SCENE</button>
           <button type="button" class="hd-mm-btn primary" id="hd-wl-next"><span>${isLast ? 'CONTINUE' : 'NEXT'}</span><small>→</small></button>
         </div>
       `;
       modalPanel.hidden = false;
-      $('hd-wl-skip')?.addEventListener('click', () => { modalPanel.hidden = true; onDone(); });
+      const voiceButton = $('hd-wl-voice');
+      if (voiceButton) {
+        voiceButton.textContent = narrationLabel('hear');
+        voiceButton.setAttribute('aria-label', narrationLabel('hear'));
+        voiceButton.addEventListener('click', e => narrateWaterlineLine($('hd-wl-quote')?.textContent, e.currentTarget));
+      }
+      $('hd-wl-skip')?.addEventListener('click', () => { stopWaterlineNarration(); modalPanel.hidden = true; onDone(); });
       $('hd-wl-next')?.addEventListener('click', () => {
         if (!isLast) { beatIdx++; renderBeat(); }
-        else { modalPanel.hidden = true; onDone(); }
+        else { stopWaterlineNarration(); modalPanel.hidden = true; onDone(); }
       });
     };
     renderBeat();
@@ -453,15 +525,23 @@
       </div>
       <p class="hd-ev-desc" style="margin:0 0 10px">${s.summary}</p>
       <div class="hd-wl-speaker"><b style="color:#f3b56c">${m.radioSpeaker}</b><span>OPEN CHANNEL</span></div>
-      <blockquote class="hd-wl-quote">“${m.radioLine}”</blockquote>
+      <blockquote class="hd-wl-quote" id="hd-wl-quote">“${m.radioLine}”</blockquote>
       <div class="hd-modal-actions">
+        <button type="button" class="hd-modal-sec hd-wl-voice" id="hd-wl-voice" aria-pressed="false">HEAR RADIO</button>
         <button type="button" class="hd-modal-sec" id="hd-wl-menu">MAIN MENU</button>
         <button type="button" class="hd-mm-btn primary" id="hd-wl-go"><span>START ${m.id}</span><small>GRID →</small></button>
       </div>
     `;
     modalPanel.hidden = false;
-    $('hd-wl-menu')?.addEventListener('click', () => { modalPanel.hidden = true; showMenu(); });
+    const voiceButton = $('hd-wl-voice');
+    if (voiceButton) {
+      voiceButton.textContent = narrationLabel('radio');
+      voiceButton.setAttribute('aria-label', narrationLabel('radio'));
+      voiceButton.addEventListener('click', e => narrateWaterlineLine($('hd-wl-quote')?.textContent, e.currentTarget));
+    }
+    $('hd-wl-menu')?.addEventListener('click', () => { stopWaterlineNarration(); modalPanel.hidden = true; showMenu(); });
     $('hd-wl-go')?.addEventListener('click', () => {
+      stopWaterlineNarration();
       modalPanel.hidden = true;
       hideMenu();
       document.body.classList.remove('gate-open');
@@ -536,7 +616,10 @@
         <div><small>TIME</small><b>${elapsed.toFixed(1)}S</b></div>
         <div><small>DRIFT</small><b>${drift} PTS</b></div>
       </div>
-      ${conv ? `<p class="hd-modal-lead">${conv.prompt}</p>
+      ${conv ? `<p class="hd-modal-lead" id="hd-wl-prompt">${conv.prompt}</p>
+        <div class="hd-modal-actions">
+          <button type="button" class="hd-modal-sec hd-wl-voice" id="hd-wl-voice" aria-pressed="false">HEAR SCENE</button>
+        </div>
         <div class="hd-modal-actions stack">
           <button type="button" class="hd-mm-btn" id="hd-wl-c0"><span>${conv.choices[0].label}</span><small>CHOICE</small></button>
           <button type="button" class="hd-mm-btn" id="hd-wl-c1"><span>${conv.choices[1].label}</span><small>CHOICE</small></button>
@@ -549,6 +632,16 @@
     `;
     modalPanel.hidden = false;
     if (conv) {
+      const voiceButton = $('hd-wl-voice');
+      if (voiceButton) {
+        voiceButton.textContent = narrationLabel('scene');
+        voiceButton.setAttribute('aria-label', narrationLabel('scene'));
+        voiceButton.addEventListener('click', e => {
+          const reply = $('hd-wl-reply');
+          const text = reply && !reply.hidden ? reply.textContent : $('hd-wl-prompt')?.textContent;
+          narrateWaterlineLine(text, e.currentTarget);
+        });
+      }
       [0, 1].forEach(ci => {
         $(`hd-wl-c${ci}`)?.addEventListener('click', () => {
           const curSt = getWaterlineSave();
@@ -556,11 +649,13 @@
           saveWaterline(curSt);
           const rep = $('hd-wl-reply');
           if (rep) { rep.textContent = conv.choices[ci].reply; rep.hidden = false; }
+          const voice = $('hd-wl-voice');
+          if (voice) { voice.textContent = narrationLabel('reply'); voice.setAttribute('aria-label', narrationLabel('reply')); }
         });
       });
     }
-    $('hd-wl-hub')?.addEventListener('click', () => { modalPanel.hidden = true; showMenu(); });
-    $('hd-wl-cont')?.addEventListener('click', () => { modalPanel.hidden = true; afterConv(); });
+    $('hd-wl-hub')?.addEventListener('click', () => { stopWaterlineNarration(); modalPanel.hidden = true; showMenu(); });
+    $('hd-wl-cont')?.addEventListener('click', () => { stopWaterlineNarration(); modalPanel.hidden = true; afterConv(); });
   });
 
   window.addEventListener('hd:practice-complete', (ev) => {
