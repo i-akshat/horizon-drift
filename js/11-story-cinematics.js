@@ -362,6 +362,24 @@
     try { localStorage.setItem(WL_KEY, JSON.stringify(st)); } catch (_) {}
   }
 
+  function readBendCallResult(value) {
+    const parts = String(value || '').split(',').map(Number);
+    if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) return null;
+    return { correct: Math.max(0, parts[0]), wrong: Math.max(0, parts[1]), missed: Math.max(0, parts[2]) };
+  }
+
+  function deriveWaterlineEnding(st) {
+    const bend = readBendCallResult(st.choices['OBJECTIVE:M06']);
+    const brake = st.choices['OBJECTIVE:M07'];
+    let score = 0;
+    if (bend) score += bend.correct >= 2 ? 2 : bend.correct === 1 ? 1 : 0;
+    if (brake === 'excellent') score += 2;
+    else if (brake === 'steady') score += 1;
+    if (st.choices.S03 === 'named_father') score += 1;
+    if (st.choices.S08 === 'acknowledge_zoya') score += 1;
+    return score >= 4 ? 'A' : score >= 2 ? 'B' : 'C';
+  }
+
   function syncStoryMenuButton() {
     const st = getWaterlineSave();
     const lbl = $('hd-mm-story-lbl'), sub = $('hd-mm-story-sub');
@@ -465,8 +483,18 @@
   }
 
   function playWaterlineCinematic(cineId, onDone) {
-    const cine = window.HD_WATERLINE?.cinematics?.find(c => c.id === cineId);
+    let cine = window.HD_WATERLINE?.cinematics?.find(c => c.id === cineId);
     if (!cine) { onDone(); return; }
+    if (cineId === 'C03') {
+      const bend = readBendCallResult(getWaterlineSave().choices['OBJECTIVE:M06']);
+      if (bend) {
+        const hi = document.documentElement.lang === 'hi';
+        const line = bend.correct >= 2
+          ? hi ? 'तारा: धुंध में तुम्हें दो नाम याद रहे। आख़िरी नाम हम साथ लेकर चलेंगे।' : 'TARA: You kept two names clear through the fog. We can carry the last one together.'
+          : hi ? 'तारा: आज सारे नाम वापस नहीं आए। कल फिर नोटबुक लेकर चलेंगे।' : 'TARA: The names did not all come back today. We can take the notebook out again tomorrow.';
+        cine = { ...cine, beats: cine.beats.map((beat, index) => index === 1 ? { ...beat, line } : beat) };
+      }
+    }
     let beatIdx = 0;
     const cameraBeats = {
       C00: ['horizon', 'hero', 'chase'],
@@ -514,6 +542,20 @@
     const m = wl?.missions?.[idx];
     if (!m) { showMenu(); return; }
     const s = wl.sectors.find(sec => sec.id === m.sector) || wl.sectors[0];
+    let radioLine = m.radioLine;
+    if (idx === 7) {
+      const grade = getWaterlineSave().choices['OBJECTIVE:M07'];
+      const hi = document.documentElement.lang === 'hi';
+      if (grade === 'excellent') radioLine = hi
+        ? 'ढलान पर तुम्हारे आगे के ब्रेक ठंडे रहे। मैंने देखा। अंदर से कोई जोखिम भरा ओवरटेक नहीं।'
+        : 'You kept the front brakes cool on the descent. I saw that. No hero pass on the inside.';
+      else if (grade === 'steady') radioLine = hi
+        ? 'तुमने ब्रेक की सही जगह ढूँढ ली। अंदर पानी भरा है, इसलिए मैं पीछे हट रही हूँ।'
+        : 'You found the brake line. The inside is flooded, so I’m backing out.';
+      else if (grade === 'needs-work') radioLine = hi
+        ? 'ढलान पर आगे के ब्रेक बहुत गरम हुए। अंदर पानी खड़ा है—सूखी किनारी पकड़ो।'
+        : 'The front brakes ran hot on the descent. Standing water inside—hold the dry edge.';
+    }
     try { window.HD_WEATHER?.(s.tod, s.rain); } catch (_) {}
     const card = $('hd-modal-card');
     card.innerHTML = `
@@ -525,7 +567,7 @@
       </div>
       <p class="hd-ev-desc" style="margin:0 0 10px">${s.summary}</p>
       <div class="hd-wl-speaker"><b style="color:#f3b56c">${m.radioSpeaker}</b><span>OPEN CHANNEL</span></div>
-      <blockquote class="hd-wl-quote" id="hd-wl-quote">“${m.radioLine}”</blockquote>
+      <blockquote class="hd-wl-quote" id="hd-wl-quote">“${radioLine}”</blockquote>
       <div class="hd-modal-actions">
         <button type="button" class="hd-modal-sec hd-wl-voice" id="hd-wl-voice" aria-pressed="false">HEAR RADIO</button>
         <button type="button" class="hd-modal-sec" id="hd-wl-menu">MAIN MENU</button>
@@ -548,7 +590,7 @@
       window.HD_RACE?.startWaterlineMission(idx, m, s);
       const toast = $('story-toast');
       if (toast) {
-        toast.innerHTML = `<small>SECTOR ${s.id} · ${s.name.toUpperCase()}</small><strong>${m.id} · ${m.title.toUpperCase()}</strong><div class="radio-caption"><small>${m.radioSpeaker} · RADIO</small><q>${m.radioLine}</q></div>`;
+        toast.innerHTML = `<small>SECTOR ${s.id} · ${s.name.toUpperCase()}</small><strong>${m.id} · ${m.title.toUpperCase()}</strong><div class="radio-caption"><small>${m.radioSpeaker} · RADIO</small><q>${radioLine}</q></div>`;
         toast.classList.add('show');
         setTimeout(() => toast.classList.remove('show'), 6500);
       }
@@ -574,8 +616,11 @@
     if (!m) return;
     const st = getWaterlineSave();
     st.completedMissions = Math.max(st.completedMissions, index + 1);
+    if (index === 5 && objective) st.choices['OBJECTIVE:M06'] = `${objective.correct},${objective.wrong},${objective.missed}`;
+    if (index === 6 && objective) st.choices['OBJECTIVE:M07'] = objective.grade;
+    if (index === 8 && objective) st.choices['OBJECTIVE:M09'] = `${objective.inspected},${objective.missed}`;
     if (index >= 9 && !st.endingId) {
-      st.endingId = place <= 2 ? 'A' : place <= 5 ? 'B' : 'C';
+      st.endingId = deriveWaterlineEnding(st);
     }
     saveWaterline(st);
     syncStoryMenuButton();
@@ -585,11 +630,20 @@
     const proceedNext = () => {
       if (index >= 9) {
         const end = wl.endings.find(e => e.id === (st.endingId || 'A')) || wl.endings[0];
+        const bend = readBendCallResult(st.choices['OBJECTIVE:M06']);
+        const brake = st.choices['OBJECTIVE:M07'] || 'needs-work';
+        const brakeLabel = hi
+          ? brake === 'excellent' ? 'उत्कृष्ट' : brake === 'steady' ? 'स्थिर' : 'अभ्यास जारी'
+          : brake === 'excellent' ? 'Excellent' : brake === 'steady' ? 'Steady' : 'Needs work';
+        const endingEvidence = hi
+          ? `बाला के नाम: ${bend?.correct ?? 0}/3 · ब्रेक देखभाल: ${brakeLabel} · भरोसे के चुनाव भी दर्ज हुए।`
+          : `Bala’s names: ${bend?.correct ?? 0}/3 · Brake care: ${brakeLabel} · Your conversations also shaped the outcome.`;
         const card = $('hd-modal-card');
         const showEnding = () => {
         card.innerHTML = `
           <div class="hd-modal-head"><h2>WATERLINE · ENDING ${end.id}</h2><small>${end.title.toUpperCase()}</small></div>
           <p class="hd-modal-lead">${end.outcome}</p>
+          <p class="hd-ev-desc">${endingEvidence}</p>
           <div class="hd-modal-actions">
             <button type="button" class="hd-modal-sec" id="hd-wl-nb">VIEW NOTEBOOK</button>
             <button type="button" class="hd-mm-btn primary" id="hd-wl-fin"><span>MAIN MENU</span><small>HUB</small></button>
@@ -610,14 +664,28 @@
     };
 
     const card = $('hd-modal-card');
+    const relevantMeta = index === 5 ? `
+      <div><small>${hi ? 'सही नाम' : 'CORRECT NAMES'}</small><b>${objective?.correct ?? 0} / ${objective?.total ?? 3}</b></div>
+      <div><small>${hi ? 'गलत जवाब' : 'WRONG'}</small><b>${objective?.wrong ?? 0}</b></div>
+      <div><small>${hi ? 'छूटे कॉल' : 'MISSED'}</small><b>${objective?.missed ?? 0}</b></div>` : index === 6 ? `
+      <div><small>${hi ? 'ब्रेक ग्रेड' : 'BRAKE GRADE'}</small><b>${hi ? (objective?.grade === 'excellent' ? 'उत्कृष्ट' : objective?.grade === 'steady' ? 'स्थिर' : 'अभ्यास') : (objective?.grade || '—').toUpperCase()}</b></div>
+      <div><small>${hi ? 'सीमा के नीचे' : 'BELOW LIMIT'}</small><b>${objective?.clean ?? 0} / ${objective?.checked ?? 0}</b></div>
+      <div><small>${hi ? 'अधिकतम ताप' : 'PEAK TEMP'}</small><b>${Math.round(objective?.peakTemperature ?? 24)}°C</b></div>` : index === 8 ? `
+      <div><small>${hi ? 'निरीक्षण' : 'SITES INSPECTED'}</small><b>${objective?.inspected ?? 0} / ${objective?.total ?? 3}</b></div>
+      <div><small>${hi ? 'छूटे स्थान' : 'MISSED SITES'}</small><b>${objective?.missed ?? 0}</b></div>
+      <div><small>${hi ? 'कार्यशाला सर्वेक्षण' : 'WORKSHOP SURVEY'}</small><b>${(objective?.inspected ?? 0) === 3 ? (hi ? 'पूरा' : 'COMPLETE') : (hi ? 'आंशिक' : 'PARTIAL')}</b></div>` : m.mode === 'circuit' ? `
+      <div><small>${hi ? 'स्थान' : 'POSITION'}</small><b>P${place}</b></div>
+      <div><small>${hi ? 'समय' : 'TIME'}</small><b>${elapsed.toFixed(1)}S</b></div>
+      <div><small>${hi ? 'ड्रिफ्ट' : 'DRIFT'}</small><b>${drift} PTS</b></div>` : m.mode === 'drift' ? `
+      <div><small>${hi ? 'ड्रिफ्ट स्कोर' : 'DRIFT SCORE'}</small><b>${drift} PTS</b></div>
+      <div><small>${hi ? 'समय' : 'TIME'}</small><b>${elapsed.toFixed(1)}S</b></div>` : `
+      <div><small>${hi ? 'दौड़ का समय' : 'RUN TIME'}</small><b>${elapsed.toFixed(1)}S</b></div>`;
     card.innerHTML = `
-      <div class="hd-modal-head"><h2>${m.id} COMPLETE · ${m.title.toUpperCase()}</h2><small>P${place} · ${elapsed.toFixed(1)}S</small></div>
-      <div class="hd-wl-meta">
-        <div><small>POSITION</small><b>P${place}</b></div>
-        <div><small>TIME</small><b>${elapsed.toFixed(1)}S</b></div>
-        <div><small>DRIFT</small><b>${drift} PTS</b></div>
-      </div>
+      <div class="hd-modal-head"><h2>${m.id} COMPLETE · ${m.title.toUpperCase()}</h2><small>${elapsed.toFixed(1)}S</small></div>
+      <div class="hd-wl-meta">${relevantMeta}</div>
+      ${objective && index === 5 ? `<div class="hd-wl-objective-result"><small>${hi ? 'बाला के साथ रेडियो कॉल' : 'BALA · RADIO RECALL'}</small><b>${hi ? `${objective.correct}/${objective.total} नाम सही बताए` : `${objective.correct} / ${objective.total} bend names recalled`}</b><span>${hi ? `${objective.wrong} गलत · ${objective.missed} छूटे · कहानी आगे बढ़ती है` : `${objective.wrong} wrong · ${objective.missed} missed · story continues`}</span></div>` : ''}
       ${objective && index === 6 ? `<div class="hd-wl-objective-result"><small>${hi ? `ब्रेक नियंत्रण · ${objective.grade === 'excellent' ? 'उत्कृष्ट' : objective.grade === 'steady' ? 'स्थिर' : 'अभ्यास जारी रखें'}` : `BRAKE PRECISION · ${objective.grade.toUpperCase()}`}</small><b>${hi ? `${objective.checked} में से ${objective.clean} निशान फ़ेड सीमा से नीचे` : `${objective.clean} / ${objective.checked} marks below fade threshold`}</b><span>${hi ? 'अधिकतम ब्रेक तापमान' : 'Peak brake temperature'} ${Math.round(objective.peakTemperature)}°C</span></div>` : ''}
+      ${objective && index === 8 ? `<div class="hd-wl-objective-result"><small>${hi ? 'प्रकाश के साथ सड़क सर्वेक्षण' : 'PRAKASH · LOW ROAD SURVEY'}</small><b>${hi ? `${objective.inspected} / ${objective.total} स्थान जाँचे` : `${objective.inspected} / ${objective.total} locations inspected`}</b><span>${hi ? `${objective.missed} स्थान छूटे · कहानी आगे बढ़ती है` : `${objective.missed} missed · story continues`}</span></div>` : ''}
       ${conv ? `<p class="hd-modal-lead" id="hd-wl-prompt">${conv.prompt}</p>
         <div class="hd-modal-actions">
           <button type="button" class="hd-modal-sec hd-wl-voice" id="hd-wl-voice" aria-pressed="false">HEAR SCENE</button>
@@ -1068,3 +1136,4 @@
 
   window.HD_CINEMATICS = { showMenu, hideMenu, setCamPreset, openSettings };
 })();
+
