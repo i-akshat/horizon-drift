@@ -47,14 +47,18 @@ check('tools/pause_test.js', () => {
   execFileSync(process.execPath, [path.join(root, 'tools', 'pause_test.js')], { stdio: 'pipe' });
 });
 
-// 5. Verify the supported language selector and persisted bilingual runtime.
+// 5. Verify the supported language selector, boot wiring, and persisted runtime.
 check('English and Hindi localization runtime', () => {
   const i18n = fs.readFileSync(path.join(root, 'js', '16-i18n-runtime.js'), 'utf8');
+  const main = fs.readFileSync(path.join(root, 'src', 'main.tsx'), 'utf8');
   if (!i18n.includes("'en'") || !i18n.includes("'hi'") || !i18n.includes('hd-language')) {
     throw new Error('English/Hindi selector or persisted localization runtime is missing');
   }
   if (!i18n.includes('MutationObserver') || !i18n.includes('localStorage')) {
     throw new Error('Dynamic UI translation or language persistence is missing');
+  }
+  if (!main.includes("'js/16-i18n-runtime.js'")) {
+    throw new Error('Hindi localization runtime is not loaded by the game boot sequence');
   }
 });
 
