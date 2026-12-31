@@ -296,7 +296,10 @@
     '“Next lap I’m braking ten metres later.”':'“अगले लैप में दस मीटर बाद ब्रेक लगाऊँगी।”',
     'ZOYA: "Neither of us can afford a bent subframe before finals."':'ज़ोया: “फ़ाइनल से पहले हममें से कोई मुड़ा हुआ सबफ़्रेम नहीं झेल सकता।”',
     'ZOYA: "Try it on dry slate, not in monsoon runoff."':'ज़ोया: “यह सूखे पत्थर पर करना, मानसून के बहाव में नहीं।”'
-  const en = new Map(Object.entries(hi).map(([source, translated]) => [translated, source]));
+  const originalText = new WeakMap();
+  const writtenText = new WeakMap();
+  const originalAttrs = new WeakMap();
+  const writtenAttrs = new WeakMap();
   const valid = new Set(['en', 'hi']);
   let language = (() => {
     try { return valid.has(localStorage.getItem('hd-language')) ? localStorage.getItem('hd-language') : 'en'; }
@@ -307,15 +310,18 @@
     const leading = value.match(/^\s*/)?.[0] || '';
     const trailing = value.match(/\s*$/)?.[0] || '';
     const core = value.slice(leading.length, value.length - trailing.length || undefined);
-    const table = target === 'hi' ? hi : en;
-    const result = table[core];
+    if (target !== 'hi') return value;
+    const result = hi[core];
     return result ? leading + result + trailing : value;
   }
 
   function translateTextNode(node) {
     if (node.nodeType !== Node.TEXT_NODE || !node.nodeValue) return;
-    const next = mapped(node.nodeValue, language);
-    if (next !== node.nodeValue) node.nodeValue = next;
+    const current = node.nodeValue;
+    if (!originalText.has(node) || current !== writtenText.get(node)) originalText.set(node, current);
+    const next = language === 'hi' ? mapped(originalText.get(node), 'hi') : originalText.get(node);
+    writtenText.set(node, next);
+    if (next !== current) node.nodeValue = next;
   }
 
   function translateElement(el) {
@@ -326,8 +332,14 @@
     while ((node = walker.nextNode())) translateTextNode(node);
     for (const attr of ['aria-label', 'title', 'placeholder']) {
       if (el.hasAttribute(attr)) {
-        const next = mapped(el.getAttribute(attr), language);
-        if (next !== el.getAttribute(attr)) el.setAttribute(attr, next);
+        const current = el.getAttribute(attr);
+        let originals = originalAttrs.get(el), written = writtenAttrs.get(el);
+        if (!originals) { originals = new Map(); originalAttrs.set(el, originals); }
+        if (!written) { written = new Map(); writtenAttrs.set(el, written); }
+        if (!originals.has(attr) || current !== written.get(attr)) originals.set(attr, current);
+        const next = language === 'hi' ? mapped(originals.get(attr), 'hi') : originals.get(attr);
+        written.set(attr, next);
+        if (next !== current) el.setAttribute(attr, next);
       }
     }
   }
