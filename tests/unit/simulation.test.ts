@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createFourCornerBrakes, stepBrakes } from '../../src/game/simulation/brakes';
 import { computeDriftPoints, computeTireGripFactor } from '../../src/game/simulation/drift';
+import { brakePrecisionGrade, buildBrakePrecisionCheckpoints, createBrakePrecisionRun, recordBrakePrecisionProgress } from '../../src/game/simulation/waterlineObjectives';
 import { gameBus } from '../../src/core/events/bus';
 import { DEFAULT_SETTINGS, DEFAULT_WATERLINE_SAVE, parseBestLap, parseSettings, parseWaterlineSave } from '../../src/platform/storage';
 import { WATERLINE_MISSIONS, WATERLINE_SECTORS } from '../../src/story/waterlineData';
@@ -119,5 +120,46 @@ describe('WATERLINE story mode data & save validation', () => {
       choices: { S01: 'told_time' },
       endingId: null
     });
+  });
+});
+
+describe('Waterline brake precision objective', () => {
+  it('grades three clean marks and tracks peak temperature', () => {
+    let run = createBrakePrecisionRun();
+    run = recordBrakePrecisionProgress(run, 140, 240);
+    run = recordBrakePrecisionProgress(run, 300, 280);
+    run = recordBrakePrecisionProgress(run, 460, 305);
+    expect(run).toEqual({ checkpoints: [140, 300, 460], checked: 3, clean: 3, peakTemperature: 305 });
+    expect(brakePrecisionGrade(run)).toBe('excellent');
+  });
+
+  it('records skipped marks once and does not award marks above fade onset', () => {
+    let run = createBrakePrecisionRun();
+    run = recordBrakePrecisionProgress(run, 301, 330);
+    expect(run).toEqual({ checkpoints: [140, 300, 460], checked: 2, clean: 0, peakTemperature: 330 });
+    run = recordBrakePrecisionProgress(run, 301, 200);
+    expect(run).toEqual({ checkpoints: [140, 300, 460], checked: 2, clean: 0, peakTemperature: 330 });
+    run = recordBrakePrecisionProgress(run, 460, 290);
+    expect(run).toEqual({ checkpoints: [140, 300, 460], checked: 3, clean: 1, peakTemperature: 330 });
+    expect(brakePrecisionGrade(run)).toBe('needs-work');
+  });
+
+  it('handles invalid telemetry conservatively', () => {
+    const run = recordBrakePrecisionProgress(createBrakePrecisionRun(), 140, Number.NaN);
+    expect(run.clean).toBe(0);
+    expect(run.peakTemperature).toBe(940);
+  });
+
+  it('places checks before three separated high-curvature track corners', () => {
+    const points = Array.from({ length: 600 }, (_, i) => {
+      const angle = (i / 600) * Math.PI * 2;
+      const radius = 220 + 45 * Math.sin(3 * angle) + 25 * Math.cos(2 * angle);
+      return { x: Math.cos(angle) * radius, z: Math.sin(angle) * radius };
+    });
+    const checkpoints = buildBrakePrecisionCheckpoints(points, 320);
+    expect(checkpoints).toHaveLength(3);
+    expect(checkpoints.every((distance) => distance > 0 && distance < 600)).toBe(true);
+    expect(checkpoints[0]).toBeLessThan(checkpoints[1]);
+    expect(checkpoints[1]).toBeLessThan(checkpoints[2]);
   });
 });

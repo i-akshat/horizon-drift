@@ -567,7 +567,8 @@
   }
 
   window.addEventListener('hd:waterline-complete', (ev) => {
-    const { index = 0, place = 1, elapsed = 0, drift = 0 } = ev.detail || {};
+    const { index = 0, place = 1, elapsed = 0, drift = 0, objective = null } = ev.detail || {};
+    const hi = document.documentElement.lang === 'hi';
     const wl = window.HD_WATERLINE;
     const m = wl?.missions?.[index];
     if (!m) return;
@@ -616,6 +617,7 @@
         <div><small>TIME</small><b>${elapsed.toFixed(1)}S</b></div>
         <div><small>DRIFT</small><b>${drift} PTS</b></div>
       </div>
+      ${objective && index === 6 ? `<div class="hd-wl-objective-result"><small>${hi ? `ब्रेक नियंत्रण · ${objective.grade === 'excellent' ? 'उत्कृष्ट' : objective.grade === 'steady' ? 'स्थिर' : 'अभ्यास जारी रखें'}` : `BRAKE PRECISION · ${objective.grade.toUpperCase()}`}</small><b>${hi ? `${objective.checked} में से ${objective.clean} निशान फ़ेड सीमा से नीचे` : `${objective.clean} / ${objective.checked} marks below fade threshold`}</b><span>${hi ? 'अधिकतम ब्रेक तापमान' : 'Peak brake temperature'} ${Math.round(objective.peakTemperature)}°C</span></div>` : ''}
       ${conv ? `<p class="hd-modal-lead" id="hd-wl-prompt">${conv.prompt}</p>
         <div class="hd-modal-actions">
           <button type="button" class="hd-modal-sec hd-wl-voice" id="hd-wl-voice" aria-pressed="false">HEAR SCENE</button>

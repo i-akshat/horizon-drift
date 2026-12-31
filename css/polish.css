@@ -475,3 +475,11 @@ body{
 #hd-modal-card .hd-wl-quote,#hd-modal-card .hd-wl-speaker{animation:hd-story-arrive .32s ease both}
 @media(prefers-reduced-motion:reduce){#hd-modal-card .hd-wl-quote,#hd-modal-card .hd-wl-speaker{animation:none}}
 @media(max-width:600px){.hd-wl-quote{font-size:14px;line-height:1.55;padding:12px 13px}.hd-modal-actions .hd-wl-voice{flex:1 1 100%}}
+
+#hd-mission-objective{position:fixed;z-index:38;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:min(92vw,620px);padding:10px 15px;border:1px solid #f3b56c55;border-left:3px solid #f3b56c;background:#08111beF;color:#f4f1ea;box-shadow:0 12px 34px #0008;font:700 11px/1.45 "JetBrains Mono",monospace;letter-spacing:.045em;text-align:center;pointer-events:none}
+#hd-mission-objective[hidden]{display:none}
+.hd-wl-objective-result{display:flex;flex-direction:column;gap:5px;margin:10px 0;padding:12px 14px;border:1px solid #f3b56c3d;border-left:3px solid #f3b56c;background:#f3b56c0a}
+.hd-wl-objective-result small{color:#f3b56c;font:700 10px/1.3 "JetBrains Mono",monospace;letter-spacing:.12em}
+.hd-wl-objective-result b{color:#f4f1ea;font:600 13px/1.5 "Space Grotesk",sans-serif}
+.hd-wl-objective-result span{color:#b8c7d4;font:500 11px/1.5 "JetBrains Mono",monospace}
+@media(max-width:600px){#hd-mission-objective{bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:9px;padding:9px 11px}}

@@ -7,6 +7,7 @@ import { App } from './app/App';
 import { gameBus } from './core/events/bus';
 import { createFourCornerBrakes, stepBrakes } from './game/simulation/brakes';
 import { computeDriftPoints, computeTireGripFactor } from './game/simulation/drift';
+import { brakePrecisionGrade, buildBrakePrecisionCheckpoints, createBrakePrecisionRun, recordBrakePrecisionProgress } from './game/simulation/waterlineObjectives';
 import { parseBestLap, parseSettings, parseWaterlineSave, sanitizeQualityTier } from './platform/storage';
 import {
   WATERLINE_CINEMATICS,
@@ -29,6 +30,10 @@ declare global {
       stepBrakes: typeof stepBrakes;
       computeDriftPoints: typeof computeDriftPoints;
       computeTireGripFactor: typeof computeTireGripFactor;
+      createBrakePrecisionRun: typeof createBrakePrecisionRun;
+      recordBrakePrecisionProgress: typeof recordBrakePrecisionProgress;
+      brakePrecisionGrade: typeof brakePrecisionGrade;
+      buildBrakePrecisionCheckpoints: typeof buildBrakePrecisionCheckpoints;
     };
     HD_STORAGE: {
       parseBestLap: typeof parseBestLap;
@@ -50,12 +55,16 @@ declare global {
 // Expose the single bundled Three.js, GSAP, version, and authoritative TS simulation
 window.THREE = THREE;
 window.gsap = gsap;
-window.HD_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.20.0';
+window.HD_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.22.0';
 window.HD_SIM = {
   createFourCornerBrakes,
   stepBrakes,
   computeDriftPoints,
-  computeTireGripFactor
+  computeTireGripFactor,
+  createBrakePrecisionRun,
+  recordBrakePrecisionProgress,
+  brakePrecisionGrade,
+  buildBrakePrecisionCheckpoints
 };
 window.HD_STORAGE = {
   parseBestLap,
