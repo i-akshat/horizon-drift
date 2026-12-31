@@ -296,6 +296,7 @@
     '“Next lap I’m braking ten metres later.”':'“अगले लैप में दस मीटर बाद ब्रेक लगाऊँगी।”',
     'ZOYA: "Neither of us can afford a bent subframe before finals."':'ज़ोया: “फ़ाइनल से पहले हममें से कोई मुड़ा हुआ सबफ़्रेम नहीं झेल सकता।”',
     'ZOYA: "Try it on dry slate, not in monsoon runoff."':'ज़ोया: “यह सूखे पत्थर पर करना, मानसून के बहाव में नहीं।”'
+  };
   const originalText = new WeakMap();
   const writtenText = new WeakMap();
   const originalAttrs = new WeakMap();
