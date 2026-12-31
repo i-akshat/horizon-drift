@@ -190,7 +190,7 @@ body.hd-reduced-motion *{animation:none!important;transition:none!important}
   backdrop-filter:blur(8px);
 }
 
-/* HUD Top-Left & Top-Right Non-Overlapping Layout */
+/* Driving dashboard: timer, conditions and sound controls share one left rail. */
 #lap{
   left:16px!important;top:calc(12px + env(safe-area-inset-top,0px))!important;
   font-size:16px!important;line-height:1.32!important;padding:8px 13px!important;
@@ -211,12 +211,13 @@ body.hd-reduced-motion *{animation:none!important;transition:none!important}
   font:700 11px 'Space Grotesk',sans-serif!important;letter-spacing:.12em!important;
 }
 #audio-toggle,#hd-music-btn{
-  top:auto!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;
+  top:calc(194px + env(safe-area-inset-top,0px))!important;bottom:auto!important;
   min-height:36px!important;padding:6px 12px!important;
   font:700 11px 'Space Grotesk',sans-serif!important;letter-spacing:.1em!important;
+  z-index:8!important;
 }
-#audio-toggle{right:268px!important}
-#hd-music-btn{right:374px!important}
+#audio-toggle{left:16px!important;right:auto!important}
+#hd-music-btn{left:118px!important;right:auto!important}
 
 /* Controls card (English-only per spec Section 39) */
 #help .key-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:2px 0}
@@ -477,9 +478,51 @@ body{
 @media(max-width:600px){.hd-wl-quote{font-size:14px;line-height:1.55;padding:12px 13px}.hd-modal-actions .hd-wl-voice{flex:1 1 100%}}
 
 #hd-mission-objective{position:fixed;z-index:38;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:min(92vw,620px);padding:10px 15px;border:1px solid #f3b56c55;border-left:3px solid #f3b56c;background:#08111beF;color:#f4f1ea;box-shadow:0 12px 34px #0008;font:700 11px/1.45 "JetBrains Mono",monospace;letter-spacing:.045em;text-align:center;pointer-events:none}
+#hd-mission-objective:not([hidden]){display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.hd-bend-call-choices{display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap;pointer-events:auto}
+.hd-bend-call-choice{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:7px 11px;border:1px solid #f3b56b66;border-radius:4px;background:linear-gradient(145deg,#f3b56b1c,#18212a);color:#fff;font:650 11px/1.2 "JetBrains Mono",monospace;letter-spacing:.025em;cursor:pointer;transition:background-color .16s,border-color .16s,transform .16s}
+.hd-bend-call-choice kbd{display:grid;place-items:center;min-width:20px;min-height:20px;border:1px solid #f3b56b70;border-radius:3px;color:#ffd08a;font:700 10px/1 "JetBrains Mono",monospace}
+.hd-bend-call-choice:hover{background:#f3b56b30;border-color:#ffd08a;transform:translateY(-1px)}
+.hd-bend-call-choice:focus-visible{outline:3px solid #ffd08a;outline-offset:3px}
+.hd-bend-call-choices[hidden]{display:none!important}
 #hd-mission-objective[hidden]{display:none}
 .hd-wl-objective-result{display:flex;flex-direction:column;gap:5px;margin:10px 0;padding:12px 14px;border:1px solid #f3b56c3d;border-left:3px solid #f3b56c;background:#f3b56c0a}
 .hd-wl-objective-result small{color:#f3b56c;font:700 10px/1.3 "JetBrains Mono",monospace;letter-spacing:.12em}
 .hd-wl-objective-result b{color:#f4f1ea;font:600 13px/1.5 "Space Grotesk",sans-serif}
 .hd-wl-objective-result span{color:#b8c7d4;font:500 11px/1.5 "JetBrains Mono",monospace}
-@media(max-width:600px){#hd-mission-objective{bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:9px;padding:9px 11px}}
+@media(max-width:600px){#hd-mission-objective{bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:9px;padding:9px 11px;gap:8px}.hd-bend-call-choice{min-height:44px;padding:8px 10px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.hd-bend-call-choice{transition:none}.hd-bend-call-choice:hover{transform:none}}
+
+/* Final interaction pass: keep recovery and vehicle inspection usable at every size. */
+.hd-r3f-modal{
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:radial-gradient(ellipse at 50% 42%,rgba(40,55,66,.32),transparent 58%),rgba(3,6,10,.93);
+  overscroll-behavior:contain;
+}
+.hd-r3f-card{
+  width:min(1040px,100%);
+  height:min(680px,calc(100svh - 32px));
+  border-radius:10px;
+  border-color:rgba(195,211,224,.24);
+  box-shadow:0 34px 100px #000b,0 3px 18px #0008,inset 0 1px #ffffff12;
+}
+.hd-r3f-head{min-height:64px;padding:12px clamp(14px,2.4vw,24px)}
+.hd-r3f-head h3{line-height:1.05}
+.hd-r3f-head small{display:block;margin-top:5px;line-height:1.5;color:#b9c8d3}
+.hd-r3f-canvas{min-height:280px;background:radial-gradient(ellipse at 50% 70%,#18232d 0%,#0b1118 52%,#070b10 100%)}
+.hd-r3f-close{min-width:94px;min-height:44px;border-radius:5px;border-color:#ffffff38;background:#18212a;transition:background-color .16s,border-color .16s,transform .16s}
+.hd-r3f-close:hover{background:#222d38;border-color:#ffffff58}
+.hd-r3f-close:focus-visible{outline:3px solid #ffd08a;outline-offset:3px}
+.hd-r3f-modal[role="alertdialog"] .hd-r3f-card{height:auto;max-width:520px;padding:clamp(20px,4vw,32px)}
+.hd-r3f-modal[role="alertdialog"] .hd-r3f-head{padding:0 0 16px;margin-bottom:16px}
+.hd-r3f-modal[role="alertdialog"] .hd-r3f-head h3{color:#ffd08a}
+.hd-r3f-modal[role="alertdialog"] .hd-r3f-head small{color:#c6d0d8;font:500 13px/1.6 "Space Grotesk",system-ui,sans-serif}
+@media(max-width:600px){
+  .hd-r3f-card{height:min(600px,calc(100svh - 24px));border-radius:8px}
+  .hd-r3f-head{align-items:flex-start;gap:12px;padding:12px}
+  .hd-r3f-head h3{font-size:19px}
+  .hd-r3f-head small{max-width:42vw;font-size:9px;letter-spacing:.04em}
+  .hd-r3f-close{min-width:76px;padding-inline:10px}
+}
+@media(prefers-reduced-motion:reduce){.hd-r3f-close{transition:none}}
+
