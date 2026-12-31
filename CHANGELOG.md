@@ -2,8 +2,19 @@
 
 ## Unreleased
 
+- Refined dusk distance haze, shadow colour separation, film grain and vignette to improve road and ridge readability.
+- Added three slow-pass workshop survey points to WATERLINE M09 with localized prompts and an inspected/missed debrief.
+- Added M06 radio-recall, M07 brake-precision and M09 workshop-survey progression records while preserving campaign saves.
+- Rebalanced the race HUD layout and added a more detailed isolated GT studio showcase.
 - Added M07 three-mark brake-temperature assessment with a non-blocking post-run grade.
 - Added preservation baseline, source-backed redevelopment audit, visual art direction and phase progress records.
+
+## v1.23.0 (2026-12-31)
+- **Dusk Graphics:** Reduced dusk fog density and added cool distance haze, subtle cool-shadow grading, and more restrained grain and vignette to separate the road, car and distant ridge.
+- **WATERLINE M09:** Added three visible low-road workshop survey gates. Slow down in each marked zone to inspect workshop access, the power line and water exposure. Results show inspected and missed sites and do not block campaign progression.
+- **Campaign Continuity:** Preserved M06 radio recall and M07 brake care as saved story evidence; expanded the M09 workshop-survey notebook record.
+- **Dashboard & Showcase:** Refined the in-race HUD layout and improved the isolated 3D GT studio presentation without taking ownership of the live race renderer.
+- **Verification:** TypeScript, unit, repository and asset checks passed; production build passed with the existing Three/Drei `BatchedMesh` compatibility warning. Browser visual review is still pending in this environment.
 
 ## v1.20.0 (2026-12-31)
 - **Hindi localization:** Added a persistent English/Hindi selector in Settings and translated the landing screen, race menu, pause/settings controls, control card, WATERLINE mission briefings, radio lines, conversations, notebook entries, endings, and dynamic result panels.
@@ -38,3 +49,4 @@
 - Complete camera pipeline fix (zoom, horizon reset, menu drag/scroll orbit, TV cam guard).
 - Replaced all 46 car names with original invented models.
 - Fixed golden-hour freeze, rain/wetness sync, and adaptive pixel-ratio cap.
+
