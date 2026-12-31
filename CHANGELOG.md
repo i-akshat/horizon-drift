@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v1.20.0 (2026-12-31)
+- **Hindi localization:** Added a persistent English/Hindi selector in Settings and translated the landing screen, race menu, pause/settings controls, control card, WATERLINE mission briefings, radio lines, conversations, notebook entries, endings, and dynamic result panels.
+- **Devanagari typography:** Added Noto Sans Devanagari with system fallbacks and adjusted Hindi interface tracking for legibility.
+- **Dynamic interface coverage:** Localized late-rendered race and story UI without adding work to the simulation or render loop.
+
+
 ## v1.19.1 (2026-12-31)
 - **Pause → Main Menu Reset:** Returning to the main menu from a race pause now calls `HD_RACE.preparePractice()` before `showMenu()`, and `showMenu()` clears `HD_STORY_MODE`, `HD_RACE_ACTIVE` and garage race state so a previous run can no longer block menu input or wrongly keep the race flagged active.
 - **Story Mission Restart & Completion Guards:** Pause-restart re-enters the active WATERLINE mission (`startWaterlineMission`) instead of dropping into practice; mission and practice completion handlers are gated on `HD_RACE_ACTIVE`; `startWaterlineStory` resets a completed save and refreshes the story menu label; notebook/ending close paths no longer dead-end and Escape with the menu hidden returns to the main menu.
