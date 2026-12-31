@@ -50,7 +50,7 @@ function ShowcaseVehicle({ paintHex }: { paintHex: number }) {
       {([-0.45, 0.45] as const).map(x => <mesh key={x} position={[x, -0.16, -2.22]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.075, 0.075, 0.08, 16]} /><meshStandardMaterial color="#aeb9c1" metalness={0.9} roughness={0.2} /></mesh>)}
       {([-0.58, 0.58] as const).map(x => <mesh key={x} position={[x, 0.08, -2.11]}><boxGeometry args={[0.045, 0.28, 0.12]} /><meshStandardMaterial color="#272d33" metalness={0.68} roughness={0.32} /></mesh>)}
       <mesh position={[0, 0.245, -2.17]}><boxGeometry args={[1.96, 0.045, 0.24]} /><meshStandardMaterial color="#1b2128" metalness={0.64} roughness={0.3} /></mesh>
-      {wheels.map(([x, z]) => <ShowcaseWheel key={`${x}_${z}`} x={x} z={z} />)}
+      {wheels.map(([x, z]) => <DetailedWheel key={`${x}_${z}`} x={x} z={z} />)}
       <mesh position={[0, 0.32, 0.12]}><boxGeometry args={[0.045, 0.016, 0.52]} /><meshStandardMaterial color="#ffd08a" emissive="#e87a42" emissiveIntensity={0.32} /></mesh>
     </group>
   );
