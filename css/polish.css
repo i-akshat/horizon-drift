@@ -328,7 +328,7 @@ body.hd-reduced-motion *{animation:none!important;transition:none!important}
 }
 
 
-/* ---- v1.20.0 Visual Finish: richer surfaces, clearer state, quieter motion ---- */
+/* ---- Visual finish: richer surfaces, clearer state, quieter motion ---- */
 :root{
   --hd-ink:#080d13;
   --hd-panel-edge:rgba(194,211,227,.2);
