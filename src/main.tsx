@@ -50,7 +50,7 @@ declare global {
 // Expose the single bundled Three.js, GSAP, version, and authoritative TS simulation
 window.THREE = THREE;
 window.gsap = gsap;
-window.HD_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.19.1';
+window.HD_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.20.0';
 window.HD_SIM = {
   createFourCornerBrakes,
   stepBrakes,
@@ -87,7 +87,8 @@ const ENGINE_SCRIPTS = [
   'js/12-glsl-fx.js',
   'js/13-dynamic-hud.js',
   'js/15-trackside.js',
-  'js/14-i18n.js'
+  'js/14-i18n.js',
+  'js/16-i18n-runtime.js'
 ];
 
 function loadClassicScript(src: string): Promise<void> {
