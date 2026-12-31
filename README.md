@@ -15,6 +15,10 @@ A 3D browser racing experience set across the Deccan Ridge mountain circuit.
 
 ---
 
+## Language
+
+The interface and WATERLINE campaign are available in English and Hindi. Change the language in **Settings**; your selection is saved in this browser.
+
 ## Controls
 
 | Input | Action |

@@ -47,10 +47,19 @@ check('tools/pause_test.js', () => {
   execFileSync(process.execPath, [path.join(root, 'tools', 'pause_test.js')], { stdio: 'pipe' });
 });
 
-// 5. English-only UI check (per Section 39: no #hd-lang selector)
-check('English-only UI (no #hd-lang)', () => {
-  const i18n = fs.readFileSync(path.join(root, 'js', '14-i18n.js'), 'utf8');
-  if (i18n.includes('hd-lang')) throw new Error('Multilingual #hd-lang selector found in js/14-i18n.js');
+// 5. Verify the supported language selector, boot wiring, and persisted runtime.
+check('English and Hindi localization runtime', () => {
+  const i18n = fs.readFileSync(path.join(root, 'js', '16-i18n-runtime.js'), 'utf8');
+  const main = fs.readFileSync(path.join(root, 'src', 'main.tsx'), 'utf8');
+  if (!i18n.includes("'en'") || !i18n.includes("'hi'") || !i18n.includes('hd-language')) {
+    throw new Error('English/Hindi selector or persisted localization runtime is missing');
+  }
+  if (!i18n.includes('MutationObserver') || !i18n.includes('localStorage')) {
+    throw new Error('Dynamic UI translation or language persistence is missing');
+  }
+  if (!main.includes("'js/16-i18n-runtime.js'")) {
+    throw new Error('Hindi localization runtime is not loaded by the game boot sequence');
+  }
 });
 
 // 6. Driving TDZ guard (pS declared before reset() call)

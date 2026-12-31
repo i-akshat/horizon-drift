@@ -1,4 +1,4 @@
-// English-only control help card formatter (per Section 39: English-only product).
+// Accessible control help card. js/16-i18n-runtime.js localizes it after boot.
 (() => {
   const rows = [
     ['W A S D / ↑↓←→', 'Drive'],

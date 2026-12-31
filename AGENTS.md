@@ -4,7 +4,7 @@
 - **Title:** Horizon Drift
 - **Setting:** Deccan Ridge mountain circuit, dynamic weather & time-of-day, 4-wheel brake thermal/wear simulation, and a 46-car garage.
 - **Modes:** Circuit (3 laps with traffic), Time Attack (1 solo lap), Drift Test (1 solo lap).
-- **Language Scope:** English-only UI, telemetry, and documentation (no multilingual selector or RTL layout).
+- **Language Scope:** English and Hindi UI, telemetry labels, story text, and documentation. Hindi uses left-to-right Devanagari typography; preserve a clear English fallback.
 
 ## 2. Non-Negotiable Rules
 1. Inspect existing source before editing.
