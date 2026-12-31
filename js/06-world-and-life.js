@@ -192,7 +192,7 @@ const ext6=(()=>{
 const CL=T.MathUtils.clamp, soft6=paintTex(64,64,c=>{const q=c.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.4,'#fff8');q.addColorStop(1,'#fff0');c.fillStyle=q;c.fillRect(0,0,64,64)});
 // ---- continuous day-night cycle, seasons and weather fronts ----
 let phase=tod==2?.86:tod==1?.76:.5,lapse=1,days=0,dayF=1,nightF=0,duskF=0,sunElev=1,envDay=-9,envTimer=99,hudT=0;
-let wx=0,wxRain=0,wxTgt=0,rainTgt=0,wxTimer=14,wxSeed=3,wetAuto=true,windKmh=6;
+let wx=0,wxRain=0,wxTgt=0,rainTgt=0,wxTimer=14,wxSeed=3,wetAuto=true,windKmh=6,weatherMissionLock=false;
 const sunDir6=new V(),lightDir6=new V(),tmp6=new V(),tmp6b=new V();
 const envScene6=new T.Scene();envScene6.add(new T.Mesh(sky.geometry,skyM));
 function regenEnv6(){if(env)env.dispose();env=pm.fromScene(envScene6,0,1,1000);scene.environment=env.texture}
@@ -200,14 +200,15 @@ let cine=false,cineIdx=0,cineT=0,photo6=false;
 addEventListener('hd:camkey',()=>{cine=false;photo6=false});
 const cineCams=[];for(let k=0;k<600;k+=30){const p=pts[k],n=pts[(k+1)%600],d=n.clone().sub(p).normalize(),sd=(k/30)%2?1:-1,off=10.5+hash(k,201)*3,cx=p.x+d.z*off*sd,cz=p.z-d.x*off*sd;cineCams.push(new V(cx,height(cx,cz)+3.5+hash(k,202)*2+(hash(k,203)<.3?6:0),cz))}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.repeat)return;
- if(k=='j')lapse=lapse==1?90:1;
- if(k=='t')phase=[.5,.72,.86][tod];
+ if(k=='j'&&!window.HD_STORY_MODE)lapse=lapse==1?90:1;
+ if(k=='t'&&!window.HD_STORY_MODE)phase=[.5,.72,.86][tod];
  if(k=='b'){cine=!cine;cineT=0;camToast(cine?'TV CAMERAS':'DRIVER CAMERA')}
  if(k=='o')photo6=!photo6;
- if(k=='v'){rainTgt=rainTgt>.5?0:1;wxTgt=Math.max(wxTgt,rainTgt);wxTimer=25}
- if(k=='f')wetAuto=!wetAuto});
+ if(k=='v'&&!window.HD_STORY_MODE){rainTgt=rainTgt>.5?0:1;wxTgt=Math.max(wxTgt,rainTgt);wxTimer=25}
+ if(k=='f'&&!window.HD_STORY_MODE)wetAuto=!wetAuto});
 addEventListener('hd:story-beat',e=>{const stages=[16.25,16.75,17.25,17.63,17.87];phase=stages[Math.max(0,Math.min(4,e.detail))]/24;wxTimer=999;if(e.detail<2){wxTgt=0;rainTgt=0}else if(e.detail==2){wxTgt=.5;rainTgt=.08}else{wxTgt=1;rainTgt=e.detail==3?.62:1}});
-window.HD_WEATHER=(t,r)=>{phase=[.72,.5,.86][t];wx=wxTgt=wxRain=rainTgt=r;wxTimer=20;envDay=-9;envTimer=99};
+window.HD_WEATHER=(t,r,lock=false)=>{weatherMissionLock=!!lock;phase=[.72,.5,.86][t];wx=wxTgt=wxRain=rainTgt=r;wxTimer=20;envDay=-9;envTimer=99};
+window.HD_WEATHER_LOCK=(lock)=>{weatherMissionLock=!!lock};
 // ---- nitro pickups ----
 const pickGeoms=[];for(let i=0;i<24;i++){const k=(25+i*25)%600,p=pts[k],n=pts[(k+1)%600],d=n.clone().sub(p).normalize(),off=[-3,0,3][i%3];
  const m=new T.Mesh(new T.TorusGeometry(1.5,.14,10,30),new T.MeshBasicMaterial({color:new T.Color(i%3?.2:.3,2.6,3.2),transparent:true,opacity:.95}));
@@ -289,7 +290,7 @@ return()=>{
  const speedF=vel.x*fwd6.x+vel.z*fwd6.z,speedL=vel.x*rgt6.x+vel.z*rgt6.z;
  // weather fronts
  const held=window.HD_PRESENTATION_ACTIVE?.();
- wxTimer-=held?0:dt*(lapse>1?5:1);if(wxTimer<0){wxTimer=30+Math.random()*40;const r=Math.random();if(r<.5){wxTgt=0;rainTgt=0}else if(r<.78){wxTgt=.65;rainTgt=0}else{wxTgt=1;rainTgt=1}}
+ if(!weatherMissionLock){wxTimer-=held?0:dt*(lapse>1?5:1);if(wxTimer<0){wxTimer=30+Math.random()*40;const r=Math.random();if(r<.5){wxTgt=0;rainTgt=0}else if(r<.78){wxTgt=.65;rainTgt=0}else{wxTgt=1;rainTgt=1}}}
  wx+=(wxTgt-wx)*Math.min(1,dt*.22);wxRain+=(rainTgt-wxRain)*Math.min(1,dt*.45);
  windKmh=Math.max(0,5+wx*24+Math.sin(t*.6)*3*(1+wx*2)+Math.sin(t*1.7)*wx*4);
  // continuous sun
@@ -307,7 +308,8 @@ return()=>{
  else sun.color.setRGB(U.sunC.value.r,U.sunC.value.g,U.sunC.value.b);
  sun.intensity=li;sun.position.copy(pos).addScaledVector(lightDir6,120);sun.target.position.copy(pos);
  hemi.intensity=mix(.16,.62,dayF)*(1+wx*.2)+duskF*.08;
- fogK=mix(mix(.0095,.0042,dayF),.017,wx)+duskF*.0015;
+ // Keep dusk and overcast haze atmospheric without flattening the road and vehicle silhouettes.
+ fogK=mix(mix(.0095,.0042,dayF),.014,wx)+duskF*.0008;
  if(wetAuto)fog.uniforms.wet.value=CL(.85*wxRain,0,.9);
  sun.shadow.radius=3+(1-dayF)*3+wx*3;
  tod=sunElev>.32?0:sunElev>-.04?1:2;
@@ -434,4 +436,5 @@ return()=>{
   const c=cineCams[cineIdx];cam.position.set(c.x+Math.sin(t*.9)*.3,c.y+Math.sin(t*1.3)*.15,c.z+Math.cos(t*.7)*.3);
   cam.lookAt(pos.x+vel.x*.22,pos.y+.95,pos.z+vel.z*.22);cam.fov=34;cam.updateProjectionMatrix();cam.updateMatrixWorld()}
 }})();
+
 
