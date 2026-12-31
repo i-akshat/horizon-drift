@@ -177,7 +177,7 @@ extras=function(){
 const DEFAULT_OPT={musicVol:1,quality:'high',shake:1,reduced:false};
 let opt={...DEFAULT_OPT};
 try{const raw=JSON.parse(localStorage.getItem('hd-menu-settings')||'null');if(raw)opt={...DEFAULT_OPT,...raw}}catch(_){}
-if(localStorage.getItem('hd-reduced')==='1')opt.reduced=true;
+{const storedReduced=localStorage.getItem('hd-reduced');if(storedReduced==='1'||(storedReduced===null&&reduced))opt.reduced=true;}
 let optReduced=!!opt.reduced;
 function saveOpt(){try{localStorage.setItem('hd-menu-settings',JSON.stringify(opt));localStorage.setItem('hd-reduced',opt.reduced?'1':'0')}catch(_){}}
 let musicVolFactor=opt.musicVol==null?1:opt.musicVol;
@@ -242,5 +242,5 @@ try{const ge=document.getElementById('garage');
 }catch(_){}
 enforceSingleBody();
 if(window.CAR)applyCarIdentity(window.CAR);
-window.HD_CINEDETAIL={get opt(){return opt},setOpt,resetOpt,applyOpt,get music(){return music}};
+window.HD_CINEDETAIL={get opt(){return opt},setOpt,resetOpt,applyOpt,get music(){return music},setMusicVol(v){setOpt({musicVol:clamp(Number(v)||0,0,1)})},applyQuality(q){setOpt({quality:['high','medium','low'].includes(q)?q:'high'})},setShake(v){setOpt({shake:clamp(Number(v)||0,0,1.5)})},setReduced(on){setOpt({reduced:!!on})}};
 })();

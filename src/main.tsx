@@ -50,7 +50,7 @@ declare global {
 // Expose the single bundled Three.js, GSAP, version, and authoritative TS simulation
 window.THREE = THREE;
 window.gsap = gsap;
-window.HD_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.19.0';
+window.HD_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.19.1';
 window.HD_SIM = {
   createFourCornerBrakes,
   stepBrakes,

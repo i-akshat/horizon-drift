@@ -1,5 +1,5 @@
 {
-  "version": "1.19.0",
+  "version": "1.19.1",
   "assets": [
     { "id": "brand-favicon", "path": "assets/brand/favicon.svg", "category": "brand", "owner": "Akshat Verma", "license": "Proprietary" },
     { "id": "brand-logo", "path": "assets/brand/logo.png", "category": "brand", "owner": "Akshat Verma", "license": "Proprietary" },

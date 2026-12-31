@@ -48,7 +48,7 @@
       </div>
       <div class="hd-land-top-right">
         <span class="hd-land-live"><i></i>LIVE 3D WORLD</span>
-        <span class="hd-land-ver">BUILD v${window.HD_VERSION || '1.19.0'}</span>
+        <span class="hd-land-ver">BUILD v${window.HD_VERSION || '1.19.1'}</span>
       </div>
     </div>
     <div class="hd-land-center">
@@ -86,12 +86,14 @@
     syncLegacyOverlays(true);
     setCamPreset('hero', true);
     clearInterval(landingTimer);
-    landingTimer = setInterval(() => {
-      if (landing.hidden) { clearInterval(landingTimer); return; }
-      landingShotIdx = (landingShotIdx + 1) % landingShots.length;
-      setCamPreset(landingShots[landingShotIdx]);
-    }, 4500);
-    if (window.gsap && localStorage.getItem('hd-reduced') !== '1') {
+    if (!document.body.classList.contains('hd-reduced-motion')) {
+      landingTimer = setInterval(() => {
+        if (landing.hidden) { clearInterval(landingTimer); return; }
+        landingShotIdx = (landingShotIdx + 1) % landingShots.length;
+        setCamPreset(landingShots[landingShotIdx]);
+      }, 4500);
+    }
+    if (window.gsap && !document.body.classList.contains('hd-reduced-motion')) {
       gsap.fromTo(landing.querySelectorAll('.hd-land-eyebrow, .hd-land-title, .hd-land-copy, .hd-land-cta-row'),
         { y: 24, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.7, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' }
@@ -235,9 +237,81 @@
   modalPanel.hidden = true;
   modalPanel.setAttribute('role', 'dialog');
   modalPanel.setAttribute('aria-modal', 'true');
+  modalPanel.tabIndex = -1;
   modalPanel.innerHTML = `<div class="hd-modal-card" id="hd-modal-card"></div>`;
   document.body.appendChild(modalPanel);
   modalPanel.addEventListener('click', e => { if (e.target === modalPanel) modalPanel.hidden = true; });
+
+  // ---- 4a. Dialog focus management (keyboard & screen-reader accessibility) ----
+  const FOCUSABLE_SEL = 'button:not([disabled]),select:not([disabled]),input:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])';
+  function visibleFocusables(root) {
+    return [...root.querySelectorAll(FOCUSABLE_SEL)].filter(el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+  }
+  function labelDialog(panel, fallback) {
+    const h = panel.querySelector('h2');
+    if (h) {
+      if (!h.id) h.id = 'hd-dialog-title';
+      panel.setAttribute('aria-labelledby', h.id);
+      panel.removeAttribute('aria-label');
+    } else if (!panel.getAttribute('aria-label')) {
+      panel.setAttribute('aria-label', fallback || 'Dialog');
+    }
+  }
+  function focusModalDialog() {
+    if (modalPanel.hidden) return;
+    labelDialog(modalPanel, 'Horizon Drift');
+    const f = visibleFocusables(modalPanel);
+    const target = f[0] || modalPanel;
+    try { target.focus({ preventScroll: true }); } catch (_) { try { target.focus(); } catch (__) {} }
+  }
+  let modalReturnFocus = null;
+  let modalWasOpen = false;
+  function restoreFocus(el) {
+    if (!el || el === document.body || !el.isConnected) return false;
+    try { el.focus({ preventScroll: true }); return document.activeElement === el; } catch (_) { return false; }
+  }
+  new MutationObserver(() => {
+    if (!modalPanel.hidden) {
+      if (!modalWasOpen) modalReturnFocus = document.activeElement;
+      modalWasOpen = true;
+      labelDialog(modalPanel, 'Horizon Drift');
+      requestAnimationFrame(() => {
+        if (modalPanel.hidden) return;
+        if (!modalPanel.contains(document.activeElement)) focusModalDialog();
+      });
+    } else if (modalWasOpen) {
+      modalWasOpen = false;
+      const el = modalReturnFocus;
+      modalReturnFocus = null;
+      if (!restoreFocus(el)) {
+        // Opener may be inside the pause layer that re-appears shortly after a dialog opened from pause.
+        setTimeout(() => {
+          if (!modalPanel.hidden || modalPanel.contains(document.activeElement)) return;
+          if (!restoreFocus(el)) {
+            const p = $('hd-pause-overlay');
+            if (p && !p.hidden) { const r = $('hd-p-resume'); if (r) try { r.focus({ preventScroll: true }); } catch (_) {} }
+          }
+        }, 200);
+      }
+    }
+  }).observe(modalPanel, { attributes: true, attributeFilter: ['hidden'] });
+  // Content replaced while a dialog stays open (beats, reset, notebook) must not drop keyboard focus to <body>.
+  const modalCard = $('hd-modal-card');
+  if (modalCard) new MutationObserver(() => {
+    if (modalPanel.hidden || modalPanel.contains(document.activeElement)) return;
+    focusModalDialog();
+  }).observe(modalCard, { childList: true });
+  addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const panel = !modalPanel.hidden ? modalPanel : (($('hd-pause-overlay') && !$('hd-pause-overlay').hidden) ? $('hd-pause-overlay') : null);
+    if (!panel) return;
+    const f = visibleFocusables(panel);
+    if (!f.length) { e.preventDefault(); try { panel.focus({ preventScroll: true }); } catch (_) {} return; }
+    const first = f[0], last = f[f.length - 1], active = document.activeElement;
+    if (!panel.contains(active)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    else if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+  }, true);
 
   // ---- 4b. WATERLINE Story Mode Director (10 Missions, 6 Cinematics, Conversations, Notebook) ----
   const WL_KEY = 'hd-waterline-v3';
@@ -269,7 +343,7 @@
     }
   }
 
-  function openNotebook() {
+  function openNotebook(onClose) {
     const card = $('hd-modal-card');
     const st = getWaterlineSave();
     const entries = window.HD_WATERLINE?.notebook || [];
@@ -297,7 +371,7 @@
       syncStoryMenuButton();
       openNotebook();
     });
-    $('hd-m-close')?.addEventListener('click', () => { modalPanel.hidden = true; });
+    $('hd-m-close')?.addEventListener('click', () => { modalPanel.hidden = true; if (typeof onClose === 'function') onClose(); });
   }
 
   function playWaterlineCinematic(cineId, onDone) {
@@ -368,7 +442,7 @@
   function startWaterlineStory() {
     const st = getWaterlineSave();
     const idx = st.completedMissions >= 10 ? 0 : st.completedMissions;
-    if (st.completedMissions >= 10) saveWaterline({ completedMissions: 0, choices: {}, endingId: null });
+    if (st.completedMissions >= 10) { saveWaterline({ completedMissions: 0, choices: {}, endingId: null }); syncStoryMenuButton(); }
     if (idx === 0) {
       playWaterlineCinematic('C00', () => openMissionBriefing(0));
     } else {
@@ -395,6 +469,7 @@
       if (index >= 9) {
         const end = wl.endings.find(e => e.id === (st.endingId || 'A')) || wl.endings[0];
         const card = $('hd-modal-card');
+        const showEnding = () => {
         card.innerHTML = `
           <div class="hd-modal-head"><h2>WATERLINE · ENDING ${end.id}</h2><small>${end.title.toUpperCase()}</small></div>
           <p class="hd-modal-lead">${end.outcome}</p>
@@ -404,8 +479,10 @@
           </div>
         `;
         modalPanel.hidden = false;
-        $('hd-wl-nb')?.addEventListener('click', openNotebook);
+        $('hd-wl-nb')?.addEventListener('click', () => openNotebook(showEnding));
         $('hd-wl-fin')?.addEventListener('click', () => { modalPanel.hidden = true; showMenu(); });
+        };
+        showEnding();
       } else {
         openMissionBriefing(index + 1);
       }
@@ -516,6 +593,7 @@
     $('hd-s-red')?.addEventListener('change', e => window.HD_CINEDETAIL?.setReduced(e.target.checked));
     $('hd-m-reset')?.addEventListener('click', () => {
       localStorage.setItem('hd-vol', '0.82');
+      try { if (window.HD_AUDIO?.output && window.HD_AUDIO?.context && !window.HD_AUDIO.muted) window.HD_AUDIO.output.gain.setTargetAtTime(0.82, window.HD_AUDIO.context.currentTime, 0.05); } catch (_) {}
       window.HD_CINEDETAIL?.applyQuality('high');
       window.HD_CINEDETAIL?.setShake(1);
       window.HD_CINEDETAIL?.setMusicVol(1);
@@ -544,10 +622,14 @@
   const exitScreen = document.createElement('section');
   exitScreen.id = 'hd-exit-screen';
   exitScreen.hidden = true;
+  exitScreen.tabIndex = -1;
+  exitScreen.setAttribute('role', 'dialog');
+  exitScreen.setAttribute('aria-modal', 'true');
+  exitScreen.setAttribute('aria-labelledby', 'hd-exit-title');
   exitScreen.innerHTML = `
     <div class="hd-exit-card">
       <div class="hd-exit-kicker">SESSION ENDED</div>
-      <h2>HORIZON DRIFT</h2>
+      <h2 id="hd-exit-title">HORIZON DRIFT</h2>
       <p>Telemetry and audio have been suspended. Return to the circuit whenever you are ready to drive again.</p>
       <div class="hd-modal-actions stack">
         <button type="button" class="hd-mm-btn primary" id="hd-exit-return">RETURN TO MAIN MENU</button>
@@ -585,6 +667,7 @@
       $('hd-pause-overlay').hidden = true;
       try { paused = true; locked = true; window.HD_RACE_ACTIVE = false; window.HD_AUDIO?.pause(true); } catch (_) {}
       exitScreen.hidden = false;
+      try { $('hd-exit-return')?.focus({ preventScroll: true }); } catch (_) {}
     });
   }
 
@@ -600,7 +683,7 @@
       chase:   { yaw: 3.05, pitch: 0.08, dist: 5.4, height: 1.15, fov: 50, lookY: 0.68 }
     };
     const target = presets[mode] || presets.hero;
-    if (window.gsap && !instant && localStorage.getItem('hd-reduced') !== '1') {
+    if (window.gsap && !instant && !document.body.classList.contains('hd-reduced-motion')) {
       gsap.to(camState, { ...target, duration: 1.05, ease: 'power3.out' });
     } else {
       Object.assign(camState, target);
@@ -638,13 +721,14 @@
   function showMenu() {
     menuShell.hidden = false;
     document.body.classList.add('hd-in-menu');
+    try { window.HD_STORY_MODE = false; window.HD_RACE_ACTIVE = false; window.HD_GARAGE?.setRaceActive(false); } catch (_) {}
     syncLegacyOverlays(true);
     syncSpecCard();
     syncStoryMenuButton();
     try { locked = true; } catch (_) {}
     menuShell.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('on', b.dataset.cam === 'hero'));
     setCamPreset('hero');
-    if (window.gsap && localStorage.getItem('hd-reduced') !== '1') {
+    if (window.gsap && !document.body.classList.contains('hd-reduced-motion')) {
       gsap.fromTo(menuShell.querySelectorAll('.hd-mm-kicker, .hd-mm-title, .hd-mm-sub, .hd-mm-btn'),
         { y: 18, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.52, stagger: 0.05, ease: 'power3.out', clearProps: 'transform' }
@@ -692,7 +776,12 @@
 
   // ---- 6. Escape Modal & Q Garage Shortcut ----
   addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !modalPanel.hidden) modalPanel.hidden = true;
+    if (e.key === 'Escape' && !modalPanel.hidden) {
+      modalPanel.hidden = true;
+      try {
+        if (menuShell.hidden && exitScreen.hidden && !window.HD_RACE_ACTIVE && !window.HD_STORY_MODE && document.getElementById('garage')?.hidden !== false) showMenu();
+      } catch (_) {}
+    }
     if (e.key.toLowerCase() === 'q' && !e.repeat && !menuShell.hidden && modalPanel.hidden && exitScreen.hidden) {
       e.preventDefault();
       if (window.sound) window.sound();
@@ -703,6 +792,7 @@
     }
   });
   window.HD_PRESENTATION_ACTIVE = () => !landing.hidden || !menuShell.hidden || !exitScreen.hidden;
+  window.HD_UI = { showMenu };
 
   // ---- 7. Studio Spotlight Cursor & Micro-Interactions ----
   menuShell.querySelectorAll('.hd-mm-btn').forEach(btn => {
@@ -716,7 +806,7 @@
   const landBtn = $('hd-land-enter');
   if (landBtn) {
     landBtn.addEventListener('pointermove', e => {
-      if (localStorage.getItem('hd-reduced') === '1') return;
+      if (document.body.classList.contains('hd-reduced-motion')) return;
       const r = landBtn.getBoundingClientRect();
       const dx = (e.clientX - (r.left + r.width / 2)) * 0.08;
       const dy = (e.clientY - (r.top + r.height / 2)) * 0.14;
@@ -744,9 +834,13 @@
   const pauseEl = document.createElement('section');
   pauseEl.id = 'hd-pause-overlay';
   pauseEl.hidden = true;
+  pauseEl.tabIndex = -1;
+  pauseEl.setAttribute('role', 'dialog');
+  pauseEl.setAttribute('aria-modal', 'true');
+  pauseEl.setAttribute('aria-labelledby', 'hd-pause-title');
   pauseEl.innerHTML = `
     <div class="hd-pause-card">
-      <h2>RACE PAUSED</h2>
+      <h2 id="hd-pause-title">RACE PAUSED</h2>
       <div class="hd-pause-sub">TELEMETRY SUSPENDED · DECCAN RIDGE</div>
       <div class="hd-pause-actions">
         <button type="button" class="hd-mm-btn primary" id="hd-p-resume"><span>RESUME RACE</span><small>ESC / P</small></button>
@@ -759,25 +853,53 @@
   `;
   document.body.appendChild(pauseEl);
 
+  // Keyboard focus for the pause dialog is handled in the visibility tick below (never steals focus from an open modal).
+  let pausePrevFocus = null;
+
   $('hd-p-resume')?.addEventListener('click', () => {
     try { paused = false; if (typeof msg !== 'undefined' && msg) msg.textContent = ''; window.HD_AUDIO?.pause(false); } catch (_) {}
     pauseEl.hidden = true;
   });
   $('hd-p-restart')?.addEventListener('click', () => {
     pauseEl.hidden = true;
-    try { window.HD_RACE?.startPractice(typeof raceMode !== 'undefined' ? raceMode : 'circuit'); } catch (_) {}
+    try {
+      const mIdx = typeof campaignMission !== 'undefined' ? campaignMission : -1;
+      const mCfg = mIdx >= 0 ? window.HD_WATERLINE?.missions?.[mIdx] : null;
+      if (window.HD_STORY_MODE && mIdx >= 0 && mCfg) {
+        const sCfg = window.HD_WATERLINE?.sectors?.find(s => s.id === mCfg.sector) || window.HD_WATERLINE?.sectors?.[0];
+        window.HD_RACE?.startWaterlineMission(mIdx, mCfg, sCfg);
+      } else {
+        window.HD_RACE?.startPractice(typeof raceMode !== 'undefined' ? raceMode : 'circuit');
+      }
+    } catch (_) {}
   });
   $('hd-p-settings')?.addEventListener('click', openSettings);
   $('hd-p-menu')?.addEventListener('click', () => {
     pauseEl.hidden = true;
-    try { paused = true; locked = true; if (typeof msg !== 'undefined' && msg) msg.textContent = ''; window.HD_AUDIO?.pause(true); } catch (_) {}
+    try {
+      window.HD_RACE?.preparePractice?.();
+      paused = true; locked = true;
+      if (typeof msg !== 'undefined' && msg) msg.textContent = '';
+      window.HD_AUDIO?.pause(true);
+    } catch (_) {}
     showMenu();
   });
   $('hd-p-exit')?.addEventListener('click', openExitConfirm);
 
   setInterval(() => {
     const inRacePause = typeof paused !== 'undefined' && paused && !window.HD_PRESENTATION_ACTIVE() && $('garage')?.hidden !== false && modalPanel.hidden && !(typeof done !== 'undefined' && done);
+    const wasUp = !pauseEl.hidden;
     pauseEl.hidden = !inRacePause;
+    if (inRacePause && !wasUp) {
+      if (modalPanel.hidden && exitScreen.hidden && !pauseEl.contains(document.activeElement)) {
+        pausePrevFocus = document.activeElement;
+        const r = $('hd-p-resume');
+        if (r) try { r.focus({ preventScroll: true }); } catch (_) {}
+      }
+    } else if (!inRacePause && wasUp) {
+      const el = pausePrevFocus; pausePrevFocus = null;
+      if (modalPanel.hidden && exitScreen.hidden) restoreFocus(el);
+    }
     if (inRacePause && typeof msg !== 'undefined' && msg) msg.textContent = '';
   }, 120);
 

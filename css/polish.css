@@ -237,3 +237,92 @@ body.hd-reduced-motion *{animation:none!important;transition:none!important}
 .hd-modal-close{width:100%;margin-top:8px}
 #pad button{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#0a1119d9!important;border:1.5px solid #ffffff38!important;color:#f4f1ea!important;font:700 11px 'JetBrains Mono',monospace!important;letter-spacing:.06em;box-shadow:0 8px 22px #0008}
 #pad button:active{background:#ff5733!important;border-color:#ff9b70!important;color:#fff!important}
+
+/* ---- v1.19.1 Responsive, Touch & Modal Fit Fixes ---- */
+.hd-modal-card{box-sizing:border-box;max-width:100%}
+@media(max-width:560px){
+  #hd-modal-panel{padding:10px}
+  .hd-modal-card{width:100%!important;max-width:100%!important;padding:18px 14px!important;max-height:calc(100vh - 20px)}
+  .hd-modal-card h2{font-size:24px;margin-bottom:10px}
+  .hd-modal-head{flex-wrap:wrap;gap:4px 10px}
+  .hd-modal-head h2{font-size:22px}
+  .hd-wl-quote{font-size:14px;padding:10px 12px}
+  .hd-modal-row{flex-wrap:wrap;gap:8px;padding:8px 10px}
+  .hd-modal-row input[type="range"]{width:120px;max-width:48vw}
+  .hd-modal-actions{flex-wrap:wrap;gap:8px}
+  .hd-modal-actions>*{flex:1 1 140px;min-width:0}
+  .hd-modal-actions.stack{flex-direction:column}
+  .hd-modal-actions.stack>*{flex:0 0 auto}
+}
+@media(max-height:480px){
+  #hd-modal-panel{padding:6px}
+  .hd-modal-card{max-height:calc(100vh - 12px)}
+}
+/* Touch driving pad: only while actually driving (not on landing, menu, cutscene, dialogs or garage) */
+@media(pointer:coarse){
+  body.gate-open #pad,body.hd-in-menu #pad,body.hd-in-cutscene #pad{display:none!important}
+}
+/* Garage single-column layout: natural height with whole-panel scrolling (no squeezed flex children) */
+@media(max-width:860px){
+  #garage > *{flex:0 0 auto}
+  .garage-body{display:flex!important;flex-direction:column;gap:12px;overflow:visible!important;flex:0 0 auto!important;min-height:auto!important;padding-top:6px}
+  .garage-left,.garage-right{flex:0 0 auto;min-height:auto}
+  .garage-stage{flex:0 0 160px!important;min-height:160px!important;height:160px!important}
+  .garage-right .list{max-height:240px}
+}
+@media(max-width:860px) and (max-height:520px){
+  .garage-stage{flex-basis:130px!important;min-height:130px!important;height:130px!important}
+}
+
+/* ---- v1.19.1 Mobile HUD, Pause, Landing & Short-Viewport Fit ---- */
+.hd-pause-card{box-sizing:border-box;max-height:calc(100vh - 24px);overflow-y:auto}
+#hd-pause-overlay{overflow-y:auto;padding:12px}
+@media(max-height:560px){
+  #hd-landing-hero{padding:10px 16px;overflow-y:auto;gap:8px}
+  .hd-land-top{padding-bottom:6px;font-size:10px}
+  .hd-land-brand img{height:24px}
+  .hd-land-center{margin:6px 0;padding-left:12px}
+  .hd-land-eyebrow{font-size:10px;padding:4px 10px;margin-bottom:8px}
+  .hd-land-title{font-size:clamp(34px,12vh,56px);margin:0 0 6px}
+  .hd-land-copy{font-size:12px;line-height:1.45;margin:0 0 10px;max-width:560px}
+  .hd-land-enter{padding:10px 20px;min-height:40px}
+  .hd-land-secondary{padding:9px 16px;min-height:40px}
+  .hd-land-env{margin-top:10px}
+  .hd-land-specs{padding-top:8px;gap:8px}
+  .hd-land-specs>div{padding-left:8px}
+  .hd-land-specs b{font-size:11px}
+}
+@media(max-height:520px){
+  #hd-pause-overlay{padding:6px}
+  .hd-pause-card{padding:12px 18px;max-height:calc(100vh - 12px)}
+  .hd-pause-card h2{font-size:30px}
+  .hd-pause-sub{margin-bottom:8px}
+  .hd-pause-actions{gap:6px}
+  .hd-pause-actions .hd-mm-btn{min-height:36px!important;padding:6px 10px!important}
+}
+@media(max-width:600px){
+  #hd-race-pill{top:calc(10px + env(safe-area-inset-top,0px))!important;left:10px!important;right:10px!important;transform:none!important;justify-content:center}
+  #lap{top:calc(52px + env(safe-area-inset-top,0px))!important}
+  #wx{top:calc(140px + env(safe-area-inset-top,0px))!important}
+  #gbtn{top:calc(182px + env(safe-area-inset-top,0px))!important}
+  #audio-toggle{left:10px!important;right:auto!important;top:calc(228px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
+  #hd-music-btn{left:104px!important;right:auto!important;top:calc(228px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
+}
+@media(pointer:coarse) and (max-height:520px) and (orientation:landscape){
+  #map{display:none!important}
+  #hd-brake-telemetry{display:none!important}
+  #hd-hud-tach{width:154px!important;right:8px!important;bottom:8px!important;padding:7px 9px!important}
+  .hd-tach-speed{font-size:32px!important}
+  .hd-tach-svg{width:54px!important;height:54px!important}
+  #lap{top:calc(10px + env(safe-area-inset-top,0px))!important;left:10px!important}
+  #wx{top:calc(102px + env(safe-area-inset-top,0px))!important;left:10px!important}
+  #gbtn{top:calc(144px + env(safe-area-inset-top,0px))!important;left:10px!important}
+  #audio-toggle{left:10px!important;right:auto!important;top:calc(188px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
+  #hd-music-btn{left:104px!important;right:auto!important;top:calc(188px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
+  #hd-race-pill{top:calc(10px + env(safe-area-inset-top,0px))!important;padding:6px 12px!important;gap:10px!important;font-size:10px!important}
+  #pad{inset:auto 0 8px!important;padding:0 170px 0 8px!important;align-items:flex-end}
+  #pad>div{display:grid!important;grid-template-columns:repeat(2,54px);gap:4px}
+  #pad button{width:54px!important;height:54px!important;margin:0!important;font-size:10px!important}
+  .garage-stage{flex-basis:110px!important;min-height:110px!important;height:110px!important}
+  .garage-right .list{max-height:200px}
+}

@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v1.19.1 (2026-12-31)
+- **Pause → Main Menu Reset:** Returning to the main menu from a race pause now calls `HD_RACE.preparePractice()` before `showMenu()`, and `showMenu()` clears `HD_STORY_MODE`, `HD_RACE_ACTIVE` and garage race state so a previous run can no longer block menu input or wrongly keep the race flagged active.
+- **Story Mission Restart & Completion Guards:** Pause-restart re-enters the active WATERLINE mission (`startWaterlineMission`) instead of dropping into practice; mission and practice completion handlers are gated on `HD_RACE_ACTIVE`; `startWaterlineStory` resets a completed save and refreshes the story menu label; notebook/ending close paths no longer dead-end and Escape with the menu hidden returns to the main menu.
+- **Garage & Menu State Fixes:** Fixed a `previewScene` TDZ crash in the `hd:car-change` listener by registering it after initialisation; closing the garage now reopens the menu when appropriate; opening the garage from the menu and starting a race no longer leaves the menu stuck.
+- **Cinematic Detail API & Reduced Motion:** Completed the `HD_CINEDETAIL` export (`setMusicVol`, `applyQuality`, `setShake`, `setReduced`); Reset Defaults restores master gain 0.82; reduced-motion now defaults to the OS `prefers-reduced-motion` setting unless an explicit `hd-reduced` ('1'/'0') preference is stored, and animation guards check `hd-reduced-motion` on `<body>`.
+- **Dialog Accessibility:** Settings, Credits, Exit confirmation, notebook, story briefings/cinematics, practice results, pause overlay and exit standby screen now expose dialog roles/labels, move keyboard focus into the active dialog, trap `Tab`/`Shift+Tab` within it, restore focus to the opener on close, and keep focus stable when modal content re-renders.
+- **Mobile, Landscape & Short-Viewport Layout:** Modal cards stay within narrow viewports (`box-sizing:border-box; max-width:100%`); touch D-pad is hidden under the landing, menu and cutscenes; garage stacks and scrolls as a single panel below 860px instead of overlapping; compact rules for screens under 560px/520px height fix pause overlay overflow and reflow race HUD, race pill and touch pad in mobile landscape.
+- **Branding & Docs:** `LICENSE` now names the Deccan Ridge Mountain Circuit instead of the retired "The Factory's Final Lap" title, and `README.txt` was rewritten for the WATERLINE canon, current controls, build gate and Wrangler deployment flow.
+
 ## v1.19.0 (2026-12-30)
 - **Vite, React 18 & TypeScript Foundation:** Replaced CDN Three.js/GSAP dependencies with a reproducible Vite + TypeScript + React 18 build outputting to `dist/` (`wrangler.jsonc` updated to `./dist`).
 - **R3F + Drei Studio Pilot & Design System:** Added `AGENTS.md`, `DESIGN.md`, `src/ui/design-system/tokens.css`, typed event bus (`src/core/events/bus.ts`), and an isolated R3F + Drei 3D vehicle showcase (`R3F STUDIO` in Garage).
