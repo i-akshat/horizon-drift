@@ -111,10 +111,18 @@ async function boot() {
       </StrictMode>
     );
   }
-  for (const src of ENGINE_SCRIPTS) {
+  for (const [index, src] of ENGINE_SCRIPTS.entries()) {
     await loadClassicScript(src);
+    window.dispatchEvent(new CustomEvent('hd:boot-progress', {
+      detail: { loaded: index + 1, total: ENGINE_SCRIPTS.length, src }
+    }));
   }
   gameBus.emit('GAME_READY', { version: window.HD_VERSION });
+  window.dispatchEvent(new CustomEvent('hd:boot-ready'));
 }
 
-void boot();
+void boot().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : 'Unknown initialization error';
+  console.error('[HD] Engine initialization failed:', error);
+  window.dispatchEvent(new CustomEvent('hd:boot-error', { detail: { message } }));
+});
