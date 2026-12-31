@@ -10,6 +10,9 @@ Google Fonts).
 
 Modes & Campaign
 ----------------
+- Interface and WATERLINE story text are available in English and Hindi;
+  choose your language in Settings. The choice is saved in this browser.
+
 - WATERLINE Story Campaign: 10 linked missions across 5 sectors, 6
   cinematics (C00-C05), 5 conversations, Bala's Notebook (NB-01..06) and
   three endings (A/B/C) determined by your finishing position in M10.
