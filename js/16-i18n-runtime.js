@@ -253,8 +253,31 @@
     'ZOYA: "Try it on dry slate, not in monsoon runoff."':'ज़ोया: “यह सूखे पत्थर पर करना, मानसून के बहाव में नहीं।”',
     'HIGH':'उच्च',
     'MEDIUM':'मध्यम',
-    'LOW':'कम'
-  };
+    'LOW':'कम',
+    'PRAKASH sets two chipped tea cups on the tyre balancer.':'प्रकाश टायर बैलेंसर पर चाय के दो टूटे कप रखते हैं।',
+    'Bala taps his watch by the market gate: "What did the timing sheet give us?"':'बाला बाज़ार के फाटक पर घड़ी थपथपाते हैं: “समय-पत्रक में क्या आया?”',
+    'Prakash sets two chipped tea cups on the tyre balancer.':'प्रकाश टायर बैलेंसर पर चाय के दो टूटे कप रखते हैं।',
+    'Zoya inspects your front tread after Temple Bend: "Your tyres. Who sets them?"':'मंदिर वाले मोड़ के बाद ज़ोया आगे के टायर देखती है: “तुम्हारे टायर कौन ठीक करता है?”',
+    'In the mist above Cloud Bends, Bala pauses with the notebook open.':'बादल मोड़ के ऊपर धुंध में बाला खुली नोटबुक लेकर रुकते हैं।',
+    'At the bottom of Quarry Descent, Zoya pulls alongside in the rain.':'खदान ढलान के नीचे बारिश में ज़ोया साथ आकर रुकती है।',
+    'PRAKASH: "Don’t spill it on the ledger. Bhosale’s waiting till Friday."':'प्रकाश: “इसे हिसाब की किताब पर मत गिराना। बोसले शुक्रवार तक इंतज़ार कर रहा है।”',
+    'PRAKASH: "Always the car first. Drink it before it goes cold."':'प्रकाश: “पहले हमेशा कार। ठंडी होने से पहले चाय पी लो।”',
+    'ZOYA: "Good. I like knowing the price before I ask him."':'ज़ोया: “अच्छा। पूछने से पहले कीमत जान लेना पसंद है।”',
+    'ZOYA: "Does someone good still have a shop next month?"':'ज़ोया: “क्या अगले महीने भी उस अच्छे कारीगर की दुकान होगी?”',
+    'Give him the exact time':'उसे सही समय बताएँ',
+    'Make him ask again':'उसे दोबारा पूछने दें',
+    'Take the chipped cup':'टूटा कप लें',
+    'Check the front-left pressure instead':'पहले बाएँ टायर का दबाव जाँचें',
+    'Ask Bala how he remembers every bend':'बाला से पूछें कि उन्हें हर मोड़ कैसे याद है',
+    'Stay quiet and watch the fog lift':'चुप रहें और धुंध छँटते देखें',
+    '“My father sets them.”':'“मेरे पिता ठीक करते हैं।”',
+    '“Someone good.”':'“कोई अच्छा कारीगर।”',
+    'BALA: "You don’t remember tarmac, Tara. You remember who stood there."':'बाला: “तारा, तुम्हें डामर याद नहीं रहता। वहाँ कौन खड़ा था, वह याद रहता है।”',
+    'BALA: "Good. Listen to the road before you name it."':'बाला: “अच्छा। सड़क को नाम देने से पहले उसकी बात सुनो।”',
+    '“Clean call backing out at the water.”':'“पानी देखकर पीछे हटने का अच्छा फ़ैसला था।”',
+    '“Next lap I’m braking ten metres later.”':'“अगले लैप में दस मीटर बाद ब्रेक लगाऊँगी।”',
+    'ZOYA: "Neither of us can afford a bent subframe before finals."':'ज़ोया: “फ़ाइनल से पहले हममें से कोई मुड़ा हुआ सबफ़्रेम नहीं झेल सकता।”',
+    'ZOYA: "Try it on dry slate, not in monsoon runoff."':'ज़ोया: “यह सूखे पत्थर पर करना, मानसून के बहाव में नहीं।”'
   const en = new Map(Object.entries(hi).map(([source, translated]) => [translated, source]));
   const valid = new Set(['en', 'hi']);
   let language = (() => {
