@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { ContactShadows, OrbitControls } from '@react-three/drei';
 import type * as THREE from 'three';
@@ -67,9 +67,40 @@ function StudioStage() {
 interface ShowcasePilotProps { vehicle: VehicleSpec | null; onClose: () => void; }
 export function ShowcasePilot({ vehicle, onClose }: ShowcasePilotProps) {
   const paintColor = vehicle?.paint ?? 0xff5733;
-  return <div className="hd-r3f-modal" role="dialog" aria-modal="true" aria-label="R3F Vehicle Showcase">
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusable = () => Array.from(dialog.querySelectorAll<HTMLElement>('button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'));
+    focusable()[0]?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      previousFocus?.focus();
+    };
+  }, [onClose]);
+  return <div ref={dialogRef} className="hd-r3f-modal" role="dialog" aria-modal="true" aria-labelledby="hd-showcase-title" aria-describedby="hd-showcase-help">
     <div className="hd-r3f-card">
-      <div className="hd-r3f-head"><div><h3>{vehicle?.name ?? 'HORIZON GT'}</h3><small>HORIZON GT STUDIO · DRAG TO INSPECT · SCROLL TO ZOOM</small></div><button type="button" className="hd-r3f-close" onClick={onClose}>CLOSE</button></div>
+      <div className="hd-r3f-head"><div><h3 id="hd-showcase-title">{vehicle?.name ?? 'HORIZON GT'}</h3><small id="hd-showcase-help">HORIZON GT STUDIO · DRAG TO INSPECT · SCROLL TO ZOOM</small></div><button type="button" className="hd-r3f-close" onClick={onClose}>CLOSE</button></div>
       <div className="hd-r3f-canvas"><Canvas shadows dpr={[1, 1.5]} camera={{ position: [4.8, 2.2, 5.2], fov: 38 }}>
         <color attach="background" args={['#080d13']} /><fog attach="fog" args={['#080d13', 9, 18]} />
         <ambientLight intensity={0.3} /><directionalLight position={[5, 8, 5]} intensity={2.4} color="#ffd7b5" castShadow shadow-mapSize={[1024, 1024]} /><directionalLight position={[-5, 4, -5]} intensity={1.35} color="#6eaeff" /><pointLight position={[0, 3, 1]} intensity={22} distance={10} color="#ff704b" />
@@ -78,3 +109,4 @@ export function ShowcasePilot({ vehicle, onClose }: ShowcasePilotProps) {
     </div>
   </div>;
 }
+
