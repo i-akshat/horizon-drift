@@ -51,6 +51,10 @@ through the Web Audio API; UI cues, tyres, wind, rain and thunder are
 synthesized. Music is sounds/music/the-last-horizon.mp3. See
 docs/AI_ASSET_REGISTER.md in the internal workspace for provenance status.
 
+Production references
+---------------------
+See DESIGN.md and documentation/ for the technology evaluation, 3D asset pipeline, animation specification, component review, asset license register, design research and browser QA plan.
+
 Build & Verification
 --------------------
 npm run dev        local Vite dev server
