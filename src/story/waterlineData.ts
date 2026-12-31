@@ -8,6 +8,15 @@ export interface WaterlineSector {
   summary: string;
 }
 
+export interface WaterlineBendCall {
+  id: string;
+  callAt: number;
+  name: string;
+  nameHi: string;
+  correctChoice: string;
+  choices: Array<{ id: string; label: string; labelHi: string }>;
+}
+
 export interface WaterlineMission {
   id: string;
   sector: string;
@@ -70,6 +79,19 @@ export const WATERLINE_SECTORS: WaterlineSector[] = [
   { id: 'S5', name: 'The Low Road', grid: 470, water: 1.75, tod: 0, rain: 0.15, summary: 'Dawn on the road soon to go under—carrying its names forward.' }
 ];
 
+const BEND_NAME_CHOICES: WaterlineBendCall['choices'] = [
+  { id: 'kambles_chair', label: "Kamble’s Chair", labelHi: 'कांबले की कुर्सी' },
+  { id: 'lalitas_washing', label: "Lalita’s Washing", labelHi: 'ललिता के कपड़े' },
+  { id: 'sulochanas_goats', label: "Sulochana’s Goats", labelHi: 'सुलोचना की बकरियाँ' }
+];
+
+/** Sector-relative prompts approximate the notebook landmarks along the shared loop; calibrate their final offsets in a live route playtest. */
+export const WATERLINE_BEND_CALLS: WaterlineBendCall[] = [
+  { id: 'M06-C1', callAt: 8, name: "Lalita’s Washing", nameHi: 'ललिता के कपड़े', correctChoice: 'lalitas_washing', choices: BEND_NAME_CHOICES },
+  { id: 'M06-C2', callAt: 118, name: "Sulochana’s Goats", nameHi: 'सुलोचना की बकरियाँ', correctChoice: 'sulochanas_goats', choices: BEND_NAME_CHOICES },
+  { id: 'M06-C3', callAt: 408, name: "Kamble’s Chair", nameHi: 'कांबले की कुर्सी', correctChoice: 'kambles_chair', choices: BEND_NAME_CHOICES }
+];
+
 export const WATERLINE_MISSIONS: WaterlineMission[] = [
   { id: 'M01', sector: 'S1', title: 'Night Legs', mode: 'time', modeLabel: 'TIME ATTACK · 1 LAP', laps: 1, timed: true, purpose: 'Qualify for the regional series before 9 a.m. and establish Tara’s training goal.', radioSpeaker: 'BALA', radioLine: 'Sulochana’s Goats after the quarry—there were nine. Slow down for them anyway.' },
   { id: 'M02', sector: 'S1', title: 'Shutters', mode: 'circuit', modeLabel: 'CIRCUIT · 2 LAPS', laps: 2, timed: true, purpose: 'Race the changing settlement road as Bhosale’s relocation deadline approaches.', radioSpeaker: 'BHOSALE', radioLine: 'Forty-one households haven’t signed. The placement meeting is Friday.' },
@@ -79,7 +101,7 @@ export const WATERLINE_MISSIONS: WaterlineMission[] = [
   { id: 'M06', sector: 'S3', title: 'Names on the Radio', mode: 'time', modeLabel: 'CALL & RESPONSE · 1 LAP', laps: 1, timed: false, purpose: 'Take over bend calls on the open channel as Bala’s recall falters.', radioSpeaker: 'BALA', radioLine: 'I know what the bend does in the rain. I can’t get the name. You call it.' },
   { id: 'M07', sector: 'S4', title: 'The Long Forgiveness', mode: 'time', modeLabel: 'BRAKE PRECISION · 1 LAP', laps: 1, timed: false, purpose: 'Manage brake temperature on the wet quarry descent without fading.', radioSpeaker: 'PRAKASH', radioLine: 'Easy on the pedal down the slate cut. Save the fronts for the hairpin.' },
   { id: 'M08', sector: 'S4', title: 'Quarry Light', mode: 'circuit', modeLabel: 'CIRCUIT · 2 LAPS', laps: 2, timed: true, purpose: 'Peak rivalry with Zoya in heavy rain—choose judgement over a reckless pass.', radioSpeaker: 'ZOYA', radioLine: 'Standing water on the inside! Hold your line—I’m backing out.' },
-  { id: 'M09', sector: 'S5', title: 'The Last Inspection', mode: 'time', modeLabel: 'INSPECTION RUN · 1 LAP', laps: 1, timed: false, purpose: 'Drive the low road with Prakash and map what the new workshop needs.', radioSpeaker: 'PRAKASH', radioLine: 'A door wide enough for a wheel. Power that doesn’t drop. That’s all I need.' },
+  { id: 'M09', sector: 'S5', title: 'The Last Inspection', mode: 'time', modeLabel: 'INSPECTION RUN · 1 LAP', laps: 1, timed: false, purpose: 'Slow at three low-road survey points with Prakash to check workshop access, power continuity, and water exposure.', radioSpeaker: 'PRAKASH', radioLine: 'Check the turn-in, the old power line, and where the water reaches after rain. I need the whole picture.' },
   { id: 'M10', sector: 'S5', title: 'Low Road', mode: 'time', modeLabel: 'FINAL DRIVE · 1 LAP', laps: 1, timed: false, purpose: 'Carry the road’s names forward on the final dawn pass.', radioSpeaker: 'TARA', radioLine: 'Sulochana’s Goats. Nine. I was listening, Bala.' }
 ];
 
@@ -157,7 +179,8 @@ export const WATERLINE_NOTEBOOK: WaterlineNotebookEntry[] = [
   { id: 'NB-03', title: "Lalita's Washing", after: 'M05', note: 'Cloud Bends third apex. Tightens late after the stone culvert in fog.' },
   { id: 'NB-04', title: 'The Long Forgiveness', after: 'M07', note: 'Quarry Descent slate cut. Brake early in rain; front-left loads heavily.' },
   { id: 'NB-05', title: "Aji's Jackfruit", after: 'M09', note: 'Prakash’s workshop shade tree. Planted by Asha the year the shop opened.' },
-  { id: 'NB-06', title: "Bhosale's Gate", after: 'M10', note: 'Low Road barrier before the reservoir line. The last landmark before the climb.' }
+  { id: 'NB-06', title: 'The Workshop Survey', after: 'M09', note: 'Three checks decide whether the low-road workshop can work: room to turn in, steady power, and how far rainwater reaches.' },
+  { id: 'NB-07', title: "Bhosale's Gate", after: 'M10', note: 'Low Road barrier before the reservoir line. The last landmark before the climb.' }
 ];
 
 export const WATERLINE_ENDINGS: WaterlineEnding[] = [
@@ -165,3 +188,4 @@ export const WATERLINE_ENDINGS: WaterlineEnding[] = [
   { id: 'B', title: 'The First Lesson', outcome: 'Tara delays departure briefly to help set up Prakash’s new workshop, then begins city training and teaching.' },
   { id: 'C', title: 'The Long Route', outcome: 'Tara takes a later city assessment slot, stays temporarily in Kharwadi, and begins local road-safety lessons with Bala’s notebook.' }
 ];
+
