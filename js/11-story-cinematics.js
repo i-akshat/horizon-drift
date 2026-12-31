@@ -411,10 +411,17 @@
   }
 
   let activeNarrationButton = null;
+  const narrationLabel = (key) => {
+    const hi = document.body.classList.contains('hd-language-hi');
+    const labels = hi
+      ? { hear: 'आवाज़ सुनें', radio: 'रेडियो सुनें', scene: 'दृश्य सुनें', reply: 'जवाब सुनें', stop: 'आवाज़ रोकें', unavailable: 'आवाज़ उपलब्ध नहीं' }
+      : { hear: 'HEAR LINE', radio: 'HEAR RADIO', scene: 'HEAR SCENE', reply: 'HEAR REPLY', stop: 'STOP VOICE', unavailable: 'VOICE UNAVAILABLE' };
+    return labels[key] || labels.hear;
+  };
   function stopWaterlineNarration() {
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     if (activeNarrationButton) {
-      activeNarrationButton.textContent = 'HEAR LINE';
+      activeNarrationButton.textContent = narrationLabel('hear');
       activeNarrationButton.setAttribute('aria-pressed', 'false');
       activeNarrationButton = null;
     }
@@ -423,7 +430,7 @@
     const synth = window.speechSynthesis;
     if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
       button.disabled = true;
-      button.textContent = 'VOICE UNAVAILABLE';
+      button.textContent = narrationLabel('unavailable');
       button.setAttribute('aria-label', 'Narration is not supported by this browser');
       return;
     }
@@ -445,11 +452,11 @@
       || voices.find(v => v.lang.toLowerCase().startsWith(isHindi ? 'hi' : 'en'))
       || null;
     activeNarrationButton = button;
-    button.textContent = 'STOP VOICE';
+    button.textContent = narrationLabel('stop');
     button.setAttribute('aria-pressed', 'true');
     utterance.onend = utterance.onerror = () => {
       if (activeNarrationButton === button) {
-        button.textContent = 'HEAR LINE';
+        button.textContent = narrationLabel('hear');
         button.setAttribute('aria-pressed', 'false');
         activeNarrationButton = null;
       }
@@ -462,6 +469,7 @@
     if (!cine) { onDone(); return; }
     let beatIdx = 0;
     const renderBeat = () => {
+      stopWaterlineNarration();
       const b = cine.beats[beatIdx];
       const card = $('hd-modal-card');
       const isLast = beatIdx >= cine.beats.length - 1;
@@ -476,7 +484,12 @@
         </div>
       `;
       modalPanel.hidden = false;
-      $('hd-wl-voice')?.addEventListener('click', e => narrateWaterlineLine($('hd-wl-quote')?.textContent, e.currentTarget));
+      const voiceButton = $('hd-wl-voice');
+      if (voiceButton) {
+        voiceButton.textContent = narrationLabel('hear');
+        voiceButton.setAttribute('aria-label', narrationLabel('hear'));
+        voiceButton.addEventListener('click', e => narrateWaterlineLine($('hd-wl-quote')?.textContent, e.currentTarget));
+      }
       $('hd-wl-skip')?.addEventListener('click', () => { stopWaterlineNarration(); modalPanel.hidden = true; onDone(); });
       $('hd-wl-next')?.addEventListener('click', () => {
         if (!isLast) { beatIdx++; renderBeat(); }
@@ -510,7 +523,12 @@
       </div>
     `;
     modalPanel.hidden = false;
-    $('hd-wl-voice')?.addEventListener('click', e => narrateWaterlineLine($('hd-wl-quote')?.textContent, e.currentTarget));
+    const voiceButton = $('hd-wl-voice');
+    if (voiceButton) {
+      voiceButton.textContent = narrationLabel('radio');
+      voiceButton.setAttribute('aria-label', narrationLabel('radio'));
+      voiceButton.addEventListener('click', e => narrateWaterlineLine($('hd-wl-quote')?.textContent, e.currentTarget));
+    }
     $('hd-wl-menu')?.addEventListener('click', () => { stopWaterlineNarration(); modalPanel.hidden = true; showMenu(); });
     $('hd-wl-go')?.addEventListener('click', () => {
       stopWaterlineNarration();
@@ -604,11 +622,16 @@
     `;
     modalPanel.hidden = false;
     if (conv) {
-      $('hd-wl-voice')?.addEventListener('click', e => {
-        const reply = $('hd-wl-reply');
-        const text = reply && !reply.hidden ? reply.textContent : $('hd-wl-prompt')?.textContent;
-        narrateWaterlineLine(text, e.currentTarget);
-      });
+      const voiceButton = $('hd-wl-voice');
+      if (voiceButton) {
+        voiceButton.textContent = narrationLabel('scene');
+        voiceButton.setAttribute('aria-label', narrationLabel('scene'));
+        voiceButton.addEventListener('click', e => {
+          const reply = $('hd-wl-reply');
+          const text = reply && !reply.hidden ? reply.textContent : $('hd-wl-prompt')?.textContent;
+          narrateWaterlineLine(text, e.currentTarget);
+        });
+      }
       [0, 1].forEach(ci => {
         $(`hd-wl-c${ci}`)?.addEventListener('click', () => {
           const curSt = getWaterlineSave();
@@ -617,7 +640,7 @@
           const rep = $('hd-wl-reply');
           if (rep) { rep.textContent = conv.choices[ci].reply; rep.hidden = false; }
           const voice = $('hd-wl-voice');
-          if (voice) voice.textContent = 'HEAR REPLY';
+          if (voice) { voice.textContent = narrationLabel('reply'); voice.setAttribute('aria-label', narrationLabel('reply')); }
         });
       });
     }
