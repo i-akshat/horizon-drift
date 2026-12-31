@@ -9,6 +9,11 @@
 - Added M07 three-mark brake-temperature assessment with a non-blocking post-run grade.
 - Added preservation baseline, source-backed redevelopment audit, visual art direction and phase progress records.
 
+## v1.23.1 (2026-12-31)
+- **Car Engine Audio Overhaul:** Added per-engine acoustic tuning profiles for all 7 supplied recordings (`valkyrie`, `f1-gtr`, `m4-gt3`, `jesko`, `s1-pikes-peak`, `s15-2jz`, `huayra-r`), trimmed OGG Vorbis loop padding for click-free looping, split tyre/wind noise into uncorrelated buffers, removed steering-angle pitch wobble, added upshift torque-cut & exhaust pops, added turbo blow-off valve chirps on lift-off, and added an authoritative `HD_AUDIO.rev()` for the Garage `REV ENGINE` button.
+- **Music & Collision Audio Fixes:** Fixed soundtrack muting while driving above 4 m/s with balanced dynamic mix across menu, garage, pause, and racing; added `dt`-normalized fading, autoplay retry cooldown, `localStorage` mute persistence, `hd:mute-change` sync, and forwarded waveform/peak arguments to `beep()` for punchy low-end collision impacts.
+- **Rendering, Draw Calls & Zero-GC Loops:** Removed duplicate headlight `SpotLight`/cones, duplicate start-gantry cloth flags, and duplicate `webglcontextlost` listeners; added per-particle gravity & life-based color fade plus `prefers-reduced-motion` gating for speed lines; instanced 29 streetlights (56 fewer draw calls); hoisted scratch vectors/quaternions in `reflect()`, `race()`, and crowd animation loops; added HUD DOM ref caching & dirty checks.
+
 ## v1.23.0 (2026-12-31)
 - **Dusk Graphics:** Reduced dusk fog density and added cool distance haze, subtle cool-shadow grading, and more restrained grain and vignette to separate the road, car and distant ridge.
 - **WATERLINE M09:** Added three visible low-road workshop survey gates. Slow down in each marked zone to inspect workshop access, the power line and water exposure. Results show inspected and missed sites and do not block campaign progression.

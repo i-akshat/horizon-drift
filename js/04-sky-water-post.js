@@ -44,9 +44,10 @@ float ca=pow(abs(sin(p.x*1.6+time*1.15+sin(p.y*1.25-time*.9)))*abs(sin(p.y*1.8-t
 deep+=sunC*(ca*.25*(1.-smoothstep(.5,6.,dp))+pow(max(dot(v,sunD),0.),3.)*exp(-dp*.7)*.22);
 float foam=smoothstep(.9,0.,dp+(vn(w.xz*1.4+time*.7)-.5)*.7)*smoothstep(.25,.75,vn(w.xz*3.-time)+.35*sin(dp*9.-time*2.5));gl_FragColor=vec4(mix(mix(deep,c,clamp(F*1.6,0.,1.))+sunC*s*5.,vec3(.75)*(sunC*.6+.15),foam),max(clamp(.3+F+dp*.12,0.,.95),foam));}`}));
 scene.add(water);
-function reflect(){const p=cam.position,d=cam.getWorldDirection(new V());mcam.position.set(p.x,-p.y,p.z);mcam.lookAt(p.x+d.x,-p.y-d.y,p.z+d.z);mcam.projectionMatrix.copy(cam.projectionMatrix);mcam.updateMatrixWorld();
+const _reflDir=new V(),_reflClip=[new T.Plane(new V(0,1,0),.2)];
+function reflect(){const p=cam.position,d=cam.getWorldDirection(_reflDir);mcam.position.set(p.x,-p.y,p.z);mcam.lookAt(p.x+d.x,-p.y-d.y,p.z+d.z);mcam.projectionMatrix.copy(cam.projectionMatrix);mcam.updateMatrixWorld();
 TM.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mcam.projectionMatrix).multiply(mcam.matrixWorldInverse);
-water.visible=false;R.clippingPlanes=[new T.Plane(new V(0,1,0),.2)];R.setRenderTarget(refl);R.render(scene,mcam);R.clippingPlanes=[];water.visible=true}
+water.visible=false;R.clippingPlanes=_reflClip;R.setRenderTarget(refl);R.render(scene,mcam);R.clippingPlanes=[];water.visible=true}
 
 // post: volumetric fog, bloom, ACES
 const quad=new T.Mesh(new T.PlaneGeometry(2,2)),qc=new T.OrthographicCamera(-1,1,1,-1,0,1);

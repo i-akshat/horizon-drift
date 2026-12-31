@@ -128,12 +128,13 @@ const flash=M(new T.SphereGeometry(.09,6,4),glow(14,14,16),12,false);flash.count
 const pts3=(n,size)=>{const g=new T.BufferGeometry(),p=new Float32Array(n*3).fill(-999);g.setAttribute('position',new T.BufferAttribute(p,3));const m=new T.PointsMaterial({size,color:0xffffff,map:paintTex(64,64,c=>{const q=c.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.35,'#fffa');q.addColorStop(1,'#fff0');c.fillStyle=q;c.fillRect(0,0,64,64)}),blending:T.AdditiveBlending,transparent:true,depthWrite:false}),o=new T.Points(g,m);o.frustumCulled=false;scene.add(o);return{g,p,m,o}};
 const fw=pts3(240,2.2),ff=pts3(160,.07),home=side(20,0).p;ff.m.color.setRGB(3,4,.6);
 let fr=0,t0=0,auto=true;addEventListener('keydown',e=>{if(e.key.toLowerCase()=='x')auto=false});
-return()=>{const t=U.time.value,v=new V();if(auto){const now=performance.now();if(!t0)t0=now;if(++fr>=20&&now-t0>4000){if(fr*1000/(now-t0)<32)fog.uniforms.hq.value=0;auto=false}}
+const _v2=new V(),_qArm=new T.Quaternion(),_qRoll=new T.Quaternion();
+return()=>{const t=U.time.value,v=_v2;if(auto){const now=performance.now();if(!t0)t0=now;if(++fr>=20&&now-t0>4000){if(fr*1000/(now-t0)<32)fog.uniforms.hq.value=0;auto=false}}
 balloons.forEach(g=>{const d=g.userData,an=d.a+t*.008;g.position.set(Math.cos(an)*d.r,d.y+Math.sin(t*.3+d.a)*3,Math.sin(an)*d.r)});
 for(let i=0;i<60;i++){const f=i/20|0,an=t*(.09+f*.02)+f*2+hash(i,140)*.5,r=90+f*55+hash(i,141)*18;v.set(Math.cos(an)*r,34+f*9+hash(i,142)*6+Math.sin(t+i),Math.sin(an)*r);put(birds,i,v,qy(-an),1,Math.sin(t*8+i)*1.6,1)}
 mills.forEach((h,i)=>h.children.forEach((c,j)=>c.rotation.z=j*2.094+t*.8+i));
 for(let i=0;i<14;i++){const an=i*.45+t*.006*(1+i%3),r=60+(i%5)*24;v.set(Math.cos(an)*r,.15+Math.sin(t*1.5+i)*.08,Math.sin(an)*r);put(hull,i,v,qy(-an),1,1,1);put(sails,i,v,qy(-an),1,1,1)}
-crowd.forEach((c,i)=>{const cheer=c.p.distanceTo(pos)<35?1:.25,cx=Math.cos(c.yaw),sx=Math.sin(c.yaw);for(const sd of[-1,1]){v.copy(c.p);v.x+=cx*sd*.21;v.z-=sx*sd*.21;v.y+=1.14;put(arms,i*2+(sd>0),v,new T.Quaternion().setFromAxisAngle(Y,c.yaw).multiply(new T.Quaternion().setFromAxisAngle(Z,-sd*(2.6-cheer*2.1+Math.sin(t*9+i)*.4*cheer))),1,1,1)}});
+crowd.forEach((c,i)=>{const cheer=c.p.distanceTo(pos)<35?1:.25,cx=Math.cos(c.yaw),sx=Math.sin(c.yaw);for(const sd of[-1,1]){v.copy(c.p);v.x+=cx*sd*.21;v.z-=sx*sd*.21;v.y+=1.14;_qArm.setFromAxisAngle(Y,c.yaw).multiply(_qRoll.setFromAxisAngle(Z,-sd*(2.6-cheer*2.1+Math.sin(t*9+i)*.4*cheer)));put(arms,i*2+(sd>0),v,_qArm,1,1,1)}});
 for(let i=0;i<12;i++){const k=(t*8|0)*12+i,c=crowd[hash(k,150)*crowd.length|0];v.copy(c.p).y+=1.6;const on=hash(k,151)<.2?1:0;put(flash,i,v,Q0,on,on,on)}
 for(const x of[arms,flash,birds,hull,sails])x.instanceMatrix.needsUpdate=true;
 fw.o.visible=ff.o.visible=night.value>0;if(!night.value)return;

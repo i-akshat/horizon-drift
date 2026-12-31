@@ -776,9 +776,9 @@
     modalPanel.hidden = false;
     $('hd-s-vol')?.addEventListener('input', e => {
       const v = parseFloat(e.target.value);
-      localStorage.setItem('hd-vol', v);
       if ($('hd-v-vol')) $('hd-v-vol').textContent = Math.round(v * 100) + '%';
-      try { if (window.HD_AUDIO?.output && window.HD_AUDIO?.context && !window.HD_AUDIO.muted) window.HD_AUDIO.output.gain.setTargetAtTime(v, window.HD_AUDIO.context.currentTime, 0.05); } catch (_) {}
+      if (window.HD_AUDIO?.setVolume) window.HD_AUDIO.setVolume(v);
+      else localStorage.setItem('hd-vol', v);
     });
     $('hd-s-mus')?.addEventListener('input', e => {
       const v = parseFloat(e.target.value);
@@ -793,8 +793,8 @@
     });
     $('hd-s-red')?.addEventListener('change', e => window.HD_CINEDETAIL?.setReduced(e.target.checked));
     $('hd-m-reset')?.addEventListener('click', () => {
-      localStorage.setItem('hd-vol', '0.82');
-      try { if (window.HD_AUDIO?.output && window.HD_AUDIO?.context && !window.HD_AUDIO.muted) window.HD_AUDIO.output.gain.setTargetAtTime(0.82, window.HD_AUDIO.context.currentTime, 0.05); } catch (_) {}
+      if (window.HD_AUDIO?.setVolume) window.HD_AUDIO.setVolume(0.82);
+      else localStorage.setItem('hd-vol', '0.82');
       window.HD_CINEDETAIL?.applyQuality('high');
       window.HD_CINEDETAIL?.setShake(1);
       window.HD_CINEDETAIL?.setMusicVol(1);

@@ -26,32 +26,54 @@ try{const panel=document.querySelector('.story-panel');
  if(panel&&!panel.querySelector('.hd-brand-logo')){const img=document.createElement('img');img.className='hd-brand-logo';img.src='assets/brand/logo.png';img.alt='Horizon Drift';panel.prepend(img)}}catch(_){}
 
 /* ---------- soundtrack: The Last Horizon (element bus, follows upstream mute/gate state) ---------- */
-let music=null,musicOn=true;try{musicOn=localStorage.getItem('hd-music')!=='0'}catch(_){}
+let music=null,musicOn=true,musicPlayCd=0,musicLastT=performance.now();
+try{musicOn=localStorage.getItem('hd-music')!=='0'}catch(_){}
 const mBtn=document.createElement('button');mBtn.id='hd-music-btn';mBtn.type='button';
 mBtn.textContent=musicOn?'MUSIC ON':'MUSIC OFF';mBtn.setAttribute('aria-pressed',String(musicOn));document.body.appendChild(mBtn);
-mBtn.addEventListener('click',()=>{musicOn=!musicOn;mBtn.textContent=musicOn?'MUSIC ON':'MUSIC OFF';mBtn.setAttribute('aria-pressed',String(musicOn));try{localStorage.setItem('hd-music',musicOn?'1':'0')}catch(_){} if(musicOn)initMusic()});
+function tryPlayMusic(){
+ if(!music||!musicOn||document.hidden||(window.HD_AUDIO&&window.HD_AUDIO.muted))return;
+ const now=performance.now();if(now<musicPlayCd)return;
+ musicPlayCd=now+1200;
+ if(music.paused)music.play().catch(()=>{});
+}
+mBtn.addEventListener('click',()=>{
+ musicOn=!musicOn;
+ mBtn.textContent=musicOn?'MUSIC ON':'MUSIC OFF';
+ mBtn.setAttribute('aria-pressed',String(musicOn));
+ try{localStorage.setItem('hd-music',musicOn?'1':'0')}catch(_){}
+ if(musicOn){initMusic();musicPlayCd=0;tryPlayMusic()}
+ else if(music){music.pause()}
+});
 function initMusic(){
  if(music)return;
- try{music=new Audio('sounds/music/the-last-horizon.mp3');music.preload='auto';music.volume=0;
+ try{music=new Audio('sounds/music/the-last-horizon.mp3');music.preload='auto';music.loop=true;music.volume=0;
   music.addEventListener('error',()=>console.warn('[HD] Soundtrack unavailable'));
-  music.addEventListener('ended',()=>setTimeout(()=>{if(music&&!document.hidden){music.currentTime=0;music.play().catch(()=>{})}},1200));
  }catch(_){music=null}
 }
-const gesture=()=>{initMusic();if(music&&document.visibilityState=='visible')music.play().catch(()=>{})};
-addEventListener('pointerdown',gesture);addEventListener('keydown',gesture);
-document.addEventListener('visibilitychange',()=>{if(!music)return;if(document.hidden)music.pause();else if(musicOn)music.play().catch(()=>{})});
+const gesture=()=>{initMusic();if(musicOn&&!document.hidden&&!(window.HD_AUDIO&&window.HD_AUDIO.muted))tryPlayMusic()};
+addEventListener('pointerdown',gesture,{passive:true});addEventListener('keydown',gesture);
+document.addEventListener('visibilitychange',()=>{if(!music)return;if(document.hidden)music.pause();else if(musicOn&&!(window.HD_AUDIO&&window.HD_AUDIO.muted)){musicPlayCd=0;tryPlayMusic()}});
+window.addEventListener('hd:mute-change',e=>{if(!music)return;if(e.detail)music.pause();else if(musicOn){musicPlayCd=0;tryPlayMusic()}});
 function musicTick(){
  if(!music)return;
+ const now=performance.now(),dt=Math.min(.25,Math.max(.001,(now-musicLastT)/1000));musicLastT=now;
  const muted=(window.HD_AUDIO&&window.HD_AUDIO.muted)||!musicOn||document.hidden;
  const inMenu=window.HD_PRESENTATION_ACTIVE&&window.HD_PRESENTATION_ACTIVE();
  const board=$('mission-board'),boardOn=board&&!board.hidden;
+ const garage=$('garage'),garageOn=garage&&!garage.hidden;
  const spd=typeof vel!='undefined'?Math.hypot(vel.x,vel.z):0;
+ const isPaused=typeof paused!='undefined'&&paused;
  let tv=0;
- if(!muted)tv=(inMenu?.44:boardOn?.34:(spd>4?0:.22))*(typeof musicVolFactor!='undefined'?musicVolFactor:1);
- music.volume+=(tv-music.volume)*.05;
- if(tv>0&&music.paused)music.play().catch(()=>{});
- if(tv==0&&music.volume<.02&&!music.paused)music.pause();
+ if(!muted){
+  const base=inMenu?.42:boardOn?.34:garageOn?.3:isPaused?.24:(spd>4?.2:.26);
+  tv=clamp(base*(typeof musicVolFactor!='undefined'?musicVolFactor:1),0,1);
+ }
+ const k=1-Math.exp(-dt*4.5);
+ music.volume=clamp(music.volume+(tv-music.volume)*k,0,1);
+ if(tv>0.01&&music.paused)tryPlayMusic();
+ if(tv<=0.005&&music.volume<.015&&!music.paused){music.volume=0;music.pause()}
 }
+setInterval(musicTick,80);
 
 /* ---------- visible detailing: track gantry, chimneys+smoke, flags, decals, brake boards ---------- */
 let smokePuffs=[];
@@ -102,13 +124,7 @@ try{
   bAdd(new T.BoxGeometry(.58,.58,.24),darkM,li*.95,6.85,.5);
   bAdd(new T.CylinderGeometry(.14,.14,.08,12).rotateX(Math.PI/2),lightPodMat,li*.95,6.85,.62);
  }
- // cloth flags on the gantry
- const flagTex=paintTex(512,96,g=>{const cols=['#0b3d91','#e8e8e8','#c4161c','#f2a900','#15181d'];cols.forEach((c,i)=>{g.fillStyle=c;g.fillRect(i*103,0,103,96)});g.fillStyle='#fff';g.font='italic bold 42px sans-serif';g.textAlign='center';g.fillText('HORIZON DRIFT',256,62)});
- const flagMat=new T.MeshStandardMaterial({map:flagTex,side:2,roughness:.85});
- flagMat.onBeforeCompile=q=>{q.uniforms.time=U.time;q.vertexShader='uniform float time;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat fl=(position.x+3.)/6.;transformed.z+=sin(time*5.+position.x*1.7+position.y)*.16*fl;transformed.y+=sin(time*3.9+position.x*2.2)*.05*fl;')};
- flagMat.customProgramCacheKey=()=>'hd-flag-main';
- [[16,0,9.3],[16,-8,7.4],[16,8,7.4]].forEach(([k,off,y])=>{const p=pts[k],n=pts[(k+1)%600],d=n.clone().sub(p).normalize();
-  const f=new T.Mesh(new T.PlaneGeometry(6,1.15,20,4),flagMat);f.position.set(p.x+d.z*off,p.y+y,p.z-d.x*off);f.rotation.y=Math.atan2(d.x,d.z);scene.add(f)});
+ // Gantry cloth banners are placed by 06-world-and-life.js (ext6) to avoid z-fighting duplicates.
 }catch(err){console.warn('[HD] Plant4/Bay7 dressing skipped',err)}
 try{ // Car number roundels + centre stripe decals (children of body, scale with garage picks)
  const roundel=paintTex(256,256,g=>{g.clearRect(0,0,256,256);g.beginPath();g.arc(128,128,112,0,7);g.fillStyle='#e8e9ea';g.fill();

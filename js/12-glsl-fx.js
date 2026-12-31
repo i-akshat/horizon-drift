@@ -3,9 +3,10 @@
   if (typeof THREE === 'undefined' || typeof scene === 'undefined') return;
   const T = THREE, V = T.Vector3;
 
-  // ---- 0. Car Bodywork Clearcoat, Headlight Cones & Under-Car Brake/Boost Glow ----
-  let underGlow = null;
-  const headCones = [];
+  // ---- 0. Car Bodywork Clearcoat, Headlight Beam Smooth Control & Brake/Boost Glow ----
+  let underGlow = null, tailGlow = null;
+  const _tmpV = new V();
+  const reducedMotionMQ = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   try {
     if (typeof paint !== 'undefined' && paint.isMeshPhysicalMaterial) {
       paint.clearcoat = 1.0;
@@ -20,19 +21,9 @@
       underGlow.position.set(0, 0.35, 0.6);
       car.add(underGlow);
 
-      const coneMat = new T.ShaderMaterial({
-        uniforms: { color: { value: new T.Color(0xfff1d6) }, opacity: { value: 0.14 } },
-        transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
-        vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader: 'uniform vec3 color;uniform float opacity;varying vec2 vUv;void main(){float a=(1.-vUv.y)*smoothstep(0.,.2,vUv.y)*opacity;gl_FragColor=vec4(color,a);}'
-      });
-      for (const sx of [-0.62, 0.62]) {
-        const hc = new T.Mesh(new T.ConeGeometry(1.4, 9.5, 16, 1, true).rotateX(Math.PI / 2), coneMat);
-        hc.position.set(sx, 0.55, 7.1);
-        hc.visible = false;
-        car.add(hc);
-        headCones.push(hc);
-      }
+      tailGlow = new T.PointLight(0xff1e1e, 0, 8.5);
+      tailGlow.position.set(0, 0.52, -2.55);
+      car.add(tailGlow);
     }
   } catch (_) {}
 
@@ -99,8 +90,11 @@
   const spGeo = new T.BufferGeometry();
   const spPos = new Float32Array(SP_COUNT * 3).fill(-999);
   const spCol = new Float32Array(SP_COUNT * 3);
+  const spBaseCol = new Float32Array(SP_COUNT * 3);
   const spVel = Array.from({ length: SP_COUNT }, () => new V());
   const spLife = new Float32Array(SP_COUNT);
+  const spMaxLife = new Float32Array(SP_COUNT).fill(1);
+  const spGrav = new Float32Array(SP_COUNT).fill(11.5);
   spGeo.setAttribute('position', new T.BufferAttribute(spPos, 3));
   spGeo.setAttribute('color', new T.BufferAttribute(spCol, 3));
   const spMat = new T.PointsMaterial({
@@ -116,17 +110,18 @@
   scene.add(sparks);
   let spIdx = 0;
 
-  function emitSpark(origin, vx, vy, vz, r, g, b, life = 0.55) {
+  function emitSpark(origin, vx, vy, vz, r, g, b, life = 0.55, grav = 11.5) {
     const i = spIdx;
     spIdx = (spIdx + 1) % SP_COUNT;
     spPos[i * 3] = origin.x;
     spPos[i * 3 + 1] = origin.y;
     spPos[i * 3 + 2] = origin.z;
     spVel[i].set(vx, vy, vz);
-    spCol[i * 3] = r;
-    spCol[i * 3 + 1] = g;
-    spCol[i * 3 + 2] = b;
-    spLife[i] = life;
+    spBaseCol[i * 3] = spCol[i * 3] = r;
+    spBaseCol[i * 3 + 1] = spCol[i * 3 + 1] = g;
+    spBaseCol[i * 3 + 2] = spCol[i * 3 + 2] = b;
+    spLife[i] = spMaxLife[i] = life;
+    spGrav[i] = grav;
   }
 
   // ---- 3. Screen-Space Speed Lines & Rain Streaks Canvas Overlay ----
@@ -147,22 +142,10 @@
   resizeFx();
   addEventListener('resize', resizeFx);
 
-  // ---- 4. WebGL Context Loss Recovery & Live Renderer Perf Telemetry ----
+  // ---- 4. Live Renderer Perf Telemetry (context loss handled in 01-core.js) ----
   const perfStats = { fps: 0, frameTimeMs: 0, drawCalls: 0, triangles: 0, geometries: 0, textures: 0, pixelRatio: 1 };
   let perfFrames = 0, perfT0 = performance.now();
   window.HD_PERF = perfStats;
-
-  if (typeof R !== 'undefined' && R.domElement) {
-    R.domElement.addEventListener('webglcontextlost', e => {
-      e.preventDefault();
-      console.warn('[HD] WebGL context lost — pausing simulation until restored');
-      try { paused = true; } catch (_) {}
-    });
-    R.domElement.addEventListener('webglcontextrestored', () => {
-      console.info('[HD] WebGL context restored');
-      try { if (typeof size === 'function') size(); } catch (_) {}
-    });
-  }
 
   // ---- 5. Per-Frame Update Hook ----
   let lastT = performance.now(), lastGear = 0, shiftFlash = 0;
@@ -188,10 +171,12 @@
       perfT0 = now;
     }
 
-    // Update headlight volumetric cones & under-car brake/boost glow
+    // Smoothly animate authoritative headlight beam & under-car brake/boost glow
     const rainAmt = typeof skyM !== 'undefined' ? skyM.uniforms.rain.value : 0;
-    const showHeads = typeof tod !== 'undefined' ? (tod === 2 || tod === 0 || rainAmt > 0.4) : true;
-    for (const hc of headCones) hc.visible = showHeads;
+    if (typeof beam !== 'undefined' && beam) {
+      const targetBeam = (typeof tod !== 'undefined' && tod === 2) ? 4.4 : (typeof tod !== 'undefined' && tod === 0) ? 1.8 : rainAmt > 0.25 ? 2.1 : 0;
+      beam.intensity += (targetBeam - beam.intensity) * 0.12;
+    }
     if (underGlow && typeof vel !== 'undefined') {
       const spd = Math.hypot(vel.x, vel.z);
       const braking = typeof K !== 'undefined' && K.s && spd > 4;
@@ -201,6 +186,11 @@
       else if (boosting) { underGlow.color.setHex(0x38bdf8); underGlow.intensity = 1.8; }
       else if (braking) { underGlow.color.setHex(0xff3b1f); underGlow.intensity = 1.3; }
       else { underGlow.intensity *= 0.88; }
+      if (tailGlow) {
+        if (boosting) { tailGlow.color.setHex(0x22d3ee); tailGlow.intensity = 2.6; }
+        else if (braking) { tailGlow.color.setHex(0xff1e1e); tailGlow.intensity = 2.4; }
+        else { tailGlow.intensity = (typeof tod !== 'undefined' && tod === 2) ? 0.85 : 0.2; tailGlow.color.setHex(0xff1e1e); }
+      }
     }
 
     // Exhaust upshift backfire flash
@@ -229,45 +219,56 @@
       const braking = typeof K !== 'undefined' && K.s && spd > 7;
       const fault = typeof frontLeftBrakeFailed !== 'undefined' && frontLeftBrakeFailed;
       if ((fault && braking) || (typeof brakeTemp !== 'undefined' && brakeTemp > 520 && braking)) {
-        const fl = new V(-0.98, 0.28, 1.4).applyMatrix4(car.matrixWorld);
+        _tmpV.set(-0.98, 0.28, 1.4).applyMatrix4(car.matrixWorld);
         const count = fault ? 6 : 2;
         for (let n = 0; n < count; n++) {
           emitSpark(
-            fl,
+            _tmpV,
             (Math.random() - 0.5) * 6 - vel.x * 0.25,
             1.5 + Math.random() * 4.5,
             (Math.random() - 0.5) * 6 - vel.z * 0.25,
             1.0, 0.35 + Math.random() * 0.45, 0.06,
-            0.35 + Math.random() * 0.3
+            0.35 + Math.random() * 0.3,
+            12.5
           );
         }
       }
 
-      // Wet tyre spray in rain at speed
+      // Wet tyre spray in rain at speed (lighter arc than sparks)
       if (rainAmt > 0.25 && spd > 14) {
         for (const sx of [-0.95, 0.95]) {
-          const rw = new V(sx, 0.22, -1.45).applyMatrix4(car.matrixWorld);
+          _tmpV.set(sx, 0.22, -1.45).applyMatrix4(car.matrixWorld);
           emitSpark(
-            rw,
+            _tmpV,
             (Math.random() - 0.5) * 2.2 - vel.x * 0.18,
             0.8 + Math.random() * 2.4,
             (Math.random() - 0.5) * 2.2 - vel.z * 0.18,
             0.62, 0.78, 0.92,
-            0.32
+            0.32,
+            5.2
           );
         }
       }
 
+      // Ambient embers gently rising on dusk/night runs
       if (Math.random() < 0.35) {
-        const p = car.position.clone().add(new V((Math.random() - 0.5) * 18, 0.4 + Math.random() * 4.5, (Math.random() - 0.5) * 18));
-        emitSpark(p, (Math.random() - 0.5) * 0.8, 0.4 + Math.random() * 0.6, (Math.random() - 0.5) * 0.8, 1.0, 0.68, 0.38, 1.2);
+        _tmpV.set(
+          car.position.x + (Math.random() - 0.5) * 18,
+          car.position.y + 0.4 + Math.random() * 4.5,
+          car.position.z + (Math.random() - 0.5) * 18
+        );
+        emitSpark(_tmpV, (Math.random() - 0.5) * 0.8, 0.4 + Math.random() * 0.6, (Math.random() - 0.5) * 0.8, 1.0, 0.68, 0.38, 1.4, -0.35);
       }
     }
 
     for (let i = 0; i < SP_COUNT; i++) {
       if (spLife[i] <= 0) { spPos[i * 3 + 1] = -999; continue; }
       spLife[i] -= dt;
-      spVel[i].y -= 11.5 * dt;
+      const fade = Math.max(0, spLife[i] / spMaxLife[i]);
+      spCol[i * 3] = spBaseCol[i * 3] * fade;
+      spCol[i * 3 + 1] = spBaseCol[i * 3 + 1] * fade;
+      spCol[i * 3 + 2] = spBaseCol[i * 3 + 2] * fade;
+      spVel[i].y -= spGrav[i] * dt;
       spPos[i * 3] += spVel[i].x * dt;
       spPos[i * 3 + 1] += spVel[i].y * dt;
       spPos[i * 3 + 2] += spVel[i].z * dt;
@@ -278,9 +279,10 @@
     if (fxCtx) {
       const w = fxCanvas.width, h = fxCanvas.height;
       fxCtx.clearRect(0, 0, w, h);
+      const reduced = (reducedMotionMQ && reducedMotionMQ.matches) || document.body.classList.contains('hd-reduced-motion');
       const kmh = typeof vel !== 'undefined' ? Math.hypot(vel.x, vel.z) * 3.6 : 0;
       const inRace = typeof locked !== 'undefined' && !locked;
-      if (inRace && kmh > 145) {
+      if (!reduced && inRace && kmh > 145) {
         const alpha = Math.min(0.32, (kmh - 145) / 220);
         fxCtx.strokeStyle = `rgba(210, 235, 255, ${alpha.toFixed(3)})`;
         fxCtx.lineWidth = 1.4;

@@ -1,6 +1,6 @@
 {
   "name": "@i-akshat/horizon-drift",
-  "version": "1.23.0",
+  "version": "1.23.1",
   "description": "Horizon Drift — 3D mountain circuit racing game.",
   "license": "UNLICENSED",
   "publishConfig": {

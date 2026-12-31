@@ -124,16 +124,11 @@
     const revBtn = tools.querySelector('[data-grev]');
     if (revBtn) {
       revBtn.addEventListener('click', () => {
-        if (window.HD_AUDIO) {
+        if (window.HD_AUDIO?.rev) {
+          window.HD_AUDIO.rev();
+        } else if (window.HD_AUDIO) {
           window.HD_AUDIO.start();
           window.HD_AUDIO.pause(false);
-          let t = 0;
-          const iv = setInterval(() => {
-            t += 0.05;
-            const rpmSim = t < 0.45 ? t * 140 : Math.max(0, (1 - t) * 110);
-            window.HD_AUDIO.update({ speed: rpmSim, throttle: t < 0.45 ? 1 : 0, slip: 0, steer: 0 });
-            if (t >= 1.0) clearInterval(iv);
-          }, 40);
         }
       });
     }
@@ -143,35 +138,56 @@
     new MutationObserver(() => enhanceGarage()).observe(garageEl, { attributes: true, childList: true });
   }
 
-  // ---- 5. Per-Frame Telemetry Update ----
+  // ---- 5. Per-Frame Telemetry Update (cached DOM refs + dirty checks) ----
+  const elSpd = $('hd-t-spd'), elGear = $('hd-t-gear'), elRpm = $('hd-t-rpm'), elArc = $('hd-t-arc'), elNos = $('hd-t-nos');
+  const elTire = $('hd-bt-tire'), elRpPos = $('hd-rp-pos'), elRpMode = $('hd-rp-mode'), elRpCam = $('hd-rp-cam'), elRpDrift = $('hd-rp-drift'), elRpApex = $('hd-rp-apex');
+  const btCells = ['fl', 'fr', 'rl', 'rr'].map(k => {
+    const el = $('hd-bt-' + k);
+    return { el, b: el ? el.querySelector('b') : null, lastTxt: '', lastCls: '' };
+  });
+  const _camNames = ['LOW CHASE', 'FAR CHASE', 'HOOD CAM', 'ROOF CAM'];
+  const _last = { overlay: null, pos: '', mode: '', cam: '', drift: '', apex: '', kmh: -1, gear: '', rpm: '', nos: '', tire: '', redline: null, dBanner: '', dOn: false, mfTxt: '', mfCls: '', mfHidden: true };
+
   const prevExtras = window.extras;
   window.extras = function () {
     if (typeof prevExtras === 'function') prevExtras();
 
     const inOverlay = document.body.classList.contains('hd-in-menu') || document.body.classList.contains('hd-in-cutscene');
-    tach.style.display = inOverlay ? 'none' : '';
-    brakeBox.style.display = inOverlay ? 'none' : '';
-    racePill.style.display = inOverlay ? 'none' : '';
+    if (_last.overlay !== inOverlay) {
+      _last.overlay = inOverlay;
+      const disp = inOverlay ? 'none' : '';
+      tach.style.display = disp;
+      brakeBox.style.display = disp;
+      racePill.style.display = disp;
+    }
 
     // Update Race Telemetry Pill
     if (!inOverlay) {
       const totalCars = typeof rivals !== 'undefined' ? rivals.length + 1 : 12;
       const pNow = typeof place !== 'undefined' ? place : 1;
-      $('hd-rp-pos').textContent = `P${pNow} / ${totalCars}`;
+      const posTxt = `P${pNow} / ${totalCars}`;
+      if (posTxt !== _last.pos && elRpPos) { _last.pos = posTxt; elRpPos.textContent = posTxt; }
+
       const runNow = (typeof mine !== 'undefined' && typeof begin !== 'undefined') ? (mine - begin) : 0;
-      const lapNow = Math.min(3, Math.max(1, 1 + (runNow / 600 | 0)));
       const rm = typeof raceMode !== 'undefined' ? raceMode : 'circuit';
       const wlIdx = typeof campaignMission !== 'undefined' ? campaignMission : -1;
       const wlM = window.HD_STORY_MODE && wlIdx >= 0 ? window.HD_WATERLINE?.missions?.[wlIdx] : null;
-      $('hd-rp-mode').textContent = wlM ? `${wlM.id} · ${wlM.title.toUpperCase()}` : (rm === 'circuit' ? `LAP ${lapNow} / 3` : rm === 'time' ? 'TIME ATTACK' : `DRIFT ${typeof drift !== 'undefined' ? (drift | 0) : 0} PTS`);
-      const camNames = ['LOW CHASE', 'FAR CHASE', 'HOOD CAM', 'ROOF CAM'];
-      $('hd-rp-cam').textContent = camNames[typeof view !== 'undefined' ? view : 0] || 'LOW CHASE';
+      const maxLaps = wlM ? (wlM.laps || (typeof missionLaps !== 'undefined' ? missionLaps : 1)) : 3;
+      const lapNow = Math.min(maxLaps, Math.max(1, 1 + (runNow / 600 | 0)));
+      const modeTxt = wlM ? `${wlM.id} · ${wlM.title.toUpperCase()}` : (rm === 'circuit' ? `LAP ${lapNow} / ${maxLaps}` : rm === 'time' ? 'TIME ATTACK' : `DRIFT ${typeof drift !== 'undefined' ? (drift | 0) : 0} PTS`);
+      if (modeTxt !== _last.mode && elRpMode) { _last.mode = modeTxt; elRpMode.textContent = modeTxt; }
+
+      const camTxt = _camNames[typeof view !== 'undefined' ? view : 0] || 'LOW CHASE';
+      if (camTxt !== _last.cam && elRpCam) { _last.cam = camTxt; elRpCam.textContent = camTxt; }
+
       const dScore = typeof drift !== 'undefined' ? Math.round(drift) : 0;
-      $('hd-rp-drift').textContent = dScore > 0 ? `· ${dScore} PTS` : '';
-      const apexEl = $('hd-rp-apex');
-      if (apexEl && typeof pts !== 'undefined' && typeof mine !== 'undefined') {
+      const driftTxt = dScore > 0 ? `· ${dScore} PTS` : '';
+      if (driftTxt !== _last.drift && elRpDrift) { _last.drift = driftTxt; elRpDrift.textContent = driftTxt; }
+
+      if (elRpApex && typeof pts !== 'undefined' && typeof mine !== 'undefined') {
         const i0 = ((mine | 0) % 600 + 600) % 600;
         const p0 = pts[i0], p1 = pts[(i0 + 6) % 600], p2 = pts[(i0 + 14) % 600];
+        let apexTxt = '';
         if (p0 && p1 && p2) {
           const a1 = Math.atan2(p1.x - p0.x, p1.z - p0.z);
           const a2 = Math.atan2(p2.x - p1.x, p2.z - p1.z);
@@ -179,8 +195,9 @@
           while (da > Math.PI) da -= Math.PI * 2;
           while (da < -Math.PI) da += Math.PI * 2;
           const absD = Math.abs(da);
-          apexEl.textContent = absD > 0.55 ? (da > 0 ? '· ↺ HAIRPIN' : '· ↻ HAIRPIN') : absD > 0.28 ? (da > 0 ? '· ↰ TURN' : '· ↱ TURN') : '';
+          apexTxt = absD > 0.55 ? (da > 0 ? '· ↺ HAIRPIN' : '· ↻ HAIRPIN') : absD > 0.28 ? (da > 0 ? '· ↰ TURN' : '· ↱ TURN') : '';
         }
+        if (apexTxt !== _last.apex) { _last.apex = apexTxt; elRpApex.textContent = apexTxt; }
       }
     }
 
@@ -194,57 +211,60 @@
     const gearIdx = absS < 1.2 ? 0 : Math.min(6, Math.floor(absS / 15) + 1);
     const gearSpan = gearIdx === 0 ? 0 : (absS - (gearIdx - 1) * 15) / 15;
     const rpmPct = gearIdx === 0 ? (typeof K !== 'undefined' && K.w ? 45 : 14) : clamp(22 + gearSpan * 76, 18, 99);
+    const rpmStr = rpmPct.toFixed(0);
+    const gearStr = sv < -1 ? 'R' : gearIdx === 0 ? 'N' : String(gearIdx);
+    const isRed = rpmPct > 86 && gearIdx > 0;
+    const nosStr = (typeof nitro !== 'undefined' ? clamp(nitro * 100, 0, 100) : 100).toFixed(0);
 
-    $('hd-t-spd').textContent = kmh;
-    $('hd-t-gear').textContent = sv < -1 ? 'R' : gearIdx === 0 ? 'N' : String(gearIdx);
-    $('hd-t-rpm').style.width = `${rpmPct.toFixed(0)}%`;
-    const arcEl = $('hd-t-arc');
-    if (arcEl) arcEl.style.strokeDasharray = `${(rpmPct / 100 * 176).toFixed(1)} 220`;
-    const gearEl = $('hd-t-gear');
-    if (gearEl) gearEl.classList.toggle('redline', rpmPct > 86 && gearIdx > 0);
-    const nosPct = typeof nitro !== 'undefined' ? clamp(nitro * 100, 0, 100) : 100;
-    $('hd-t-nos').style.width = `${nosPct.toFixed(0)}%`;
+    if (kmh !== _last.kmh && elSpd) { _last.kmh = kmh; elSpd.textContent = kmh; }
+    if (gearStr !== _last.gear && elGear) { _last.gear = gearStr; elGear.textContent = gearStr; }
+    if (rpmStr !== _last.rpm) {
+      _last.rpm = rpmStr;
+      if (elRpm) elRpm.style.width = `${rpmStr}%`;
+      if (elArc) elArc.style.strokeDasharray = `${(rpmPct / 100 * 176).toFixed(1)} 220`;
+    }
+    if (isRed !== _last.redline && elGear) { _last.redline = isRed; elGear.classList.toggle('redline', isRed); }
+    if (nosStr !== _last.nos && elNos) { _last.nos = nosStr; elNos.style.width = `${nosStr}%`; }
 
     // Real 4-wheel brake thermal telemetry
-    const tTemp = typeof tireTemp !== 'undefined' ? tireTemp : 24;
-    $('hd-bt-tire').textContent = `TYRE ${Math.round(tTemp)}°C`;
+    const tTemp = Math.round(typeof tireTemp !== 'undefined' ? tireTemp : 24);
+    const tireTxt = `TYRE ${tTemp}°C`;
+    if (tireTxt !== _last.tire && elTire) { _last.tire = tireTxt; elTire.textContent = tireTxt; }
 
     const has4W = typeof brakes !== 'undefined';
     const fault = typeof frontLeftBrakeFailed !== 'undefined' && frontLeftBrakeFailed;
-    const flTemp = has4W ? Math.round(brakes.fl.temp) : 24;
-    const frTemp = has4W ? Math.round(brakes.fr.temp) : 24;
-    const rlTemp = has4W ? Math.round(brakes.rl.temp) : 24;
-    const rrTemp = has4W ? Math.round(brakes.rr.temp) : 24;
-
-    const setCell = (id, val, isFault) => {
-      const el = $(id);
-      if (!el) return;
-      el.querySelector('b').textContent = isFault ? `FAULT ${val}°C` : `${val}°C`;
-      el.className = 'hd-bt-cell' + (isFault ? ' fault' : val > 420 ? ' warn' : '');
-    };
-    setCell('hd-bt-fl', flTemp, fault);
-    setCell('hd-bt-fr', frTemp, false);
-    setCell('hd-bt-rl', rlTemp, false);
-    setCell('hd-bt-rr', rrTemp, false);
+    const temps = [
+      has4W ? Math.round(brakes.fl.temp) : 24,
+      has4W ? Math.round(brakes.fr.temp) : 24,
+      has4W ? Math.round(brakes.rl.temp) : 24,
+      has4W ? Math.round(brakes.rr.temp) : 24
+    ];
+    for (let i = 0; i < 4; i++) {
+      const c = btCells[i], val = temps[i], isF = i === 0 && fault;
+      if (!c.el || !c.b) continue;
+      const txt = isF ? `FAULT ${val}°C` : `${val}°C`;
+      const cls = 'hd-bt-cell' + (isF ? ' fault' : val > 420 ? ' warn' : '');
+      if (txt !== c.lastTxt) { c.lastTxt = txt; c.b.textContent = txt; }
+      if (cls !== c.lastCls) { c.lastCls = cls; c.el.className = cls; }
+    }
 
     // Mobile brake fault/overheat indicator
-    const maxB = Math.max(flTemp, frTemp, rlTemp, rrTemp);
-    if (!inOverlay && (fault || maxB > 450)) {
-      mobFault.hidden = false;
-      mobFault.textContent = fault ? `FL BRAKE FAULT · ${flTemp}°C` : `BRAKE TEMP HIGH · ${maxB}°C`;
-      mobFault.className = fault ? 'fault' : 'warn';
-    } else {
-      mobFault.hidden = true;
+    const maxB = Math.max(temps[0], temps[1], temps[2], temps[3]);
+    const showMf = !inOverlay && (fault || maxB > 450);
+    if (showMf !== !_last.mfHidden) { _last.mfHidden = !showMf; mobFault.hidden = !showMf; }
+    if (showMf) {
+      const mfTxt = fault ? `FL BRAKE FAULT · ${temps[0]}°C` : `BRAKE TEMP HIGH · ${maxB}°C`;
+      const mfCls = fault ? 'fault' : 'warn';
+      if (mfTxt !== _last.mfTxt) { _last.mfTxt = mfTxt; mobFault.textContent = mfTxt; }
+      if (mfCls !== _last.mfCls) { _last.mfCls = mfCls; mobFault.className = mfCls; }
     }
 
     const angle = Math.round(Math.atan2(lv, Math.max(1, Math.abs(sv))) * (180 / Math.PI));
     const isDrifting = !inOverlay && absS > 10 && lv > 3.5 && angle > 8;
+    if (isDrifting !== _last.dOn) { _last.dOn = isDrifting; driftBanner.classList.toggle('on', isDrifting); }
     if (isDrifting) {
-      const score = typeof drift !== 'undefined' ? Math.round(drift) : 0;
-      driftBanner.textContent = `${angle}° DRIFT  ·  ${score} PTS`;
-      driftBanner.classList.add('on');
-    } else {
-      driftBanner.classList.remove('on');
+      const dTxt = `${angle}° DRIFT  ·  ${typeof drift !== 'undefined' ? Math.round(drift) : 0} PTS`;
+      if (dTxt !== _last.dBanner) { _last.dBanner = dTxt; driftBanner.textContent = dTxt; }
     }
   };
 })();
