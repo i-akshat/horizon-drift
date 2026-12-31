@@ -429,3 +429,20 @@ body{
     transition:none!important;
   }
 }
+
+/* Loading recovery action: visible, keyboard reachable, and aligned with the paddock controls. */
+#hd-loader .hd-load-retry{
+  display:block;
+  min-height:44px;
+  margin:18px auto 0;
+  padding:10px 18px;
+  border:1px solid var(--hd-accent-primary,#ff5733);
+  border-radius:6px;
+  background:#111923;
+  color:#f4f1ea;
+  font:700 13px "Space Grotesk",system-ui,sans-serif;
+  letter-spacing:.08em;
+  cursor:pointer;
+}
+#hd-loader .hd-load-retry:hover{background:#202a35}
+#hd-loader .hd-load-retry:focus-visible{outline:3px solid #ffd08a;outline-offset:3px}

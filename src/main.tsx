@@ -111,10 +111,30 @@ async function boot() {
       </StrictMode>
     );
   }
-  for (const src of ENGINE_SCRIPTS) {
+  for (const [index, src] of ENGINE_SCRIPTS.entries()) {
     await loadClassicScript(src);
+    window.dispatchEvent(new CustomEvent('hd:boot-progress', {
+      detail: { loaded: index + 1, total: ENGINE_SCRIPTS.length, src }
+    }));
   }
   gameBus.emit('GAME_READY', { version: window.HD_VERSION });
+  window.dispatchEvent(new CustomEvent('hd:boot-ready'));
 }
 
-void boot();
+void boot().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : 'Unknown initialization error';
+  console.error('[HD] Engine initialization failed:', error);
+  window.dispatchEvent(new CustomEvent('hd:boot-error', { detail: { message } }));
+  // If a failure happened before the loading UI script ran, provide a native fallback.
+  const loader = document.getElementById('hd-loader');
+  const status = document.getElementById('hd-load-sub');
+  if (loader && status) {
+    status.textContent = 'INITIALIZATION FAILED · ' + message;
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'hd-load-retry';
+    retry.textContent = 'RELOAD GAME';
+    retry.addEventListener('click', () => window.location.reload(), { once: true });
+    if (!loader.querySelector('.hd-load-retry')) loader.appendChild(retry);
+  }
+});

@@ -16,25 +16,61 @@
     document.body.appendChild(loader);
   }
 
-  const loadSteps = [
-    [20, 'ERODING DECCAN RIDGE HEIGHTFIELD'],
-    [45, 'COMPILING ATMOSPHERE & WATER SHADERS'],
-    [72, 'STAGING DECCAN RIDGE CIRCUIT'],
-    [100, 'READY TO DRIVE']
-  ];
-  let stepIdx = 0;
-  const loadTimer = setInterval(() => {
-    const fill = $('hd-load-fill'), sub = $('hd-load-sub');
-    if (stepIdx < loadSteps.length) {
-      if (fill) fill.style.width = loadSteps[stepIdx][0] + '%';
-      if (sub) sub.textContent = loadSteps[stepIdx][1];
-      stepIdx++;
-    } else {
-      clearInterval(loadTimer);
+  const loadFill = $('hd-load-fill');
+  const loadSub = $('hd-load-sub');
+  const loadBar = loader.querySelector('.hd-load-bar');
+  const loadStatus = $('hd-load-sub');
+  if (loadBar) {
+    loadBar.setAttribute('role', 'progressbar');
+    loadBar.setAttribute('aria-label', 'Loading game engine scripts');
+    loadBar.setAttribute('aria-valuemin', '0');
+    loadBar.setAttribute('aria-valuemax', '100');
+    loadBar.setAttribute('aria-valuenow', '0');
+  }
+  let bootFinished = false;
+  let bootFailed = false;
+  let readyTimer = 0;
+  function updateBootProgress(ev) {
+    if (bootFinished || bootFailed) return;
+    const detail = ev.detail || {};
+    const total = Math.max(1, Number(detail.total) || 1);
+    const loaded = Math.max(0, Math.min(total, Number(detail.loaded) || 0));
+    const percent = Math.round((loaded / total) * 100);
+    if (loadFill) loadFill.style.width = percent + '%';
+    if (loadBar) loadBar.setAttribute('aria-valuenow', String(percent));
+    if (loadSub) loadSub.textContent = detail.src
+      ? 'LOADING ENGINE MODULE ' + loaded + ' OF ' + total + ' · ' + detail.src.split('/').pop().toUpperCase()
+      : 'INITIALIZING GAME ENGINE · ' + loaded + ' OF ' + total + ' MODULES';
+  }
+  function finishBoot() {
+    if (bootFinished || bootFailed) return;
+    bootFinished = true;
+    if (loadFill) loadFill.style.width = '100%';
+    if (loadBar) loadBar.setAttribute('aria-valuenow', '100');
+    if (loadStatus) loadStatus.textContent = 'ENGINE SCRIPTS READY';
+    readyTimer = window.setTimeout(() => {
       loader.classList.add('done');
-      setTimeout(() => { loader.hidden = true; revealLanding(); }, 620);
+      window.setTimeout(() => { loader.hidden = true; revealLanding(); }, 620);
+    }, document.body.classList.contains('hd-reduced-motion') ? 0 : 180);
+  }
+  function failBoot(ev) {
+    if (bootFinished || bootFailed) return;
+    bootFailed = true;
+    const detail = ev.detail || {};
+    if (loadSub) loadSub.textContent = 'INITIALIZATION FAILED · ' + (detail.message || 'CHECK CONNECTION AND RELOAD');
+    if (loadBar) loadBar.setAttribute('role', 'alert');
+    if (!loader.querySelector('.hd-load-retry')) {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'hd-load-retry';
+      retry.textContent = 'RELOAD GAME';
+      retry.addEventListener('click', () => window.location.reload(), { once: true });
+      loader.appendChild(retry);
     }
-  }, 240);
+  }
+  window.addEventListener('hd:boot-progress', updateBootProgress);
+  window.addEventListener('hd:boot-ready', finishBoot, { once: true });
+  window.addEventListener('hd:boot-error', failBoot, { once: true });
 
   // ---- 2. Landing Hero (#hd-landing-hero) ----
   const landing = document.createElement('section');
