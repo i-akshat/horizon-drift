@@ -12,7 +12,8 @@ A 3D browser racing experience set across the Deccan Ridge mountain circuit.
 - **Race Modes:** **Circuit** (3 laps with 11 rivals), **Time Attack** (solo hotlap), and **Drift Test** (angle & combo scoring).
 - **46-Car Garage:** Inspect and customize 46 distinct machines across road, hyper, track, roadster, rally, and drift classes (`Q`).
 - **Dynamic World & Weather:** Real-time Dusk, Day, Night, and Storm conditions with 4-wheel brake thermal telemetry.
-- **Waterline mission objectives:** M07 now checks brake temperature at three points on the quarry descent and reports a clean-mark grade. The story continues even when the driver overheats the brakes.
+- **Waterline mission objectives:** M06 asks the driver to recall three named bends; M07 grades brake care across three quarry checkpoints; M09 adds three slow-pass workshop survey locations. Missed objectives are reported and never block the story.
+- **Visual polish:** Dusk lighting uses lighter atmospheric haze and cool distance separation to keep the road, car and ridge readable; race audio controls sit clear of telemetry.
 
 ---
 
@@ -47,3 +48,4 @@ The interface and WATERLINE campaign are available in English and Hindi. Change 
 
 Copyright © 2026 Akshat Verma. All Rights Reserved.  
 Unauthorized copying, redistribution, reverse engineering, or commercial use of this software, its visual assets, or source code is strictly prohibited. See [LICENSE](LICENSE).
+
