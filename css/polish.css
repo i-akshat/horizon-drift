@@ -326,3 +326,106 @@ body.hd-reduced-motion *{animation:none!important;transition:none!important}
   .garage-stage{flex-basis:110px!important;min-height:110px!important;height:110px!important}
   .garage-right .list{max-height:200px}
 }
+
+
+/* ---- v1.20.0 Visual Finish: richer surfaces, clearer state, quieter motion ---- */
+:root{
+  --hd-ink:#080d13;
+  --hd-panel-edge:rgba(194,211,227,.2);
+  --hd-panel-shadow:0 24px 72px rgba(0,0,0,.46),0 4px 14px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.08);
+  --hd-orange:#ff7044;
+  --hd-amber:#f3b56c;
+}
+body{
+  background:
+    radial-gradient(ellipse at 78% 18%,rgba(40,67,85,.18),transparent 38%),
+    linear-gradient(145deg,#080d13 0%,#0b121b 54%,#111820 100%);
+}
+:is(.story-panel,.mission-panel,.hd-modal-card,.hd-pause-card,.hd-exit-card,.hd-r3f-card,.hd-mm-spec-card){
+  border-color:var(--hd-panel-edge)!important;
+  box-shadow:var(--hd-panel-shadow)!important;
+}
+:is(.story-panel,.mission-panel,.hd-modal-card,.hd-pause-card,.hd-exit-card,.hd-r3f-card){
+  background:
+    linear-gradient(115deg,rgba(255,255,255,.035),transparent 36%),
+    linear-gradient(160deg,rgba(22,32,43,.98),rgba(8,13,19,.97))!important;
+}
+:is(button,.hd-mm-btn,.hd-modal-row select){
+  -webkit-tap-highlight-color:transparent;
+}
+:is(button,.hd-mm-btn):disabled{
+  cursor:not-allowed!important;
+  opacity:.48!important;
+  filter:saturate(.55);
+  transform:none!important;
+}
+:is(.hd-land-enter,#story-start,#mission-start,#practice-start){
+  background:linear-gradient(135deg,#ff8754 0%,#f15b32 56%,#cb3a25 100%)!important;
+  box-shadow:0 10px 26px rgba(227,76,39,.25),inset 0 1px rgba(255,255,255,.35)!important;
+}
+:is(.hd-land-enter,#story-start,#mission-start,#practice-start):focus-visible{
+  outline:3px solid #ffe0aa!important;
+  outline-offset:3px;
+}
+:is(.hd-modal-row,.hd-dossier-item,.hd-mm-sectors [data-sector]){
+  transition:background-color .18s ease,border-color .18s ease,transform .18s ease;
+}
+:is(.hd-modal-row,.hd-dossier-item):hover{
+  background-color:rgba(255,255,255,.055);
+  border-color:rgba(255,255,255,.2);
+}
+#hd-race-pill{
+  border:1px solid rgba(255,255,255,.17)!important;
+  background:linear-gradient(180deg,rgba(18,27,37,.94),rgba(7,12,18,.94))!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.08)!important;
+  backdrop-filter:blur(14px) saturate(125%);
+}
+#hd-hud-tach,#hd-brake-telemetry{
+  border-color:rgba(194,211,227,.2)!important;
+  box-shadow:0 16px 40px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.07)!important;
+}
+#hd-loader{
+  background:
+    radial-gradient(ellipse at 50% 45%,rgba(28,43,56,.54),transparent 58%),
+    #070b10!important;
+}
+.hd-load-bar{
+  overflow:hidden;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.1)!important;
+}
+.hd-load-bar i{
+  border-radius:inherit;
+  box-shadow:0 0 18px rgba(255,112,68,.48);
+}
+.hd-land-specs>div{
+  border-left-color:rgba(255,255,255,.16)!important;
+}
+.hd-land-specs b{
+  color:#f5f2ed!important;
+}
+.hd-mm-sectors [data-sector]:focus-visible,.hd-modal-tabs button:focus-visible{
+  outline:3px solid #ffd08a!important;
+  outline-offset:2px;
+}
+@media(hover:hover){
+  .hd-mm-sectors [data-sector]:hover{
+    transform:translateY(-1px);
+    border-color:rgba(255,122,69,.65);
+    background:rgba(255,122,69,.1);
+  }
+}
+@media(prefers-contrast:more){
+  :is(.story-panel,.mission-panel,.hd-modal-card,.hd-pause-card,.hd-exit-card,.hd-r3f-card,.hd-mm-spec-card){
+    border-color:rgba(255,255,255,.55)!important;
+  }
+  :is(#lap,#wx,#help,#hd-race-pill,#hd-hud-tach,#hd-brake-telemetry){
+    background:rgba(4,7,11,.97)!important;
+    border-color:rgba(255,255,255,.48)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  :is(.hd-modal-row,.hd-dossier-item,.hd-mm-sectors [data-sector]){
+    transition:none!important;
+  }
+}
