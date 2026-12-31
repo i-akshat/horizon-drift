@@ -7,10 +7,11 @@ import { App } from './app/App';
 import { gameBus } from './core/events/bus';
 import { createFourCornerBrakes, stepBrakes } from './game/simulation/brakes';
 import { computeDriftPoints, computeTireGripFactor } from './game/simulation/drift';
-import { brakePrecisionGrade, buildBrakePrecisionCheckpoints, createBrakePrecisionRun, recordBrakePrecisionProgress } from './game/simulation/waterlineObjectives';
+import { answerBendCall, brakePrecisionGrade, buildBrakePrecisionCheckpoints, createBendCallRun, createBrakePrecisionRun, createInspectionRun, finishBendCallRun, finishInspectionRun, recordBrakePrecisionProgress, stepBendCallRun, stepInspectionRun } from './game/simulation/waterlineObjectives';
 import { parseBestLap, parseSettings, parseWaterlineSave, sanitizeQualityTier } from './platform/storage';
 import {
   WATERLINE_CINEMATICS,
+  WATERLINE_BEND_CALLS,
   WATERLINE_CONVERSATIONS,
   WATERLINE_ENDINGS,
   WATERLINE_MISSIONS,
@@ -34,6 +35,13 @@ declare global {
       recordBrakePrecisionProgress: typeof recordBrakePrecisionProgress;
       brakePrecisionGrade: typeof brakePrecisionGrade;
       buildBrakePrecisionCheckpoints: typeof buildBrakePrecisionCheckpoints;
+      createBendCallRun: typeof createBendCallRun;
+      stepBendCallRun: typeof stepBendCallRun;
+      answerBendCall: typeof answerBendCall;
+      finishBendCallRun: typeof finishBendCallRun;
+      createInspectionRun: typeof createInspectionRun;
+      stepInspectionRun: typeof stepInspectionRun;
+      finishInspectionRun: typeof finishInspectionRun;
     };
     HD_STORAGE: {
       parseBestLap: typeof parseBestLap;
@@ -48,6 +56,7 @@ declare global {
       conversations: typeof WATERLINE_CONVERSATIONS;
       notebook: typeof WATERLINE_NOTEBOOK;
       endings: typeof WATERLINE_ENDINGS;
+      bendCalls: typeof WATERLINE_BEND_CALLS;
     };
   }
 }
@@ -55,7 +64,7 @@ declare global {
 // Expose the single bundled Three.js, GSAP, version, and authoritative TS simulation
 window.THREE = THREE;
 window.gsap = gsap;
-window.HD_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.22.0';
+window.HD_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.23.0';
 window.HD_SIM = {
   createFourCornerBrakes,
   stepBrakes,
@@ -64,7 +73,14 @@ window.HD_SIM = {
   createBrakePrecisionRun,
   recordBrakePrecisionProgress,
   brakePrecisionGrade,
-  buildBrakePrecisionCheckpoints
+  buildBrakePrecisionCheckpoints,
+  createBendCallRun,
+  stepBendCallRun,
+  answerBendCall,
+  finishBendCallRun,
+  createInspectionRun,
+  stepInspectionRun,
+  finishInspectionRun
 };
 window.HD_STORAGE = {
   parseBestLap,
@@ -78,7 +94,8 @@ window.HD_WATERLINE = {
   cinematics: WATERLINE_CINEMATICS,
   conversations: WATERLINE_CONVERSATIONS,
   notebook: WATERLINE_NOTEBOOK,
-  endings: WATERLINE_ENDINGS
+  endings: WATERLINE_ENDINGS,
+  bendCalls: WATERLINE_BEND_CALLS
 };
 
 const ENGINE_SCRIPTS = [
@@ -147,3 +164,4 @@ void boot().catch((error: unknown) => {
     if (!loader.querySelector('.hd-load-retry')) loader.appendChild(retry);
   }
 });
+
