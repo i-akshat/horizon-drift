@@ -54,7 +54,7 @@ npm run dev        local Vite dev server
 npm run typecheck  TypeScript strict check
 npm run test:unit  Vitest unit/simulation tests
 npm run build      production bundle into dist/
-npm test           repository integrity, syntax, pause and English-only checks
+npm test           repository integrity, syntax, pause and localization checks
 npm run test:pause pause invariant tests
 
 Deployment
