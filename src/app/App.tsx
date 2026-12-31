@@ -40,7 +40,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, BoundaryState>
               </div>
             </div>
             <div style={{ display: 'flex', gap: 10 }}>
-              <button type="button" className="hd-r3f-close" onClick={() => window.location.reload()}>
+              <button type="button" className="hd-r3f-close" autoFocus onClick={() => window.location.reload()}>
                 RELOAD GAME
               </button>
               <button type="button" className="hd-r3f-close" onClick={() => this.setState({ error: null })}>
@@ -87,19 +87,28 @@ export function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!contextLost) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') event.preventDefault();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [contextLost]);
+
   return (
     <AppErrorBoundary>
       {contextLost && (
-        <div className="hd-r3f-modal" role="alertdialog" aria-modal="true" aria-label="WebGL context lost">
+        <div className="hd-r3f-modal" role="alertdialog" aria-modal="true" aria-labelledby="hd-context-title" aria-describedby="hd-context-copy">
           <div className="hd-r3f-card" style={{ height: 'auto', maxWidth: 460, padding: 24 }}>
             <div className="hd-r3f-head" style={{ padding: '0 0 12px', marginBottom: 12 }}>
               <div>
-                <h3>GRAPHICS CONTEXT INTERRUPTED</h3>
-                <small>WebGL context was suspended by the browser or GPU driver.</small>
+                <h3 id="hd-context-title">GRAPHICS CONTEXT INTERRUPTED</h3>
+                <small id="hd-context-copy">The graphics device stopped responding. Reload to restore the race, or dismiss this notice and wait for the device to recover.</small>
               </div>
             </div>
             <div style={{ display: 'flex', gap: 10 }}>
-              <button type="button" className="hd-r3f-close" onClick={() => window.location.reload()}>
+              <button type="button" className="hd-r3f-close" autoFocus onClick={() => window.location.reload()}>
                 RELOAD GAME
               </button>
               <button type="button" className="hd-r3f-close" onClick={() => setContextLost(false)}>
@@ -113,3 +122,4 @@ export function App() {
     </AppErrorBoundary>
   );
 }
+
