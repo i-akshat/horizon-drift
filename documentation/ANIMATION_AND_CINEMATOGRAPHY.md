@@ -40,6 +40,10 @@ Anime.js and animation template libraries remain deferred. Do not mix toolkits t
 
 Build related DOM motion as GSAP timelines inside a scoped `gsap.context()`; revert on teardown. For plain script IIFEs, retain timeline handles and clear intervals/timeouts/listeners when a surface closes. Do not set `clearProps` on a property owned by another system. Three.js camera moves should be data-driven and cancellable, with one camera authority and explicit completion/cancel paths. Loading must not use a clock to simulate progress; script network load, critical asset load and renderer initialization are separate tasks and should be labeled as such. Shader compilation is not complete merely because source was created: use a warm-up path where appropriate, and expose failure/fallback state.
 
+## Waterline voice and camera direction
+
+Cinematic beats use authored camera presets so the existing Three.js camera gives each chapter a different visual rhythm. Read-aloud is user initiated from a visible `HEAR LINE`, `HEAR RADIO`, or `HEAR SCENE` control. It uses the browser speech synthesis voice matching the selected English or Hindi language when available; it is optional, cancellable, and keeps the transcript visible. If speech synthesis is unavailable, the transcript and beat controls remain complete. Voice quality and installed voices vary by device, so this is accessibility and presentation support rather than a substitute for recorded character performances.
+
 ## Motion quality measures
 
 Review at 60 Hz and a throttled/mobile profile: no input lock beyond intended countdown, no camera discontinuity, no layout shift in menus, no clipped Devanagari text, no unreadable text over weather, no duplicate animation after reopening, and correct final state on skip, pause, close and reduced-motion paths.
