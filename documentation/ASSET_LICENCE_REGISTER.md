@@ -14,7 +14,7 @@ Every added or replaced asset must have a stable manifest ID, path, category, so
 | `sounds/engines/*.ogg` (seven named loops) | Project-supplied / Verify before commercial distribution | Rights evidence missing from manifest; audit source before wider commercial release |
 | `sounds/music/the-last-horizon.mp3` | Akshat Verma / Proprietary | Internal project asset; keep copyright notice |
 
-The manifest’s version is 1.19.1 while package version is 1.20.0; align manifest metadata during the next asset-manifest change. The Python validator checks declared file existence and size/zero-byte budgets, but not licensing, hashes or GLB structure.
+The manifest and package versions are both 1.22.0 at the current baseline. Keep them aligned on future releases. The Python validator checks declared file existence and size/zero-byte budgets, but not licensing, hashes or GLB structure.
 
 ## New assets
 

@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Unreleased
+
+- Added M07 three-mark brake-temperature assessment with a non-blocking post-run grade.
+- Added preservation baseline, source-backed redevelopment audit, visual art direction and phase progress records.
+
 ## v1.20.0 (2026-12-31)
 - **Hindi localization:** Added a persistent English/Hindi selector in Settings and translated the landing screen, race menu, pause/settings controls, control card, WATERLINE mission briefings, radio lines, conversations, notebook entries, endings, and dynamic result panels.
 - **Devanagari typography:** Added Noto Sans Devanagari with system fallbacks and adjusted Hindi interface tracking for legibility.

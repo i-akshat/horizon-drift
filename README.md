@@ -12,6 +12,7 @@ A 3D browser racing experience set across the Deccan Ridge mountain circuit.
 - **Race Modes:** **Circuit** (3 laps with 11 rivals), **Time Attack** (solo hotlap), and **Drift Test** (angle & combo scoring).
 - **46-Car Garage:** Inspect and customize 46 distinct machines across road, hyper, track, roadster, rally, and drift classes (`Q`).
 - **Dynamic World & Weather:** Real-time Dusk, Day, Night, and Storm conditions with 4-wheel brake thermal telemetry.
+- **Waterline mission objectives:** M07 now checks brake temperature at three points on the quarry descent and reports a clean-mark grade. The story continues even when the driver overheats the brakes.
 
 ---
 
