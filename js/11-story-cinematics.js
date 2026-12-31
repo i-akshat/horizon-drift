@@ -468,8 +468,18 @@
     const cine = window.HD_WATERLINE?.cinematics?.find(c => c.id === cineId);
     if (!cine) { onDone(); return; }
     let beatIdx = 0;
+    const cameraBeats = {
+      C00: ['horizon', 'hero', 'chase'],
+      C01: ['horizon', 'hero'],
+      C02: ['wheel', 'horizon'],
+      C03: ['hero', 'wheel', 'hero'],
+      C04: ['horizon', 'hero'],
+      C05: ['horizon', 'hero', 'chase']
+    };
     const renderBeat = () => {
       stopWaterlineNarration();
+      const shots = cameraBeats[cine.id] || ['hero'];
+      setCamPreset(shots[beatIdx % shots.length]);
       const b = cine.beats[beatIdx];
       const card = $('hd-modal-card');
       const isLast = beatIdx >= cine.beats.length - 1;
