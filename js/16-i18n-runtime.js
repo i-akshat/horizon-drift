@@ -4,6 +4,13 @@
   'use strict';
 
   const hi = {
+    'DISPLAY RECOVERY':'डिस्प्ले सुधार',
+    'RELOAD GAME':'गेम फिर से लोड करें',
+    'DISMISS':'बंद करें',
+    'GRAPHICS CONTEXT INTERRUPTED':'ग्राफ़िक्स बाधित',
+    'The graphics device stopped responding. Reload to restore the race, or dismiss this notice and wait for the device to recover.':'ग्राफ़िक्स डिवाइस ने जवाब देना बंद कर दिया। रेस बहाल करने के लिए गेम फिर से लोड करें, या सूचना बंद करके डिवाइस के बहाल होने की प्रतीक्षा करें।',
+    'HORIZON GT STUDIO · DRAG TO INSPECT · SCROLL TO ZOOM':'होराइज़न जीटी स्टूडियो · देखने के लिए खींचें · ज़ूम के लिए स्क्रोल करें',
+    'CLOSE':'बंद करें',
     'PADDOCK LIVE · DECCAN RIDGE':'पैडॉक लाइव · दक्कन रिज',
     'CIRCUIT READY · 46 MACHINES':'सर्किट तैयार · 46 कारें',
     'NOTEBOOK':'नोटबुक',
@@ -110,7 +117,7 @@
     'Take over bend calls on the open channel as Bala’s recall falters.':'बाला को मोड़ों के नाम याद नहीं आ रहे—खुले रेडियो पर अब आप रास्ता बताएँ।',
     'Manage brake temperature on the wet quarry descent without fading.':'गीली खदान ढलान पर ब्रेक का तापमान सँभालें, ताकि उनकी पकड़ कम न हो।',
     'Peak rivalry with Zoya in heavy rain—choose judgement over a reckless pass.':'तेज़ बारिश में ज़ोया से कड़ी टक्कर—लापरवाह ओवरटेक के बजाय समझदारी चुनें।',
-    'Drive the low road with Prakash and map what the new workshop needs.':'प्रकाश के साथ नीची सड़क चलें और नई वर्कशॉप की ज़रूरतें दर्ज करें।',
+    'Slow at three low-road survey points with Prakash to check workshop access, power continuity, and water exposure.':'प्रकाश के साथ नीची सड़क के तीन सर्वेक्षण बिंदुओं पर धीमे होकर वर्कशॉप का प्रवेश, बिजली और पानी का असर जाँचें।',
     'Carry the road’s names forward on the final dawn pass.':'सुबह की आख़िरी दौड़ में सड़क के नाम आगे तक ले जाएँ।',
     'Give him the exact time':'उसे सही समय बताएँ',
     'Make him ask again':'उसे दोबारा पूछने दें',
@@ -130,7 +137,7 @@
     'I know what the bend does in the rain. I can’t get the name. You call it.':'बारिश में यह मोड़ कैसा है, मुझे पता है। नाम याद नहीं आ रहा। अब तुम बताओ।',
     'Easy on the pedal down the slate cut. Save the fronts for the hairpin.':'पत्थर वाली ढलान पर ब्रेक धीरे दबाना। हेयरपिन के लिए आगे के ब्रेक बचाकर रखना।',
     'Standing water on the inside! Hold your line—I’m backing out.':'अंदर पानी जमा है! अपनी लाइन पकड़े रहो—मैं पीछे हट रही हूँ।',
-    'A door wide enough for a wheel. Power that doesn’t drop. That’s all I need.':'पहिए जितना चौड़ा दरवाज़ा। बिजली जो बंद न हो। बस इतना चाहिए।',
+    'Check the turn-in, the old power line, and where the water reaches after rain. I need the whole picture.':'मुड़कर आने की जगह, पुरानी बिजली की लाइन और बारिश के बाद पानी कहाँ तक आता है—सब देखना होगा।',
     'Sulochana’s Goats. Nine. I was listening, Bala.':'सुलोचना की बकरियाँ। नौ। मैं सुन रही थी, बाला।',
     'Are we parked? Which bend is this—the one after the quarry? That’s Sulochana’s Goats. There were nine. Slow down for them.':'गाड़ी रुकी है? यह कौन-सा मोड़ है—खदान के बाद वाला? सुलोचना की बकरियाँ। नौ थीं। उनके लिए धीरे चलना।',
     'Doing fifty, Bala. The prize is enough to start the city training—not to run away.':'पचास पर चला रही हूँ, बाला। इनाम शहर में ट्रेनिंग शुरू करने के लिए काफ़ी है—भाग जाने के लिए नहीं।',
@@ -384,3 +391,4 @@
   apply(language);
   ensureSelector();
 })();
+
