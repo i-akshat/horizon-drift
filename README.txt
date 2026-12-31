@@ -14,9 +14,14 @@ Modes & Campaign
   choose your language in Settings. The choice is saved in this browser.
 
 - WATERLINE Story Campaign: 10 linked missions across 5 sectors, 6
-  cinematics (C00-C05), 5 conversations, Bala's Notebook (NB-01..06) and
-  three endings (A/B/C) determined by your finishing position in M10. Cinematic
+  cinematics (C00-C05), 5 conversations, Bala's Notebook (NB-01..07) and
+  three endings (A/B/C) shaped by campaign objectives and conversation choices. Cinematic
   beats are camera directed and offer optional English/Hindi read-aloud controls.
+- M06 asks you to identify three named bends. M07 grades brake care at three
+  quarry checkpoints. M09 has three workshop survey gates: slow down inside
+  each marked zone to inspect access, power continuity and water exposure.
+- Dusk presentation now uses lighter fog, cooler distant ridges and restrained
+  grain/vignette to preserve visibility around the car and road.
 - Circuit: 3 laps with 11 rivals.
 - Time Attack: solo hotlap.
 - Drift Test: solo drift-scoring lap.
@@ -72,3 +77,4 @@ publish ./dist. Cloudflare Workers is the canonical live site; pushing to
 GitHub does not deploy, run Wrangler manually from the repo root.
 
 Copyright (c) 2026 Akshat Verma. All Rights Reserved. See LICENSE.
+
