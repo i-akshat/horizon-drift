@@ -47,10 +47,15 @@ check('tools/pause_test.js', () => {
   execFileSync(process.execPath, [path.join(root, 'tools', 'pause_test.js')], { stdio: 'pipe' });
 });
 
-// 5. English-only UI check (per Section 39: no #hd-lang selector)
-check('English-only UI (no #hd-lang)', () => {
-  const i18n = fs.readFileSync(path.join(root, 'js', '14-i18n.js'), 'utf8');
-  if (i18n.includes('hd-lang')) throw new Error('Multilingual #hd-lang selector found in js/14-i18n.js');
+// 5. Verify the supported language selector and persisted bilingual runtime.
+check('English and Hindi localization runtime', () => {
+  const i18n = fs.readFileSync(path.join(root, 'js', '16-i18n-runtime.js'), 'utf8');
+  if (!i18n.includes("'en'") || !i18n.includes("'hi'") || !i18n.includes('hd-language')) {
+    throw new Error('English/Hindi selector or persisted localization runtime is missing');
+  }
+  if (!i18n.includes('MutationObserver') || !i18n.includes('localStorage')) {
+    throw new Error('Dynamic UI translation or language persistence is missing');
+  }
 });
 
 // 6. Driving TDZ guard (pS declared before reset() call)
