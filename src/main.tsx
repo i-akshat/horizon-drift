@@ -6,10 +6,10 @@ import './ui/design-system/tokens.css';
 import { App } from './app/App';
 import { gameBus } from './core/events/bus';
 import { createFourCornerBrakes, stepBrakes } from './game/simulation/brakes';
-import { computeDriftPoints, computeLateralVelocityRetention, computeTireGripFactor } from './game/simulation/drift';
+import { computeDriftPoints, computeLateralVelocityRetention, computeTireGripFactor, createDriftCombo, stepDriftCombo } from './game/simulation/drift';
 import { RIVAL_PROFILES, rivalLaneOffset, rivalTargetSpeed } from './game/simulation/rivals';
 import { answerBendCall, brakePrecisionGrade, buildBrakePrecisionCheckpoints, createBendCallRun, createBrakePrecisionRun, createInspectionRun, finishBendCallRun, finishInspectionRun, recordBrakePrecisionProgress, stepBendCallRun, stepInspectionRun } from './game/simulation/waterlineObjectives';
-import { parseBestLap, parseSettings, parseWaterlineSave, sanitizeQualityTier } from './platform/storage';
+import { normalizePaintHex, parseBestLap, parseGaragePaintMap, parseSettings, parseWaterlineSave, sanitizeQualityTier } from './platform/storage';
 import { deriveWaterlineEnding, readWaterlineSurvey } from './story/waterlineOutcome';
 import { DEFAULT_TRACK_PROFILE_ID, parseTrackProfileId, TRACK_PROFILES, type TrackProfileId } from './game/track/trackProfiles';
 import {
@@ -39,6 +39,8 @@ declare global {
       computeDriftPoints: typeof computeDriftPoints;
       computeLateralVelocityRetention: typeof computeLateralVelocityRetention;
       computeTireGripFactor: typeof computeTireGripFactor;
+      createDriftCombo: typeof createDriftCombo;
+      stepDriftCombo: typeof stepDriftCombo;
       createBrakePrecisionRun: typeof createBrakePrecisionRun;
       recordBrakePrecisionProgress: typeof recordBrakePrecisionProgress;
       brakePrecisionGrade: typeof brakePrecisionGrade;
@@ -59,6 +61,8 @@ declare global {
       parseSettings: typeof parseSettings;
       parseWaterlineSave: typeof parseWaterlineSave;
       sanitizeQualityTier: typeof sanitizeQualityTier;
+      normalizePaintHex: typeof normalizePaintHex;
+      parseGaragePaintMap: typeof parseGaragePaintMap;
     };
     HD_WATERLINE: {
       sectors: typeof WATERLINE_SECTORS;
@@ -77,13 +81,15 @@ declare global {
 // Expose the single bundled Three.js, GSAP, version, and authoritative TS simulation
 window.THREE = THREE;
 window.gsap = gsap;
-window.HD_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.23.0';
+window.HD_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.25.0';
 window.HD_SIM = {
   createFourCornerBrakes,
   stepBrakes,
   computeDriftPoints,
   computeLateralVelocityRetention,
   computeTireGripFactor,
+  createDriftCombo,
+  stepDriftCombo,
   createBrakePrecisionRun,
   recordBrakePrecisionProgress,
   brakePrecisionGrade,
@@ -103,7 +109,9 @@ window.HD_STORAGE = {
   parseBestLap,
   parseSettings,
   parseWaterlineSave,
-  sanitizeQualityTier
+  sanitizeQualityTier,
+  normalizePaintHex,
+  parseGaragePaintMap
 };
 let activeTrackProfile: TrackProfileId = DEFAULT_TRACK_PROFILE_ID;
 try {

@@ -1,6 +1,6 @@
 # Technology and Library Evaluation
 
-Current package version: 1.24.0. Recheck installed versions and licenses when a dependency is proposed.
+Current package version: 1.25.0. Recheck installed versions and licenses when a dependency is proposed.
 
 ## Current architecture
 

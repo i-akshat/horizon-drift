@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v1.25.0 (2027-01-01)
+
+- **Persistent garage paint:** Per-car paint choices are stored in `hd-paint-v1` through a validated parser (`HD_STORAGE.parseGaragePaintMap` / `normalizePaintHex`) and applied whenever a car is selected. The garage paint row highlights the saved finish, adds a factory-finish reset control, translates its labels/swatch names/accessible names in Hindi, and dispatches the effective paint to the isolated studio. Existing saves remain untouched.
+- **Filtered roster navigation:** Arrow keys / Home / End now step only through the filtered roster (including search results), Enter in search selects the first match, Escape clears a non-empty search before closing, and focus returns to the selected car after re-render.
+- **Drift combo multiplier:** Consecutive drift points build a 1.8 s chain worth up to 3× points (`HD_SIM.createDriftCombo` / `stepDriftCombo`). Wall or heavy landing impacts end the chain immediately; the drift banner and race pill show the live multiplier.
+- **Tests:** Added deterministic unit coverage for combo tiers/timeout/impact handling and corrupt/out-of-range paint save parsing, plus a repository wiring check.
+
 ## v1.24.0 (2027-01-01)
 
 - **Three courses:** Ridge Circuit stays the default. Reservoir Loop and Monsoon Ascent add their own centerline, elevation, terrain colors, and landmarks (spillway and ferry; tunnel and weather station). The paddock course menu saves `hd-track-profile` and rebuilds the world.

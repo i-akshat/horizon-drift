@@ -67,8 +67,26 @@
   mobFault.hidden = true;
   document.body.appendChild(mobFault);
 
-  // ---- 4. Garage Camera Presets & Live Engine Rev ----
+  // ---- 4. Garage Camera Presets, Persistent Paint & Live Engine Rev ----
   const garageEl = $('garage');
+  function syncPaintRows() {
+    const current = window.HD_GARAGE_PAINT?.getCurrent?.() || null;
+    document.querySelectorAll('#garage .hd-paint-row').forEach(row => {
+      row.querySelectorAll('.hd-swatch[data-hex]').forEach(x => {
+        const on = !!current && String(x.dataset.hex).toLowerCase() === current.toLowerCase();
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', String(on));
+      });
+      const reset = row.querySelector('[data-factory]');
+      if (reset) {
+        const on = !current;
+        reset.classList.toggle('on', on);
+        reset.setAttribute('aria-pressed', String(on));
+      }
+    });
+  }
+  window.addEventListener('hd:car-change', syncPaintRows);
+
   function enhanceGarage() {
     if (!garageEl || garageEl.hidden) return;
     const stage = garageEl.querySelector('.garage-stage');
@@ -101,25 +119,25 @@
       ['ALPINE WHITE', '#e8edf2'],
       ['COBALT BLUE', '#1d4ed8']
     ];
-    paintRow.innerHTML = `<span>PAINT FINISH</span>` + swatches.map(([lbl, hex]) => `<button type="button" class="hd-swatch" title="${lbl}" aria-label="${lbl}" aria-pressed="false" data-hex="${hex}" style="background:${hex}"></button>`).join('');
+    paintRow.innerHTML = `<span>PAINT FINISH</span>` + swatches.map(([lbl, hex]) => `<button type="button" class="hd-swatch" title="${lbl}" aria-label="${lbl}" aria-pressed="false" data-hex="${hex}" style="background:${hex}"></button>`).join('') + `<button type="button" class="hd-swatch hd-swatch-reset" title="FACTORY PAINT" aria-label="FACTORY PAINT" aria-pressed="false" data-factory="1">↺</button>`;
     stage.parentNode.insertBefore(paintRow, stage);
+    syncPaintRows();
 
-    paintRow.querySelectorAll('.hd-swatch').forEach(sw => {
-      sw.addEventListener('click', () => {
-        paintRow.querySelectorAll('.hd-swatch').forEach(x => {
-          x.classList.remove('on');
-          x.setAttribute('aria-pressed', 'false');
-        });
-        sw.classList.add('on');
-        sw.setAttribute('aria-pressed', 'true');
-        try {
-          if (typeof paint !== 'undefined') {
-            paint.color.set(sw.dataset.hex).convertSRGBToLinear();
+    paintRow.addEventListener('click', e => {
+      const btn = e.target.closest('.hd-swatch');
+      if (!btn) return;
+      try {
+        if (btn.dataset.factory) {
+          if (window.HD_GARAGE_PAINT?.clear) window.HD_GARAGE_PAINT.clear();
+        } else if (btn.dataset.hex) {
+          if (window.HD_GARAGE_PAINT?.set) window.HD_GARAGE_PAINT.set(btn.dataset.hex);
+          else if (typeof paint !== 'undefined') {
+            paint.color.set(btn.dataset.hex).convertSRGBToLinear();
             paint.needsUpdate = true;
-            window.dispatchEvent(new CustomEvent('hd:car-change', { detail: window.CAR }));
           }
-        } catch (_) {}
-      });
+        }
+      } catch (_) {}
+      syncPaintRows();
     });
 
     tools.querySelectorAll('[data-gcam]').forEach(b => {
@@ -189,14 +207,17 @@
       const wlM = window.HD_STORY_MODE && wlIdx >= 0 ? window.HD_WATERLINE?.missions?.[wlIdx] : null;
       const maxLaps = wlM ? (wlM.laps || (typeof missionLaps !== 'undefined' ? missionLaps : 1)) : 3;
       const lapNow = Math.min(maxLaps, Math.max(1, 1 + (runNow / 600 | 0)));
-      const modeTxt = wlM ? `${wlM.id} · ${wlM.title.toUpperCase()}` : (rm === 'circuit' ? `LAP ${lapNow} / ${maxLaps}` : rm === 'time' ? 'TIME ATTACK' : `DRIFT ${typeof drift !== 'undefined' ? (drift | 0) : 0} PTS`);
+      const dc = typeof window.HD_RACE?.getDriftCombo === 'function' ? window.HD_RACE.getDriftCombo() : null;
+      const driftMult = dc && dc.active && dc.multiplier > 1 ? dc.multiplier : 1;
+      const comboTag = driftMult > 1 ? ` x${driftMult}` : '';
+      const modeTxt = wlM ? `${wlM.id} · ${wlM.title.toUpperCase()}` : (rm === 'circuit' ? `LAP ${lapNow} / ${maxLaps}` : rm === 'time' ? 'TIME ATTACK' : `DRIFT ${typeof drift !== 'undefined' ? (drift | 0) : 0} PTS${comboTag}`);
       if (modeTxt !== _last.mode && elRpMode) { _last.mode = modeTxt; elRpMode.textContent = modeTxt; }
 
       const camTxt = _camNames[typeof view !== 'undefined' ? view : 0] || 'LOW CHASE';
       if (camTxt !== _last.cam && elRpCam) { _last.cam = camTxt; elRpCam.textContent = camTxt; }
 
       const dScore = typeof drift !== 'undefined' ? Math.round(drift) : 0;
-      const driftTxt = dScore > 0 ? `· ${dScore} PTS` : '';
+      const driftTxt = dScore > 0 && !(rm === 'drift' && !wlM) ? `· ${dScore} PTS${comboTag}` : '';
       if (driftTxt !== _last.drift && elRpDrift) { _last.drift = driftTxt; elRpDrift.textContent = driftTxt; }
 
       if (elRpApex && typeof pts !== 'undefined' && typeof mine !== 'undefined') {
@@ -278,7 +299,9 @@
     const isDrifting = !inOverlay && absS > 10 && lv > 3.5 && angle > 8;
     if (isDrifting !== _last.dOn) { _last.dOn = isDrifting; driftBanner.classList.toggle('on', isDrifting); }
     if (isDrifting) {
-      const dTxt = `${angle}° DRIFT  ·  ${typeof drift !== 'undefined' ? Math.round(drift) : 0} PTS`;
+      const dc = typeof window.HD_RACE?.getDriftCombo === 'function' ? window.HD_RACE.getDriftCombo() : null;
+      const combo = dc && dc.active && dc.multiplier > 1 ? `  ·  x${dc.multiplier} COMBO` : '';
+      const dTxt = `${angle}° DRIFT  ·  ${typeof drift !== 'undefined' ? Math.round(drift) : 0} PTS${combo}`;
       if (dTxt !== _last.dBanner) { _last.dBanner = dTxt; driftBanner.textContent = dTxt; }
     }
   };

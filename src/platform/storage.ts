@@ -21,6 +21,35 @@ export function parseBestLap(raw: string | null): number {
   return Number.isFinite(n) && n > 0 && n < 36000 ? n : 0;
 }
 
+export type GaragePaintMap = Record<number, string>;
+
+export const MAX_GARAGE_CARS = 46;
+
+export function normalizePaintHex(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const value = raw.trim().toLowerCase();
+  return /^#[0-9a-f]{6}$/.test(value) ? value : null;
+}
+
+export function parseGaragePaintMap(raw: string | null): GaragePaintMap {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const paints: GaragePaintMap = {};
+    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (!/^(0|[1-9]\d*)$/.test(key)) continue;
+      const index = Number(key);
+      if (index < 0 || index >= MAX_GARAGE_CARS) continue;
+      const hex = normalizePaintHex(value);
+      if (hex) paints[index] = hex;
+    }
+    return paints;
+  } catch {
+    return {};
+  }
+}
+
 export interface WaterlineSaveState {
   schemaVersion: 3;
   completedMissions: number;

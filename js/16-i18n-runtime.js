@@ -345,7 +345,15 @@
     '“Clean call backing out at the water.”':'“पानी देखकर पीछे हटने का अच्छा फ़ैसला था।”',
     '“Next lap I’m braking ten metres later.”':'“अगले लैप में दस मीटर बाद ब्रेक लगाऊँगी।”',
     'ZOYA: "Neither of us can afford a bent subframe before finals."':'ज़ोया: “फ़ाइनल से पहले हममें से कोई मुड़ा हुआ सबफ़्रेम नहीं झेल सकता।”',
-    'ZOYA: "Try it on dry slate, not in monsoon runoff."':'ज़ोया: “यह सूखे पत्थर पर करना, मानसून के बहाव में नहीं।”'
+    'ZOYA: "Try it on dry slate, not in monsoon runoff."':'ज़ोया: “यह सूखे पत्थर पर करना, मानसून के बहाव में नहीं।”',
+    'PAINT FINISH':'पेंट फ़िनिश',
+    'FACTORY PAINT':'फ़ैक्टरी पेंट',
+    'FACTORY TEAL':'फ़ैक्टरी टील',
+    'SIGNAL RED':'सिग्नल लाल',
+    'STEALTH GRAPHITE':'स्टेल्थ ग्रेफ़ाइट',
+    'SOLAR AMBER':'सोलर अंबर',
+    'ALPINE WHITE':'एल्पाइन व्हाइट',
+    'COBALT BLUE':'कोबाल्ट ब्लू'
   };
   const originalText = new WeakMap();
   const writtenText = new WeakMap();
@@ -392,23 +400,28 @@
     if (next !== current) node.nodeValue = next;
   }
 
+  function translateAttributes(el) {
+    for (const attr of ['aria-label', 'title', 'placeholder']) {
+      if (!el.hasAttribute(attr)) continue;
+      const current = el.getAttribute(attr);
+      let originals = originalAttrs.get(el), written = writtenAttrs.get(el);
+      if (!originals) { originals = new Map(); originalAttrs.set(el, originals); }
+      if (!written) { written = new Map(); writtenAttrs.set(el, written); }
+      if (!originals.has(attr) || current !== written.get(attr)) originals.set(attr, current);
+      const next = language === 'hi' ? mapped(originals.get(attr), 'hi') : originals.get(attr);
+      written.set(attr, next);
+      if (next !== current) el.setAttribute(attr, next);
+    }
+  }
   function translateElement(el) {
     if (el.nodeType === Node.TEXT_NODE) { translateTextNode(el); return; }
     if (el.nodeType !== Node.ELEMENT_NODE) return;
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    translateAttributes(el);
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
     let node;
-    while ((node = walker.nextNode())) translateTextNode(node);
-    for (const attr of ['aria-label', 'title', 'placeholder']) {
-      if (el.hasAttribute(attr)) {
-        const current = el.getAttribute(attr);
-        let originals = originalAttrs.get(el), written = writtenAttrs.get(el);
-        if (!originals) { originals = new Map(); originalAttrs.set(el, originals); }
-        if (!written) { written = new Map(); writtenAttrs.set(el, written); }
-        if (!originals.has(attr) || current !== written.get(attr)) originals.set(attr, current);
-        const next = language === 'hi' ? mapped(originals.get(attr), 'hi') : originals.get(attr);
-        written.set(attr, next);
-        if (next !== current) el.setAttribute(attr, next);
-      }
+    while ((node = walker.nextNode())) {
+      if (node.nodeType === Node.TEXT_NODE) translateTextNode(node);
+      else translateAttributes(node);
     }
   }
 

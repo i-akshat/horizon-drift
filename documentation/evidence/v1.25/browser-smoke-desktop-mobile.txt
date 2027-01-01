@@ -1,0 +1,244 @@
+## desktop-boot
+{
+  "ok": true,
+  "ms": 83298,
+  "version": "1.25.0",
+  "simCombo": "function",
+  "storagePaint": "function"
+}
+
+## garage-open
+true
+
+## garage-initial
+{
+  "count": 7,
+  "controls": [
+    "#0e6d74",
+    "#d7261e",
+    "#1c232b",
+    "#e88b28",
+    "#e8edf2",
+    "#1d4ed8",
+    "factory:1"
+  ],
+  "pressed": [
+    "1"
+  ],
+  "current": null,
+  "car": "Veloria Aurora Aperta",
+  "factoryPaint": {
+    "hex": 5505025,
+    "string": "#540001"
+  },
+  "stored": null,
+  "swatchMinH": 44,
+  "rowFits": true,
+  "active": "garage"
+}
+
+## after-red-click
+{
+  "current": "#d7261e",
+  "stored": "{\"0\":\"#d7261e\"}",
+  "activeHex": "#d7261e",
+  "resetPressed": "false",
+  "paintHex": "#ad0403",
+  "car": "Veloria Aurora Aperta",
+  "focused": "hd-swatch on"
+}
+
+## reload-boot
+{
+  "ok2": true,
+  "version": "1.25.0"
+}
+
+## reopen-garage
+true
+
+## persisted-after-reload
+{
+  "open": true,
+  "current": "#d7261e",
+  "stored": "{\"0\":\"#d7261e\"}",
+  "activeHex": "#d7261e",
+  "car": "Veloria Aurora Aperta",
+  "paintHex": "#ad0403",
+  "resetPressed": "false"
+}
+
+## after-factory-reset
+{
+  "current": null,
+  "stored": "{}",
+  "resetPressed": "true",
+  "paintHex": "#540001",
+  "factory": "#9c0b10",
+  "matchesInitialFactory": true
+}
+
+## hyper-filter
+{
+  "count": "9 / 46 VEHICLES",
+  "buttons": [
+    "Imperon Sovereign",
+    "Stahlwind 9-Volt Spyder",
+    "Imperon Monarch 16.4",
+    "Veloria Aurora",
+    "Marrick Q1",
+    "Imperon Monarch Ultra",
+    "Veloria Ferrante",
+    "Nordvik Rapid",
+    "Nordvik Javelin"
+  ]
+}
+
+## after-arrow-filtered-1
+{
+  "car": "Imperon Sovereign",
+  "style": "hyper",
+  "focused": "3",
+  "focusedCar": "Imperon Sovereign",
+  "pressed": [
+    "Imperon Sovereign"
+  ]
+}
+
+## after-arrow-filtered-2
+{
+  "car": "Stahlwind 9-Volt Spyder",
+  "style": "hyper",
+  "focused": "7",
+  "focusedCar": "Stahlwind 9-Volt Spyder"
+}
+
+## after-arrow-up-filtered
+{
+  "car": "Imperon Sovereign",
+  "focused": "3"
+}
+
+## search-drift
+{
+  "value": "drift",
+  "count": "1 / 46 VEHICLES",
+  "buttons": [
+    "Kaido S-Drift 2J"
+  ]
+}
+
+## after-search-enter
+{
+  "car": "Kaido S-Drift 2J",
+  "style": "drift",
+  "focused": "44",
+  "focusedCar": "Kaido S-Drift 2J"
+}
+
+## after-escape-clears-search
+{
+  "open": true,
+  "value": "",
+  "count": "46 / 46 VEHICLES",
+  "focusedTag": "INPUT",
+  "focusedClass": ""
+}
+
+## after-escape-closes-garage
+{
+  "open": false,
+  "focusedOpener": "garage"
+}
+
+## reopen-for-drift
+true
+
+## drift-countdown
+{
+  "speed": 0,
+  "locked": false,
+  "paused": false,
+  "count": -1.01,
+  "run": 0,
+  "place": 1
+}
+
+## drift-combo-integration
+{
+  "before": {
+    "active": false,
+    "multiplier": 1,
+    "comboPoints": 0
+  },
+  "after": {
+    "drift": 695.4,
+    "combo": {
+      "active": true,
+      "multiplier": 2,
+      "comboPoints": 647.5,
+      "timer": 1.8,
+      "bestMultiplier": 2
+    },
+    "banner": "21┬░ DRIFT  ┬À  695 PTS  ┬À  x2 COMBO",
+    "bannerOn": true,
+    "pill": "",
+    "mode": "DRIFT 695 PTS x2"
+  },
+  "paused": false,
+  "locked": false,
+  "raceMode": "drift"
+}
+
+## drift-reset-on-restart
+{
+  "active": false,
+  "multiplier": 1,
+  "comboPoints": 0,
+  "timer": 0,
+  "best": 1,
+  "paused": false,
+  "locked": true,
+  "raceMode": "drift"
+}
+
+## desktop-console-errors
+[]
+
+## mobile-boot
+{
+  "ok": true,
+  "ms": 16839
+}
+
+## mobile-garage-open
+true
+
+## mobile-garage-layout
+{
+  "open": true,
+  "noHorizontalOverflow": true,
+  "swatchCount": 7,
+  "swatchMinW": 44,
+  "swatchMinH": 44,
+  "rowInsideViewport": true,
+  "rowRect": {
+    "left": 21,
+    "right": 354,
+    "top": 290,
+    "bottom": 397
+  },
+  "painted": null,
+  "errors": []
+}
+
+## mobile-paint-click
+{
+  "current": "#0e6d74",
+  "stored": "{\"0\":\"#0e6d74\"}",
+  "paintHex": "#01262c",
+  "activeHex": "#0e6d74"
+}
+
+## mobile-console-errors
+[]

@@ -57,6 +57,12 @@ check('English and Hindi localization runtime', () => {
   if (!i18n.includes('MutationObserver') || !i18n.includes('localStorage')) {
     throw new Error('Dynamic UI translation or language persistence is missing');
   }
+  if (!i18n.includes('translateAttributes') || !i18n.includes('SHOW_ELEMENT')) {
+    throw new Error('Localization runtime must translate attributes on nested/dynamic controls');
+  }
+  for (const label of ['PAINT FINISH', 'FACTORY PAINT']) {
+    if (!i18n.includes(label)) throw new Error(`Hindi runtime is missing the paint label ${label}`);
+  }
   if (!main.includes("'js/16-i18n-runtime.js'")) {
     throw new Error('Hindi localization runtime is not loaded by the game boot sequence');
   }
@@ -72,7 +78,27 @@ check('driving TDZ guard (pS before reset)', () => {
   }
 });
 
-// 7. No removed Vanguard / Plant 4 / Kestrel / Factory's Final Lap references in runtime files
+// 7. Verify garage paint persistence, filtered roster navigation, and drift combo wiring.
+check('garage paint persistence and drift combo wiring', () => {
+  const garage = fs.readFileSync(path.join(root, 'js', '07-garage.js'), 'utf8');
+  const driving = fs.readFileSync(path.join(root, 'js', '05-driving-race.js'), 'utf8');
+  const hud = fs.readFileSync(path.join(root, 'js', '13-dynamic-hud.js'), 'utf8');
+  const main = fs.readFileSync(path.join(root, 'src', 'main.tsx'), 'utf8');
+  for (const token of ['HD_GARAGE_PAINT', 'hd-paint-v1', 'parseGaragePaintMap', 'filteredCars', 'stepSelection']) {
+    if (!garage.includes(token)) throw new Error(`Garage integration missing ${token}`);
+  }
+  for (const token of ['createDriftCombo', 'stepDriftCombo', 'parseGaragePaintMap', 'normalizePaintHex']) {
+    if (!main.includes(token)) throw new Error(`Main bundle does not expose ${token}`);
+  }
+  if (!driving.includes('stepDriftCombo') || !driving.includes('getDriftCombo')) {
+    throw new Error('Driving runtime does not step or expose the drift combo');
+  }
+  if (!hud.includes('HD_GARAGE_PAINT') || !hud.includes('getDriftCombo')) {
+    throw new Error('Dynamic HUD is not wired to persistent paint and drift combo');
+  }
+});
+
+// 8. No removed Vanguard / Plant 4 / Kestrel / Factory's Final Lap references in runtime files
 check('no Vanguard / Kestrel / Final Lap in runtime', () => {
   const targets = ['index.html', 'package.json', ...jsFiles.map(f => path.join('js', f))];
   const re = /vanguard|plant 4|kestrel|final lap/i;
@@ -82,7 +108,7 @@ check('no Vanguard / Kestrel / Final Lap in runtime', () => {
   }
 });
 
-// 8. Verify the garage roster has 46 entries, six body classes and one of seven supplied engine keys.
+// 9. Verify the garage roster has 46 entries, six body classes and one of seven supplied engine keys.
 check('46-car garage roster integrity', () => {
   const garage = fs.readFileSync(path.join(root, 'js/07-garage.js'), 'utf8');
   const rosterBlock = garage.match(/const cars=`([\s\S]*?)`\.split/s);

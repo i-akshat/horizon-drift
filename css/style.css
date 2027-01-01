@@ -1318,6 +1318,14 @@ body[data-hud="minimal"] #hd-race-pill { display:none !important; }
   transition:transform .15s ease, border-color .15s ease;
 }
 .hd-swatch:hover, .hd-swatch.on { transform:scale(1.16); border-color:#fff; }
+.hd-swatch.hd-swatch-reset {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:#18212b;
+  color:#e8edf2;
+  font:700 16px/1 "JetBrains Mono",monospace;
+}
 
 /* 3-Column Engineering Report in #mission-board */
 .hd-report-grid {

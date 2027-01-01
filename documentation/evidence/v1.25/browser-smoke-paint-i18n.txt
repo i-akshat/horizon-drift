@@ -1,0 +1,206 @@
+## boot
+{
+  "ok": true,
+  "ms": 90423
+}
+
+## car0-initial
+{
+  "car": "Veloria Aurora Aperta",
+  "index": null,
+  "current": null,
+  "stored": null,
+  "active": "factory",
+  "factoryPressed": "true",
+  "label": "PAINT FINISH",
+  "resetAria": "FACTORY PAINT",
+  "paintHex": "#540001",
+  "focus": "garage"
+}
+
+## car0-red
+{
+  "car": "Veloria Aurora Aperta",
+  "current": "#d7261e",
+  "stored": "{\"0\":\"#d7261e\"}",
+  "active": "#d7261e",
+  "factoryPressed": "false",
+  "label": "PAINT FINISH",
+  "resetAria": "FACTORY PAINT",
+  "paintHex": "#ad0403",
+  "focus": "BUTTON"
+}
+
+## car1-factory
+{
+  "car": "Taurex Tempesta Coup├®",
+  "index": null,
+  "current": null,
+  "stored": "{\"0\":\"#d7261e\"}",
+  "active": "factory",
+  "factoryPressed": "true",
+  "label": "PAINT FINISH",
+  "resetAria": "FACTORY PAINT",
+  "paintHex": "#b05e00",
+  "focus": "1"
+}
+
+## car1-blue
+{
+  "car": "Taurex Tempesta Coup├®",
+  "current": "#1d4ed8",
+  "stored": "{\"0\":\"#d7261e\",\"1\":\"#1d4ed8\"}",
+  "active": "#1d4ed8",
+  "factoryPressed": "false",
+  "label": "PAINT FINISH",
+  "resetAria": "FACTORY PAINT",
+  "paintHex": "#0313af",
+  "focus": "BUTTON"
+}
+
+## car0-red-again
+{
+  "car": "Veloria Aurora Aperta",
+  "current": "#d7261e",
+  "stored": "{\"0\":\"#d7261e\",\"1\":\"#1d4ed8\"}",
+  "active": "#d7261e",
+  "factoryPressed": "false",
+  "label": "PAINT FINISH",
+  "resetAria": "FACTORY PAINT",
+  "paintHex": "#ad0403",
+  "focus": "0"
+}
+
+## car0-amber
+{
+  "car": "Veloria Aurora Aperta",
+  "current": "#e88b28",
+  "stored": "{\"0\":\"#e88b28\",\"1\":\"#1d4ed8\"}",
+  "active": "#e88b28",
+  "factoryPressed": "false",
+  "label": "PAINT FINISH",
+  "resetAria": "FACTORY PAINT",
+  "paintHex": "#cd4105",
+  "focus": "BUTTON"
+}
+
+## after-end
+{
+  "car": "Zefiro Saetta R",
+  "index": null,
+  "current": null,
+  "stored": "{\"0\":\"#e88b28\",\"1\":\"#1d4ed8\"}",
+  "active": "factory",
+  "factoryPressed": "true",
+  "label": "PAINT FINISH",
+  "resetAria": "FACTORY PAINT",
+  "paintHex": "#040405",
+  "focus": "45"
+}
+
+## after-home
+{
+  "car": "Veloria Aurora Aperta",
+  "current": "#e88b28",
+  "stored": "{\"0\":\"#e88b28\",\"1\":\"#1d4ed8\"}",
+  "active": "#e88b28",
+  "factoryPressed": "false",
+  "label": "PAINT FINISH",
+  "resetAria": "FACTORY PAINT",
+  "paintHex": "#cd4105",
+  "focus": "0"
+}
+
+## car0-factory-car1-kept
+{
+  "car": "Veloria Aurora Aperta",
+  "index": null,
+  "current": null,
+  "stored": "{\"1\":\"#1d4ed8\"}",
+  "active": "factory",
+  "factoryPressed": "true",
+  "label": "PAINT FINISH",
+  "resetAria": "FACTORY PAINT",
+  "paintHex": "#540001",
+  "focus": "BUTTON"
+}
+
+## hindi-labels
+{
+  "lang": "hi",
+  "dir": "ltr",
+  "label": "Óñ¬ÓÑçÓñéÓñƒ Óñ½Óñ╝Óñ┐Óñ¿Óñ┐ÓñÂ",
+  "resetAria": "Óñ½Óñ╝ÓÑêÓñòÓÑìÓñƒÓñ░ÓÑÇ Óñ¬ÓÑçÓñéÓñƒ",
+  "resetTitle": "Óñ½Óñ╝ÓÑêÓñòÓÑìÓñƒÓñ░ÓÑÇ Óñ¬ÓÑçÓñéÓñƒ",
+  "redAria": "Óñ©Óñ┐ÓñùÓÑìÓñ¿Óñ▓ Óñ▓Óñ¥Óñ▓"
+}
+
+## paint-events
+[
+  {
+    "name": "Veloria Aurora Aperta",
+    "paint": 14099998
+  },
+  {
+    "name": "Taurex Tempesta Coup├®",
+    "paint": 14263296
+  },
+  {
+    "name": "Taurex Tempesta Coup├®",
+    "paint": 1920728
+  },
+  {
+    "name": "Veloria Aurora Aperta",
+    "paint": 14099998
+  },
+  {
+    "name": "Veloria Aurora Aperta",
+    "paint": 15239976
+  },
+  {
+    "name": "Zefiro Saetta R",
+    "paint": 2237480
+  },
+  {
+    "name": "Veloria Aurora Aperta",
+    "paint": 15239976
+  },
+  {
+    "name": "Veloria Aurora Aperta",
+    "paint": 10226448
+  }
+]
+
+## reload-boot
+{
+  "ok2": true,
+  "restored": {
+    "stored": "{\"1\":\"#1d4ed8\"}",
+    "lang": "en",
+    "parser": {
+      "1": "#1d4ed8"
+    }
+  }
+}
+
+## after-reload-car0
+{
+  "car": "Veloria Aurora Aperta",
+  "current": null,
+  "stored": "{\"1\":\"#1d4ed8\"}",
+  "lang": "en",
+  "label": "PAINT FINISH",
+  "resetAria": "FACTORY PAINT"
+}
+
+## after-reload-car1
+{
+  "car": "Taurex Tempesta Coup├®",
+  "current": "#1d4ed8",
+  "active": "#1d4ed8",
+  "paintHex": "#0313af",
+  "resetPressed": "false"
+}
+
+## console-errors
+[]

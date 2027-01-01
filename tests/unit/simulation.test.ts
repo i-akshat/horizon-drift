@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createFourCornerBrakes, stepBrakes } from '../../src/game/simulation/brakes';
-import { computeDriftPoints, computeLateralVelocityRetention, computeTireGripFactor } from '../../src/game/simulation/drift';
+import { DRIFT_COMBO_WINDOW, computeDriftPoints, computeLateralVelocityRetention, computeTireGripFactor, createDriftCombo, stepDriftCombo } from '../../src/game/simulation/drift';
 import { answerBendCall, brakePrecisionGrade, buildBrakePrecisionCheckpoints, createBendCallRun, createBrakePrecisionRun, createInspectionRun, finishBendCallRun, finishInspectionRun, recordBrakePrecisionProgress, stepBendCallRun, stepInspectionRun } from '../../src/game/simulation/waterlineObjectives';
 import { gameBus } from '../../src/core/events/bus';
-import { DEFAULT_SETTINGS, DEFAULT_WATERLINE_SAVE, parseBestLap, parseSettings, parseWaterlineSave } from '../../src/platform/storage';
+import { DEFAULT_SETTINGS, DEFAULT_WATERLINE_SAVE, normalizePaintHex, parseBestLap, parseGaragePaintMap, parseSettings, parseWaterlineSave } from '../../src/platform/storage';
 import { WATERLINE_MISSIONS, WATERLINE_SECTORS } from '../../src/story/waterlineData';
 import { DEFAULT_TRACK_PROFILE_ID, parseTrackProfileId, TRACK_PROFILES } from '../../src/game/track/trackProfiles';
 import { RIVAL_PROFILES, rivalLaneOffset, rivalTargetSpeed } from '../../src/game/simulation/rivals';
@@ -63,6 +63,57 @@ describe('Drift & tyre grip calculations', () => {
     expect(computeLateralVelocityRetention(dt, 1, 0.62, true, false)).toBeCloseTo(Math.exp(-dt * 1.3));
     expect(computeLateralVelocityRetention(dt, 1, 0.62, false, true)).toBeCloseTo(Math.exp(-dt * 4));
   });
+
+  it('builds a capped drift combo multiplier while the chain stays alive', () => {
+    const combo = createDriftCombo();
+    const first = stepDriftCombo(combo, 400, 0.1);
+    expect(first.awarded).toBe(400);
+    expect(first.multiplier).toBe(1);
+
+    const second = stepDriftCombo(combo, 400, 0.1);
+    expect(second.multiplier).toBe(2);
+    expect(second.awarded).toBe(800);
+    expect(combo.comboPoints).toBe(800);
+
+    stepDriftCombo(combo, 1200, 0.1);
+    expect(combo.multiplier).toBe(3);
+    expect(combo.bestMultiplier).toBe(3);
+
+    const capped = stepDriftCombo(combo, 300, 0.1);
+    expect(capped.multiplier).toBe(3);
+    expect(capped.awarded).toBe(900);
+  });
+
+  it('keeps the chain across short gaps and breaks it after the combo window', () => {
+    const combo = createDriftCombo();
+    stepDriftCombo(combo, 700, 0.1);
+    expect(combo.multiplier).toBe(2);
+
+    stepDriftCombo(combo, 0, DRIFT_COMBO_WINDOW - 0.1);
+    expect(combo.active).toBe(true);
+    expect(combo.multiplier).toBe(2);
+
+    const broke = stepDriftCombo(combo, 0, 0.2);
+    expect(broke.broke).toBe(true);
+    expect(combo.active).toBe(false);
+    expect(combo.multiplier).toBe(1);
+    expect(combo.comboPoints).toBe(0);
+    expect(combo.bestMultiplier).toBe(2);
+    expect(stepDriftCombo(combo, 0, 0.1).broke).toBe(false);
+  });
+
+  it('resets the chain on impact and ignores invalid drift points', () => {
+    const combo = createDriftCombo();
+    stepDriftCombo(combo, 650, 0.1);
+    expect(combo.multiplier).toBe(2);
+
+    const hit = stepDriftCombo(combo, 500, 0.1, true);
+    expect(hit).toMatchObject({ awarded: 0, multiplier: 1, broke: true, active: false });
+    expect(combo.comboPoints).toBe(0);
+    expect(stepDriftCombo(combo, -50, 0.1).awarded).toBe(0);
+    expect(stepDriftCombo(combo, Number.NaN, 0.1).awarded).toBe(0);
+    expect(combo.bestMultiplier).toBe(2);
+  });
 });
 
 describe('Typed event bus & brake cooling', () => {
@@ -85,6 +136,34 @@ describe('Typed event bus & brake cooling', () => {
     off();
     gameBus.emit('RACE_PAUSED', { paused: true });
     expect(count).toBe(1);
+  });
+});
+
+describe('Garage paint persistence parsing', () => {
+  it('accepts and normalizes valid hex values within the roster bounds', () => {
+    const paints = parseGaragePaintMap(JSON.stringify({
+      '0': '#D7261E',
+      '45': ' #0E6D74 ',
+      '46': '#ffffff',
+      '-1': '#000000',
+      '3': 'red',
+      '4': '#12345',
+      '': '#ffffff',
+      '01': '#ffffff',
+      'x': '#ffffff'
+    }));
+    expect(paints).toEqual({ 0: '#d7261e', 45: '#0e6d74' });
+    expect(normalizePaintHex('#ABCDEF')).toBe('#abcdef');
+    expect(normalizePaintHex('abcdef')).toBeNull();
+    expect(normalizePaintHex(123)).toBeNull();
+  });
+
+  it('returns an empty map for corrupt or non-object payloads', () => {
+    expect(parseGaragePaintMap(null)).toEqual({});
+    expect(parseGaragePaintMap('{bad')).toEqual({});
+    expect(parseGaragePaintMap('[]')).toEqual({});
+    expect(parseGaragePaintMap('"#ffffff"')).toEqual({});
+    expect(parseGaragePaintMap('null')).toEqual({});
   });
 });
 
