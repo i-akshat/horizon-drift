@@ -1,0 +1,78 @@
+## hash parity
+{
+  "checked": 42,
+  "bad": [],
+  "sample": [
+    {
+      "f": "assets/brand/favicon.svg",
+      "url": "/assets/brand/favicon.svg",
+      "status": 200,
+      "match": true,
+      "local": "7b43c062cc3a3b21",
+      "live": "7b43c062cc3a3b21"
+    },
+    {
+      "f": "assets/brand/logo.png",
+      "url": "/assets/brand/logo.png",
+      "status": 200,
+      "match": true,
+      "local": "0c68d9cb040a8425",
+      "live": "0c68d9cb040a8425"
+    },
+    {
+      "f": "assets/brand/poster.jpg",
+      "url": "/assets/brand/poster.jpg",
+      "status": 200,
+      "match": true,
+      "local": "946635f39bfc92c1",
+      "live": "946635f39bfc92c1"
+    },
+    {
+      "f": "assets/brand/poster.png",
+      "url": "/assets/brand/poster.png",
+      "status": 200,
+      "match": true,
+      "local": "b814ac3877670afa",
+      "live": "b814ac3877670afa"
+    }
+  ]
+}
+
+## live boot
+{
+  "ok": true,
+  "ms": 169254
+}
+
+## live version
+{
+  "ver": "BUILD v1.25.0",
+  "hd": "1.25.0",
+  "three": true,
+  "gsap": true,
+  "title": "Horizon Drift",
+  "sim": true,
+  "storage": true,
+  "paintApi": true,
+  "raceCombo": true
+}
+
+## live menu
+{
+  "menu": true,
+  "body": "gate-open hd-in-menu",
+  "story": "STORY MODE"
+}
+
+## live garage paint controls
+{
+  "open": true,
+  "controls": 7,
+  "reset": true,
+  "active": "factory",
+  "minH": 44,
+  "stored": null
+}
+
+## live LOGS
+[]
