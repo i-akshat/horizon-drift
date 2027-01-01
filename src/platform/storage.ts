@@ -22,12 +22,14 @@ export function parseBestLap(raw: string | null): number {
 }
 
 export interface WaterlineSaveState {
+  schemaVersion: 3;
   completedMissions: number;
   choices: Record<string, string>;
   endingId: 'A' | 'B' | 'C' | null;
 }
 
 export const DEFAULT_WATERLINE_SAVE: WaterlineSaveState = {
+  schemaVersion: 3,
   completedMissions: 0,
   choices: {},
   endingId: null
@@ -44,11 +46,11 @@ export function parseWaterlineSave(raw: string | null): WaterlineSaveState {
     const choices: Record<string, string> = {};
     if (p.choices && typeof p.choices === 'object') {
       for (const [k, v] of Object.entries(p.choices as Record<string, unknown>)) {
-        if (typeof v === 'string') choices[k] = v;
+        if (/^(S\d{2}|OBJECTIVE:M\d{2})$/.test(k) && typeof v === 'string') choices[k] = v;
       }
     }
     const endingId = p.endingId === 'A' || p.endingId === 'B' || p.endingId === 'C' ? p.endingId : null;
-    return { completedMissions: completed, choices, endingId };
+    return { schemaVersion: 3, completedMissions: completed, choices, endingId };
   } catch {
     return { ...DEFAULT_WATERLINE_SAVE, choices: {} };
   }

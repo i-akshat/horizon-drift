@@ -82,5 +82,25 @@ check('no Vanguard / Kestrel / Final Lap in runtime', () => {
   }
 });
 
+// 8. Verify the garage roster has 46 entries, six body classes and one of seven supplied engine keys.
+check('46-car garage roster integrity', () => {
+  const garage = fs.readFileSync(path.join(root, 'js/07-garage.js'), 'utf8');
+  const rosterBlock = garage.match(/const cars=`([\s\S]*?)`\.split/s);
+  if (!rosterBlock) throw new Error('Garage roster data block is missing');
+  const rows = rosterBlock[1].trim().split('\n').filter(Boolean);
+  if (rows.length !== 46) throw new Error(`Expected 46 garage cars, found ${rows.length}`);
+  const validStyles = new Set(['coupe', 'hyper', 'track', 'roadster', 'rally', 'drift']);
+  const validSounds = new Set(['valkyrie', 'f1', 'm4', 'jesko', 's1', 's15', 'huayra']);
+  for (const row of rows) {
+    const fields = row.split(',');
+    if (fields.length !== 10) throw new Error(`Malformed garage row: ${row}`);
+    const style = String(fields[8]).trim();
+    const sound = String(fields[9]).trim();
+    if (!validStyles.has(style)) throw new Error(`Unknown garage body style: ${style}`);
+    if (!validSounds.has(sound)) throw new Error(`Unknown garage engine key: ${sound}`);
+  }
+  if (new Set(rows.map(row => row.split(',')[8])).size !== 6) throw new Error('Garage roster must cover all six body classes');
+});
+
 console.log(`\nSummary: ${fail ? fail + ' FAILED' : 'ALL CHECKS PASSED'}`);
 process.exit(fail ? 1 : 0);

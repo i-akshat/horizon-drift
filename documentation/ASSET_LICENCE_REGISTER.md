@@ -14,7 +14,9 @@ Every added or replaced asset must have a stable manifest ID, path, category, so
 | `sounds/engines/*.ogg` (seven named loops) | Project-supplied / Verify before commercial distribution | Rights evidence missing from manifest; audit source before wider commercial release |
 | `sounds/music/the-last-horizon.mp3` | Akshat Verma / Proprietary | Internal project asset; keep copyright notice |
 
-The manifest and package versions are both 1.22.0 at the current baseline. Keep them aligned on future releases. The Python validator checks declared file existence and size/zero-byte budgets, but not licensing, hashes or GLB structure.
+The asset manifest and package metadata are aligned at 1.24.0. Every manifest asset now has a SHA-256 digest, and `scripts/validate_assets.py` verifies those digests as well as file existence, size/zero-byte budgets and SVG XML validity. Hash checks detect file changes; they do not verify ownership or licensing.
+
+Repository history traces the seven engine loops to commit `0986862` (“Add story campaign and recorded engine audio”). `sounds/engines/README.txt` identifies the user-provided recording as “AudioTranscriberAI_Best Cars Sounds Vol. 16 Valkyrie, F1 GTR, M4 GT3, Jesko, S1 Pikes Peak, S15 2JZ, Huayra R & More!” No source URL, creator, license, acquisition date, or permission evidence was retained. Those audio files remain **unverified for distribution**; a commit or title does not establish rights.
 
 ## New assets
 

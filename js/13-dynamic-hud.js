@@ -72,14 +72,21 @@
   function enhanceGarage() {
     if (!garageEl || garageEl.hidden) return;
     const stage = garageEl.querySelector('.garage-stage');
+    const filters = garageEl.querySelector('.hd-garage-filters');
+    if (filters) {
+      filters.setAttribute('role', 'group');
+      filters.querySelectorAll('[data-filter]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.classList.contains('on')));
+      });
+    }
     if (!stage || garageEl.querySelector('.hd-garage-tools')) return;
 
     const tools = document.createElement('div');
     tools.className = 'hd-garage-tools';
     tools.innerHTML = `
-      <button type="button" class="on" data-gcam="hero">3/4 HERO</button>
-      <button type="button" class="gcam" data-gcam="brake">FL BRAKE</button>
-      <button type="button" class="gcam" data-gcam="rear">REAR AERO</button>
+      <button type="button" class="on" data-gcam="hero" aria-pressed="true">3/4 HERO</button>
+      <button type="button" class="gcam" data-gcam="brake" aria-pressed="false">FL BRAKE</button>
+      <button type="button" class="gcam" data-gcam="rear" aria-pressed="false">REAR AERO</button>
       <button type="button" class="rev" data-grev="1">REV ENGINE</button>
     `;
     stage.parentNode.insertBefore(tools, stage);
@@ -94,13 +101,17 @@
       ['ALPINE WHITE', '#e8edf2'],
       ['COBALT BLUE', '#1d4ed8']
     ];
-    paintRow.innerHTML = `<span>PAINT FINISH</span>` + swatches.map(([lbl, hex]) => `<button type="button" class="hd-swatch" title="${lbl}" data-hex="${hex}" style="background:${hex}"></button>`).join('');
+    paintRow.innerHTML = `<span>PAINT FINISH</span>` + swatches.map(([lbl, hex]) => `<button type="button" class="hd-swatch" title="${lbl}" aria-label="${lbl}" aria-pressed="false" data-hex="${hex}" style="background:${hex}"></button>`).join('');
     stage.parentNode.insertBefore(paintRow, stage);
 
     paintRow.querySelectorAll('.hd-swatch').forEach(sw => {
       sw.addEventListener('click', () => {
-        paintRow.querySelectorAll('.hd-swatch').forEach(x => x.classList.remove('on'));
+        paintRow.querySelectorAll('.hd-swatch').forEach(x => {
+          x.classList.remove('on');
+          x.setAttribute('aria-pressed', 'false');
+        });
         sw.classList.add('on');
+        sw.setAttribute('aria-pressed', 'true');
         try {
           if (typeof paint !== 'undefined') {
             paint.color.set(sw.dataset.hex).convertSRGBToLinear();
@@ -113,8 +124,12 @@
 
     tools.querySelectorAll('[data-gcam]').forEach(b => {
       b.addEventListener('click', () => {
-        tools.querySelectorAll('[data-gcam]').forEach(x => x.classList.remove('on'));
+        tools.querySelectorAll('[data-gcam]').forEach(x => {
+          x.classList.remove('on');
+          x.setAttribute('aria-pressed', 'false');
+        });
         b.classList.add('on');
+        b.setAttribute('aria-pressed', 'true');
         if (window.HD_GARAGE_CAM) {
           window.HD_GARAGE_CAM(b.dataset.gcam || 'hero');
         }

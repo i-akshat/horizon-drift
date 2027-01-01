@@ -1,10 +1,10 @@
 # Technology and Library Evaluation
 
-Assessment date: 2026-12-31. This records the repository as inspected at v1.20.0. Recheck versions and licenses when a dependency is proposed.
+Current package version: 1.24.0. Recheck installed versions and licenses when a dependency is proposed.
 
 ## Current architecture
 
-The live game is a classic Three.js world booted by `src/main.tsx` and the ordered `js/01…16` scripts. The React 18.3 / R3F 8 / Drei 9 stack is already in use for the isolated `ShowcasePilot` vehicle modal. GSAP 3.12.5 is bundled and exposed to the legacy UI. The simulation and world must remain authoritative in that existing engine. A modal R3F Canvas is a distinct presentation context; it must not claim ownership of race state or become a second live track.
+The live game is a classic Three.js world booted by `src/main.tsx` and the ordered `js/01…16` scripts. React 18.3 / R3F 8 are used only for the isolated `ShowcasePilot` vehicle modal; Drei has been removed. GSAP 3.12.5 is bundled and exposed to the legacy UI. The simulation and world remain authoritative in the existing engine. A modal R3F Canvas is a distinct presentation context; it must not claim ownership of race state or become a second live track.
 
 R3F 8 is paired with React 18 in the current dependency set. R3F's own guidance warns against per-frame React state updates and recommends imperative mutations for frame-rate work. Therefore React owns low-frequency UI, while the game loop owns physics, camera and world motion. Do not upgrade React/R3F/Three as a side effect of visual work.
 
@@ -14,7 +14,7 @@ R3F 8 is paired with React 18 in the current dependency set. R3F's own guidance 
 |---|---|---|---|
 | Three.js | Existing authoritative world renderer, procedural track and GLSL | Current legacy and TS boundaries need careful adapters | Keep authoritative; improve in place |
 | React Three Fiber | Isolated car showcase exists; reusable composition can help studio views | Extra WebGL context/GPU memory; React frame loop could compete | Keep isolated; benchmark context loss and close/unmount cleanup |
-| Drei | OrbitControls, ContactShadows used by showcase | Broad import increases bundle and shader/resource surface | Keep only named imports already needed; add helpers one at a time |
+| Drei | The showcase previously used OrbitControls and ContactShadows | Its dependency tree declared newer Three peers than the pinned runtime | Removed; native pointer/wheel camera controls and a receive-shadow floor replace the two helpers |
 | GSAP / ScrollTrigger | GSAP already used for UI choreography; no need for a gameplay scroll system | Duplicate property ownership and orphaned triggers | GSAP primary DOM choreography; context/revert on component lifetime; ScrollTrigger only on real scrolling |
 | Lenis | App is full-screen canvas and menu overlay, not a long scrolling site | A second RAF / scroll authority can harm touch and keyboard control | Defer; revisit only if a real long-form scroll surface ships |
 | Blender + glTF/GLB | Current world is largely procedural; authored vehicles/props would improve silhouette and storytelling | Modeling, export QA, licensing, payload and integration costs | Adopt as source-asset workflow; replace procedural assets only after A/B validation |
@@ -39,3 +39,44 @@ No new runtime dependency is justified by this assessment. Official guidance: [R
 ## Required evaluation before a dependency
 
 Record purpose, current implementation, observable benefit, stack compatibility, measured compressed and parsed size, runtime/GPU cost, maintenance activity, license, accessibility, integration work and regression surface. A prototype must be removable and compared on the same scene/device. Reject any proposal justified only by trend, screenshots or list membership.
+
+## Current change evaluations
+
+### Data-driven Deccan Ridge route profiles
+
+- **Purpose / current gap:** Replace the current single 600-point loop as the only available topology with authored route variety while preserving the recognizable Deccan Ridge world and current course.
+- **Visual and player benefit:** Different corner rhythm, elevation and landmarks can make courses and mission objectives genuinely distinct; cosmetic weather changes alone do not meet this goal.
+- **Compatibility:** Keep the existing Three.js renderer and fixed-step simulation authoritative. The current global `pts`, `len` and 600-index lap contract feed terrain, road, scenery, collisions, rivals, map, checkpoints and cinematics; profile selection changes `rr`/`ry` before engine construction so all consumers rebuild from the selected path without changing those contracts.
+- **Bundle / GPU cost:** No new runtime dependency or external asset is proposed. Render one active course at a time; compare trackside draw calls, geometry and boot cost against the unchanged circuit.
+- **Maintenance / licensing:** Prefer original procedural route data with named landmarks and validation. New external assets are not required; retain the procedural fallback and existing provenance rules.
+- **Accessibility:** Course selection and route descriptions must work by keyboard and touch, expose meaningful names, and not rely on color alone.
+- **Integration / regression:** Keep the existing circuit as the default and preserve local-save schema. Three procedural profiles are selectable from a native, keyboard-operable menu control; changing profile persists only its ID and reloads the world. Each profile now supplies a distinct procedural terrain palette; Reservoir adds spillway/ferry structures; Monsoon adds a pass-through tunnel and ridge weather station. Unit tests cover default geometry/palette, bounds, loop continuity, route separation and brake-checkpoint generation. Manual desktop smoke confirmed Reservoir M01 and Monsoon Circuit with 11 rivals and a changed minimap. Full route reset, weather, story-objective, mobile and representative-device profiling remain open; routes share the Deccan terrain topology and roadside population.
+
+### Resolved: Three/Drei peer mismatch
+
+- **Original issue:** The production build reported that Drei's nested `three-mesh-bvh` imports `BatchedMesh`, which the pinned Three 0.147 package does not export. Dependency inspection found Drei transitive packages declaring Three peer floors at 0.151 and 0.159.
+- **Resolution:** Drei and its transitive packages were removed. The current showcase uses native R3F controls and a receive-shadow floor; the production build completes without the `BatchedMesh` warning.
+- **Compatibility:** The authoritative procedural game, custom shader chunks, post pipeline, shadows and R3F showcase all use the shared Three version. A renderer update could alter shader compilation, color management, shadow results, WebGL behavior and types; no renderer upgrade was needed to resolve the build issue.
+- **Bundle / GPU cost:** No size or GPU comparison has been captured. A newer Three build may change parsed bundle size, shader features and GPU work; compare the production build and fixed browser scenes before accepting a change.
+- **Maintenance / licensing:** Three and the implicated packages are existing permissively licensed dependencies; no new runtime package is needed. Continue pinning exact versions and inspect their release notes and licenses before any change.
+- **Accessibility:** The peer warning has no observed accessibility impact; preserve existing keyboard, touch and reduced-motion behavior during any renderer evaluation.
+- **Integration / regression:** Three 0.147, React 18 and R3F 8 remain pinned. Typecheck, unit tests, asset validation, repository checks and production build pass. A full device/browser matrix is still outstanding; do not treat the warning resolution as visual or performance signoff.
+
+### Resolved: removing Drei from the isolated vehicle showcase
+
+- **Original purpose:** The installed Drei package pulled nested gain-map and BVH packages that declared newer Three peers than the pinned Three 0.147 runtime. The showcase only used `OrbitControls` and `ContactShadows`.
+- **Resolution:** Replaced orbit controls with a small imperative camera-orbit component supporting pointer drag and wheel zoom. Replaced contact shadows with a receive-shadow floor and restrained studio shadow color.
+- **Bundle / GPU cost:** Drei and its transitive packages are no longer installed; the production bundle transforms 63 modules. No device GPU benchmark is available.
+- **Maintenance / licensing:** This keeps only existing MIT dependencies and limits custom maintenance to the small camera helper.
+- **Accessibility:** Preserve dialog focus trapping, Escape close and a close button; pointer controls remain supplementary, not a keyboard-only requirement.
+- **Integration / regression:** Typecheck, unit tests, asset checks, repository checks and production build pass; the showcase was reopened in the browser and the build warning is absent. This does not constitute roster-wide or device-specific visual signoff.
+
+### Vitest 4.1.12 test-tool upgrade
+
+- **Purpose / resolved gap:** The prior Vitest 3.2.7 dependency tree had one moderate and two critical `npm audit` advisories (`@vitest/mocker`, `tinypool` and Vitest).
+- **Observable benefit:** Vitest 4.1.12 is installed and `npm audit --audit-level=moderate` reports zero vulnerabilities; this does not claim to improve player-facing visuals or runtime safety.
+- **Compatibility:** Registry metadata confirms Vitest 4.1.12 supports Vite 6, and Node `>=24`; this worktree runs Node 26.13.0 with Vite 6.4.6. Existing tests use the stable `describe`/`it`/`expect` API.
+- **Bundle / GPU cost:** Dev-only dependency; no change to production JavaScript, renderer or GPU work is intended. Registry unpacked size is about 1.91 MB.
+- **Maintenance / license:** Exact candidate release is MIT-licensed; retain exact pin and lockfile.
+- **Accessibility:** No runtime UI or accessibility impact.
+- **Integration / regression:** The current required checks pass. Three, React and R3F runtime versions remain unchanged.

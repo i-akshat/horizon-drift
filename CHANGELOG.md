@@ -1,13 +1,14 @@
 # CHANGELOG
 
-## Unreleased
+## v1.24.0 (2027-01-01)
 
-- Refined dusk distance haze, shadow colour separation, film grain and vignette to improve road and ridge readability.
-- Added three slow-pass workshop survey points to WATERLINE M09 with localized prompts and an inspected/missed debrief.
-- Added M06 radio-recall, M07 brake-precision and M09 workshop-survey progression records while preserving campaign saves.
-- Rebalanced the race HUD layout and added a more detailed isolated GT studio showcase.
-- Added M07 three-mark brake-temperature assessment with a non-blocking post-run grade.
-- Added preservation baseline, source-backed redevelopment audit, visual art direction and phase progress records.
+- **Three courses:** Ridge Circuit stays the default. Reservoir Loop and Monsoon Ascent add their own centerline, elevation, terrain colors, and landmarks (spillway and ferry; tunnel and weather station). The paddock course menu saves `hd-track-profile` and rebuilds the world.
+- **Rival racecraft:** Eleven named rivals use pace, bend grip, wet pace, reaction, and lane profiles, and ease into a clear line around slower traffic instead of snapping across the road.
+- **Tire temperature:** On-road lateral damping and steering response now follow tire grip.
+- **WATERLINE endings:** M09’s three-site survey changes the ending score, Prakash’s C04 line, and the final evidence card. A large progress jump records every missed radio window. Campaign saves move to schema v3, keep only conversation and objective keys, and migrate legacy `hd-waterline` / `hd-waterline-v2` blobs.
+- **Showcase:** Removed `@react-three/drei`. The isolated studio uses native pointer and wheel orbit plus a receive-shadow floor, which drops the Three `BatchedMesh` build warning.
+- **Interface:** Course names follow the selection in English and Hindi, including the live FPS line. Touch controls capture the pointer. Garage filters, cameras, and paint expose pressed state, and focus returns to the opener. Narrow screens keep controls inside the safe area.
+- **Assets:** Manifest entries carry SHA-256 digests. The validator rejects a bad digest or a broken SVG. The race-control favicon path was repaired. The seven engine loops remain unverified for redistribution.
 
 ## v1.23.1 (2026-12-31)
 - **Car Engine Audio Overhaul:** Added per-engine acoustic tuning profiles for all 7 supplied recordings (`valkyrie`, `f1-gtr`, `m4-gt3`, `jesko`, `s1-pikes-peak`, `s15-2jz`, `huayra-r`), trimmed OGG Vorbis loop padding for click-free looping, split tyre/wind noise into uncorrelated buffers, removed steering-angle pitch wobble, added upshift torque-cut & exhaust pops, added turbo blow-off valve chirps on lift-off, and added an authoritative `HD_AUDIO.rev()` for the Garage `REV ENGINE` button.

@@ -1,89 +1,122 @@
 {
-  "version": "1.22.0",
+  "version": "1.24.0",
   "assets": [
     {
       "id": "brand-favicon",
       "path": "assets/brand/favicon.svg",
       "category": "brand",
       "owner": "Akshat Verma",
-      "license": "Proprietary"
+      "license": "Proprietary",
+      "sha256": "7b43c062cc3a3b2146e52d197982d9011e7eceb31193ba4199aa34340716ad6f"
     },
     {
       "id": "brand-logo",
       "path": "assets/brand/logo.png",
       "category": "brand",
       "owner": "Akshat Verma",
-      "license": "Proprietary"
+      "license": "Proprietary",
+      "sha256": "0c68d9cb040a842567650f1a80b28591205673627812ff0a5d1f6920965a1c25"
     },
     {
       "id": "brand-poster-jpg",
       "path": "assets/brand/poster.jpg",
       "category": "brand",
       "owner": "Akshat Verma",
-      "license": "Proprietary"
+      "license": "Proprietary",
+      "sha256": "946635f39bfc92c189be1eafaa9a9f37f832d3615829c7cfc35b970b38088057"
     },
     {
       "id": "brand-poster-png",
       "path": "assets/brand/poster.png",
       "category": "brand",
       "owner": "Akshat Verma",
-      "license": "Proprietary"
+      "license": "Proprietary",
+      "sha256": "b814ac3877670afa6329021cf11474e6196376388a10902bdcd665f749a32690"
     },
     {
       "id": "engine-f1-gtr",
       "path": "sounds/engines/f1-gtr.ogg",
       "category": "audio",
       "owner": "Project-supplied",
-      "license": "Verify before commercial distribution"
+      "license": "Verify before commercial distribution",
+      "sourceUrl": null,
+      "sourceDescription": "User-provided source recording; see sounds/engines/README.txt",
+      "provenanceStatus": "Unverified: source URL and license evidence are not recorded",
+      "sha256": "bf4b24fd15d9149b82d513216e98847795e09ee426907f6531d732e59b49b783"
     },
     {
       "id": "engine-huayra-r",
       "path": "sounds/engines/huayra-r.ogg",
       "category": "audio",
       "owner": "Project-supplied",
-      "license": "Verify before commercial distribution"
+      "license": "Verify before commercial distribution",
+      "sourceUrl": null,
+      "sourceDescription": "User-provided source recording; see sounds/engines/README.txt",
+      "provenanceStatus": "Unverified: source URL and license evidence are not recorded",
+      "sha256": "d0c900ecec77b76966ab7487a0c260a090b901e1aed6c67cca185f0439e759b1"
     },
     {
       "id": "engine-jesko",
       "path": "sounds/engines/jesko.ogg",
       "category": "audio",
       "owner": "Project-supplied",
-      "license": "Verify before commercial distribution"
+      "license": "Verify before commercial distribution",
+      "sourceUrl": null,
+      "sourceDescription": "User-provided source recording; see sounds/engines/README.txt",
+      "provenanceStatus": "Unverified: source URL and license evidence are not recorded",
+      "sha256": "c18175a61bec4f95966f0b3aa198ee1167aa410b45ee23ab1ea9ad605c0e9130"
     },
     {
       "id": "engine-m4-gt3",
       "path": "sounds/engines/m4-gt3.ogg",
       "category": "audio",
       "owner": "Project-supplied",
-      "license": "Verify before commercial distribution"
+      "license": "Verify before commercial distribution",
+      "sourceUrl": null,
+      "sourceDescription": "User-provided source recording; see sounds/engines/README.txt",
+      "provenanceStatus": "Unverified: source URL and license evidence are not recorded",
+      "sha256": "518073ed5f5fcf9fb3726467d3b63a7d0e800818eabc47c1dd915733632de0c2"
     },
     {
       "id": "engine-s1-pikes-peak",
       "path": "sounds/engines/s1-pikes-peak.ogg",
       "category": "audio",
       "owner": "Project-supplied",
-      "license": "Verify before commercial distribution"
+      "license": "Verify before commercial distribution",
+      "sourceUrl": null,
+      "sourceDescription": "User-provided source recording; see sounds/engines/README.txt",
+      "provenanceStatus": "Unverified: source URL and license evidence are not recorded",
+      "sha256": "234c3731bbe4f72ce6e1e95f6a95a5005892679897fb2613ff6778153af66f74"
     },
     {
       "id": "engine-s15-2jz",
       "path": "sounds/engines/s15-2jz.ogg",
       "category": "audio",
       "owner": "Project-supplied",
-      "license": "Verify before commercial distribution"
+      "license": "Verify before commercial distribution",
+      "sourceUrl": null,
+      "sourceDescription": "User-provided source recording; see sounds/engines/README.txt",
+      "provenanceStatus": "Unverified: source URL and license evidence are not recorded",
+      "sha256": "eef4f9fd5ea95293c5dd14b81814680b8a674c326fe69ba31e56d927eff1f03f"
     },
     {
       "id": "engine-valkyrie",
       "path": "sounds/engines/valkyrie.ogg",
       "category": "audio",
       "owner": "Project-supplied",
-      "license": "Verify before commercial distribution"
+      "license": "Verify before commercial distribution",
+      "sourceUrl": null,
+      "sourceDescription": "User-provided source recording; see sounds/engines/README.txt",
+      "provenanceStatus": "Unverified: source URL and license evidence are not recorded",
+      "sha256": "c43d6ba8b9d729bc6fc730cacb08d5ec8df57393ae5a4042ef31be113de22d47"
     },
     {
       "id": "music-last-horizon",
       "path": "sounds/music/the-last-horizon.mp3",
       "category": "audio",
       "owner": "Akshat Verma",
-      "license": "Proprietary"
+      "license": "Proprietary",
+      "sha256": "a77d71c132d3f6c85e7da85dfaca8c0029daba429345458b43b8a75066f91e21"
     }
   ]
 }

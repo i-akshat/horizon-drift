@@ -1,5 +1,7 @@
 # Baseline and preservation report
 
+> Historical baseline captured at package version 1.22.0. Its dependency warnings, test counts and findings describe that initial snapshot, not the current worktree. See `REDEVELOPMENT_PROGRESS.md` and `MASTER_REDEVELOPMENT_AUDIT.md` for current implementation and verification status.
+
 ## Snapshot
 
 - Repository: `i-akshat/horizon-drift`

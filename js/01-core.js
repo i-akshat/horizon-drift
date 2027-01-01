@@ -10,7 +10,8 @@ const hash=(x,y)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263);h=Math.im
 const noise=(x,y,p=1e9)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g),m=n=>(n%p+p)%p,h=(a,b)=>hash(m(a),m(b));return(h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v};
 const fbm=(x,y)=>noise(x,y)*.55+noise(x*2.1,y*2.1)*.3+noise(x*4.3,y*4.3)*.15;
 const sm=(v,a,b)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
-const rr=a=>220+45*Math.sin(3*a)+25*Math.cos(2*a),ry=a=>4+2.5*Math.sin(2*a);
+const trackProfile=window.HD_TRACK.profiles.find(profile=>profile.id===window.HD_TRACK.activeId)||window.HD_TRACK.profiles[0];
+const rr=a=>trackProfile.radius(a),ry=a=>trackProfile.elevation(a);
 function raw(x,z){const r=Math.hypot(x,z),a=Math.atan2(z,x),s=r-rr(a),b=ry(a),n=fbm(x*.012,z*.012);
 const nat=s<0?mix(b,-7,sm(-s,25,90))+(n-.5)*4:b+(n-.35)*60*sm(s,14,130);return mix(b,nat,sm(Math.abs(s),9,30))}
 // hydraulic erosion on a heightfield
@@ -45,7 +46,8 @@ const BUMP=k=>`{float hb=dot(diffuseColor.rgb,vec3(3.));vec3 sx=dFdx(-vViewPosit
 normal=normalize(abs(dt_)*normal-sign(dt_)*(dFdx(hb)*r1+dFdy(hb)*r2)*${k.toFixed(2)});}`;
 // geometry clipmap terrain with high-detail texture splatting
 const splat=(c,a)=>{const t=tex(c,a,[1,1]).map;t.encoding=T.LinearEncoding;return{value:t}};
-const layers={tg:splat([78,120,42],.85),ts:splat([192,162,108],.45),tr:splat([118,108,98],1.05),tw:splat([236,240,250],.2)};
+const palette=trackProfile.terrain;
+const layers={tg:splat(palette.grass,.85),ts:splat(palette.soil,.45),tr:splat(palette.rock,1.05),tw:splat(palette.highland,.2)};
 const gm=patch(new T.MeshStandardMaterial({vertexColors:true,normalMap:tex([128,128,128],0,[1,1]).normalMap,normalScale:new T.Vector2(1.4,1.4),roughness:.92}),
 BUMP(.09)+`if(vW.y<0.){vec2 p=vW.xz*.55;for(int i=1;i<4;i++)p+=vec2(sin(p.y+time*.8),cos(p.x+time*.7))*.7;
 totalEmissiveRadiance+=sunC*pow(1.-abs(sin(p.x)*sin(p.y)),7.)*.35*smoothstep(-7.,-.2,vW.y);}`);

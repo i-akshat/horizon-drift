@@ -3,7 +3,9 @@ Horizon Drift — Deccan Ridge Mountain Circuit
 
 Play: https://horizon-drift.akshatverma.workers.dev/
 
-A 3D browser racing experience set on the Deccan Ridge mountain circuit.
+A 3D browser racing experience set on three Deccan Ridge circuits:
+Ridge Circuit (default), Reservoir Loop, and Monsoon Ascent. The paddock
+course menu saves the choice and reloads the world.
 The production build is generated with Vite + TypeScript + React 18 and
 bundles Three.js and GSAP locally (no CDN script dependency; fonts use
 Google Fonts).

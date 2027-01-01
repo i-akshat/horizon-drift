@@ -86,6 +86,16 @@ const landmark=(k,off)=>{const{p,yaw}=side(k,off),root=new T.Group();root.positi
  if(k===70){for(let i=0;i<4;i++){const x=-12+i*8,y=2+i*1.45;const face=part(new T.IcosahedronGeometry(1.2,1),rock,x,y,-5);face.scale.set(4.4,1.4,2.1)}part(box(12,.8,19),steel,11,7,-1).rotation.z=-.26;for(const z of[-8,7])part(new T.CylinderGeometry(.34,.5,11,10),rust,11,5.5,z)}
  if(k===430){for(const x of[-11,11])part(box(.7,12,.7),steel,x,6,-2);part(box(23,.65,.9),steel,0,11.6,-2);for(let x=-9;x<=9;x+=3)part(box(.18,2.3,.18),rust,x,10.1,-2).rotation.z=x*.025;part(box(12,1.5,.25),mat(0x151a1e,.5,.32),0,8.8,-2);for(let x=-4;x<=4;x+=2)part(box(.75,.7,.2),amber,x,8.8,-2)}
  return root};[190,550,310,70,430].forEach((k,i)=>landmark(k,i===2?22:26));
+const routeFeature=(index,offset,kind)=>{const{p,yaw}=side(index,offset),root=new T.Group();root.name=`route-${kind}-${index}`;root.position.copy(p);root.rotation.y=yaw;scene.add(root);
+ const part=(g,m,x,y,z)=>{const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;root.add(mesh);return mesh};
+ const concrete=std(0x777c7a,.18,.78),steel=std(0x3b454c,.78,.42),water=glow(.12,.62,1.15),amber=glow(2.5,.78,.22);
+ if(kind==='spillway'){part(box(30,6,2.6),concrete,0,3,-5);part(box(27,.38,.28),water,0,5.2,-3.5);for(const x of[-13,-7,0,7,13]){part(box(.48,8,2.2),steel,x,4,-2);part(box(1.5,.18,.45),amber,x,8.3,-1.8)}part(box(13,3.4,7),concrete,0,1.7,5);part(box(14,.3,7.5),steel,0,3.55,5)}
+ if(kind==='ferry'){part(box(19,.8,14),concrete,0,.6,-5);for(const x of[-7,7]){part(new T.CylinderGeometry(.3,.42,11,10),steel,x,5.9,-7);part(new T.SphereGeometry(.46,12,8),water,x,11.7,-7)}for(let x=-8;x<=8;x+=4)part(box(.25,1.1,.25),steel,x,1.45,-9);part(box(17,.14,.32),water,0,2.1,-8.8)}
+ if(kind==='tunnel'){const arch=part(new T.TorusGeometry(10.7,.8,9,48,Math.PI),steel,0,.4,0);arch.castShadow=true;for(const x of[-10.7,10.7])part(box(1.6,9.5,4.2),concrete,x,4.75,0);part(box(23,.9,5),concrete,0,10.7,0);part(box(20,.15,.24),amber,0,9.8,2.25);for(const x of[-8,-4,0,4,8])part(box(.2,.15,.18),water,x,9.2,2.3)}
+ if(kind==='weather'){part(box(5,.8,5),concrete,0,.4,-2);part(new T.CylinderGeometry(.24,.42,15,10),steel,0,8,-2);part(new T.CylinderGeometry(.12,.26,4.6,8),water,0,16.8,-2);for(const x of[-2.5,2.5]){part(new T.CylinderGeometry(.08,.14,7,8),steel,x,3.5,-2);part(new T.BoxGeometry(1.5,.12,.1),amber,x,7.1,-2)}for(let x=-2;x<=2;x+=2)part(box(.32,1.1,.18),water,x,10.8,-1.7)}
+};
+if(window.HD_TRACK.activeId==='reservoir-loop'){routeFeature(142,28,'spillway');routeFeature(418,32,'ferry')}
+if(window.HD_TRACK.activeId==='monsoon-ascent'){routeFeature(236,0,'tunnel');routeFeature(448,25,'weather')}
 // grandstands with seated audience
 const step=M(box(3,1,12),std(0x777d85,.2,.8),80),roof=M(box(11,.25,12.5),std(0xb3261e,.5,.4),20),post=M(box(.25,8,.25),std(0x222222,.8,.3),40),
 sit=M(box(.48,.62,.36),new T.MeshStandardMaterial({color:0xffffff,map:jacketTex,bumpMap:jacketBump,bumpScale:.01,roughness:.8}),900),

@@ -6,9 +6,12 @@ import './ui/design-system/tokens.css';
 import { App } from './app/App';
 import { gameBus } from './core/events/bus';
 import { createFourCornerBrakes, stepBrakes } from './game/simulation/brakes';
-import { computeDriftPoints, computeTireGripFactor } from './game/simulation/drift';
+import { computeDriftPoints, computeLateralVelocityRetention, computeTireGripFactor } from './game/simulation/drift';
+import { RIVAL_PROFILES, rivalLaneOffset, rivalTargetSpeed } from './game/simulation/rivals';
 import { answerBendCall, brakePrecisionGrade, buildBrakePrecisionCheckpoints, createBendCallRun, createBrakePrecisionRun, createInspectionRun, finishBendCallRun, finishInspectionRun, recordBrakePrecisionProgress, stepBendCallRun, stepInspectionRun } from './game/simulation/waterlineObjectives';
 import { parseBestLap, parseSettings, parseWaterlineSave, sanitizeQualityTier } from './platform/storage';
+import { deriveWaterlineEnding, readWaterlineSurvey } from './story/waterlineOutcome';
+import { DEFAULT_TRACK_PROFILE_ID, parseTrackProfileId, TRACK_PROFILES, type TrackProfileId } from './game/track/trackProfiles';
 import {
   WATERLINE_CINEMATICS,
   WATERLINE_BEND_CALLS,
@@ -26,10 +29,15 @@ declare global {
     THREE: typeof THREE;
     gsap: typeof gsap;
     HD_VERSION: string;
+    HD_TRACK: {
+      profiles: typeof TRACK_PROFILES;
+      activeId: TrackProfileId;
+    };
     HD_SIM: {
       createFourCornerBrakes: typeof createFourCornerBrakes;
       stepBrakes: typeof stepBrakes;
       computeDriftPoints: typeof computeDriftPoints;
+      computeLateralVelocityRetention: typeof computeLateralVelocityRetention;
       computeTireGripFactor: typeof computeTireGripFactor;
       createBrakePrecisionRun: typeof createBrakePrecisionRun;
       recordBrakePrecisionProgress: typeof recordBrakePrecisionProgress;
@@ -42,6 +50,9 @@ declare global {
       createInspectionRun: typeof createInspectionRun;
       stepInspectionRun: typeof stepInspectionRun;
       finishInspectionRun: typeof finishInspectionRun;
+      rivalProfiles: typeof RIVAL_PROFILES;
+      rivalTargetSpeed: typeof rivalTargetSpeed;
+      rivalLaneOffset: typeof rivalLaneOffset;
     };
     HD_STORAGE: {
       parseBestLap: typeof parseBestLap;
@@ -57,6 +68,8 @@ declare global {
       notebook: typeof WATERLINE_NOTEBOOK;
       endings: typeof WATERLINE_ENDINGS;
       bendCalls: typeof WATERLINE_BEND_CALLS;
+      deriveEnding: typeof deriveWaterlineEnding;
+      readSurveyResult: typeof readWaterlineSurvey;
     };
   }
 }
@@ -69,6 +82,7 @@ window.HD_SIM = {
   createFourCornerBrakes,
   stepBrakes,
   computeDriftPoints,
+  computeLateralVelocityRetention,
   computeTireGripFactor,
   createBrakePrecisionRun,
   recordBrakePrecisionProgress,
@@ -80,7 +94,10 @@ window.HD_SIM = {
   finishBendCallRun,
   createInspectionRun,
   stepInspectionRun,
-  finishInspectionRun
+  finishInspectionRun,
+  rivalProfiles: RIVAL_PROFILES,
+  rivalTargetSpeed,
+  rivalLaneOffset
 };
 window.HD_STORAGE = {
   parseBestLap,
@@ -88,6 +105,13 @@ window.HD_STORAGE = {
   parseWaterlineSave,
   sanitizeQualityTier
 };
+let activeTrackProfile: TrackProfileId = DEFAULT_TRACK_PROFILE_ID;
+try {
+  activeTrackProfile = parseTrackProfileId(localStorage.getItem('hd-track-profile'));
+} catch (error) {
+  console.warn('[HD] Could not read the saved course; using Ridge Circuit', error);
+}
+window.HD_TRACK = { profiles: TRACK_PROFILES, activeId: activeTrackProfile };
 window.HD_WATERLINE = {
   sectors: WATERLINE_SECTORS,
   missions: WATERLINE_MISSIONS,
@@ -95,7 +119,9 @@ window.HD_WATERLINE = {
   conversations: WATERLINE_CONVERSATIONS,
   notebook: WATERLINE_NOTEBOOK,
   endings: WATERLINE_ENDINGS,
-  bendCalls: WATERLINE_BEND_CALLS
+  bendCalls: WATERLINE_BEND_CALLS,
+  deriveEnding: deriveWaterlineEnding,
+  readSurveyResult: readWaterlineSurvey
 };
 
 const ENGINE_SCRIPTS = [

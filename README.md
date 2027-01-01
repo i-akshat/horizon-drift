@@ -1,6 +1,6 @@
 # Horizon Drift
 
-A 3D browser racing experience set across the Deccan Ridge mountain circuit.
+A 3D browser racing experience set across three Deccan Ridge circuits.
 
 **Play Live:** https://horizon-drift.akshatverma.workers.dev/
 
@@ -8,6 +8,7 @@ A 3D browser racing experience set across the Deccan Ridge mountain circuit.
 
 ## Experience
 
+- **Three courses:** Ridge Circuit, Reservoir Loop, and Monsoon Ascent. Pick one in the paddock; the choice is saved in this browser and the world rebuilds.
 - **Waterline Campaign:** 10 story missions across 5 connected circuit sectors.
 - **Race Modes:** **Circuit** (3 laps with 11 rivals), **Time Attack** (solo hotlap), and **Drift Test** (angle & combo scoring).
 - **46-Car Garage:** Inspect and customize 46 distinct machines across road, hyper, track, roadster, rally, and drift classes (`Q`).

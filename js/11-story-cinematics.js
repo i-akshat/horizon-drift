@@ -90,7 +90,7 @@
     <div class="hd-land-center">
       <div class="hd-land-eyebrow"><i></i><span>WATERLINE CAMPAIGN · CIRCUIT · TIME ATTACK · DRIFT</span></div>
       <h1 class="hd-land-title">HORIZON<br><em>DRIFT</em></h1>
-      <p class="hd-land-copy">Forty-six machines across Deccan Ridge’s continuous mountain circuit. Dynamic monsoon weather, day-to-night lighting, and 4-wheel brake thermal telemetry.</p>
+      <p class="hd-land-copy">Forty-six machines across three distinct Deccan Ridge circuits. Dynamic monsoon weather, day-to-night lighting, and 4-wheel brake thermal telemetry.</p>
       <div class="hd-land-cta-row">
         <button type="button" class="hd-land-enter" id="hd-land-enter">ENTER PADDOCK →</button>
         <button type="button" class="hd-land-secondary" id="hd-land-garage">46-CAR GARAGE · Q</button>
@@ -164,13 +164,14 @@
   });
 
   // ---- 3. Live 3D Main Menu (#hd-menu-shell) ----
+  const activeTrack = window.HD_TRACK.profiles.find(profile => profile.id === window.HD_TRACK.activeId) || window.HD_TRACK.profiles[0];
   const menuShell = document.createElement('section');
   menuShell.id = 'hd-menu-shell';
   menuShell.hidden = true;
   menuShell.innerHTML = `
     <header class="hd-mm-top">
       <div class="hd-mm-top-left">
-        <div class="hd-mm-live-pill"><i></i><span>PADDOCK LIVE · DECCAN RIDGE</span><span class="hd-eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
+        <div class="hd-mm-live-pill"><i></i><span>PADDOCK LIVE · ${activeTrack.label}</span><span class="hd-eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
         <div id="hd-mm-clock">CIRCUIT READY · 46 MACHINES</div>
       </div>
       <div class="hd-mm-top-nav">
@@ -182,9 +183,18 @@
     </header>
     <div class="hd-mm-grid">
       <div class="hd-mm-body">
-        <div class="hd-mm-kicker"><img class="hd-mm-mark" src="assets/brand/favicon.svg" alt=""><span>RACE CONTROL · DECCAN RIDGE</span></div>
+        <div class="hd-mm-kicker"><img class="hd-mm-mark" src="assets/brand/favicon.svg" alt=""><span>RACE CONTROL · ${activeTrack.label}</span></div>
         <h1 class="hd-mm-title">HORIZON <em>DRIFT</em></h1>
         <p class="hd-mm-sub">Select a race discipline, continue the Waterline campaign, or inspect all 46 machines in the live 3D garage.</p>
+        <div class="hd-mm-route-choice">
+          <label for="hd-mm-track">RACE COURSE</label>
+          <select id="hd-mm-track" aria-describedby="hd-mm-track-note">
+            ${window.HD_TRACK.profiles.map(profile => `<option value="${profile.id}">${profile.label}</option>`).join('')}
+          </select>
+          <small id="hd-mm-track-note">Changing course rebuilds the world; campaign progress is saved.</small>
+          <small id="hd-mm-track-detail"></small>
+          <span id="hd-mm-track-status" role="status" aria-live="polite"></span>
+        </div>
         <nav class="hd-mm-nav" aria-label="Main Menu">
           <button class="hd-mm-btn primary" data-hd-action="story">
             <div class="hd-mm-btn-main"><em class="hd-mm-idx">01</em><div><span id="hd-mm-story-lbl">STORY MODE · WATERLINE</span><small id="hd-mm-story-sub">10 MISSIONS · 5 SECTORS →</small></div></div>
@@ -247,10 +257,37 @@
     </div>
     <footer class="hd-mm-foot">
       <span>CONTROLS: WASD / ARROWS DRIVE · SPACE DRIFT · SHIFT BOOST · C CAMERA · Q GARAGE · P PAUSE</span>
-      <span class="hd-mm-foot-tag">DECCAN RIDGE · SECTOR LOOP 01–05</span>
+      <span class="hd-mm-foot-tag" id="hd-mm-foot-tag">RACE COURSE · RIDGE CIRCUIT</span>
     </footer>
   `;
   document.body.appendChild(menuShell);
+  const trackSelect = $('hd-mm-track');
+  const trackStatus = $('hd-mm-track-status');
+  const trackDetail = $('hd-mm-track-detail');
+  if (trackDetail) trackDetail.textContent = activeTrack.description;
+  const trackFooter = $('hd-mm-foot-tag');
+  if (trackFooter) trackFooter.textContent = `RACE COURSE · ${activeTrack.label}`;
+  if (trackSelect) {
+    trackSelect.value = window.HD_TRACK.activeId;
+    trackSelect.addEventListener('change', () => {
+      const nextProfile = window.HD_TRACK.profiles.find(profile => profile.id === trackSelect.value);
+      if (!nextProfile || nextProfile.id === window.HD_TRACK.activeId) {
+        trackSelect.value = window.HD_TRACK.activeId;
+        return;
+      }
+      try {
+        localStorage.setItem('hd-track-profile', nextProfile.id);
+      } catch (error) {
+        console.error('[HD] Could not save the selected course', error);
+        trackSelect.value = window.HD_TRACK.activeId;
+        if (trackStatus) trackStatus.textContent = document.documentElement.lang === 'hi'
+          ? 'मार्ग सहेजा नहीं जा सका। वर्तमान मार्ग जारी है।'
+          : 'Course could not be saved. The current course remains active.';
+        return;
+      }
+      window.location.reload();
+    });
+  }
 
   function syncSpecCard(car) {
     const c = car || window.CAR;
@@ -353,7 +390,15 @@
   const WL_KEY = 'hd-waterline-v3';
   function getWaterlineSave() {
     try {
-      return window.HD_STORAGE ? window.HD_STORAGE.parseWaterlineSave(localStorage.getItem(WL_KEY)) : { completedMissions: 0, choices: {}, endingId: null };
+      const current = localStorage.getItem(WL_KEY);
+      if (current) return window.HD_STORAGE ? window.HD_STORAGE.parseWaterlineSave(current) : { schemaVersion: 3, completedMissions: 0, choices: {}, endingId: null };
+      const legacy = localStorage.getItem('hd-waterline-v2') || localStorage.getItem('hd-waterline');
+      if (window.HD_STORAGE && legacy) {
+        const migrated = window.HD_STORAGE.parseWaterlineSave(legacy);
+        saveWaterline(migrated);
+        return migrated;
+      }
+      return { schemaVersion: 3, completedMissions: 0, choices: {}, endingId: null };
     } catch (_) {
       return { completedMissions: 0, choices: {}, endingId: null };
     }
@@ -369,15 +414,7 @@
   }
 
   function deriveWaterlineEnding(st) {
-    const bend = readBendCallResult(st.choices['OBJECTIVE:M06']);
-    const brake = st.choices['OBJECTIVE:M07'];
-    let score = 0;
-    if (bend) score += bend.correct >= 2 ? 2 : bend.correct === 1 ? 1 : 0;
-    if (brake === 'excellent') score += 2;
-    else if (brake === 'steady') score += 1;
-    if (st.choices.S03 === 'named_father') score += 1;
-    if (st.choices.S08 === 'acknowledge_zoya') score += 1;
-    return score >= 4 ? 'A' : score >= 2 ? 'B' : 'C';
+    return window.HD_WATERLINE.deriveEnding(st.choices);
   }
 
   function syncStoryMenuButton() {
@@ -421,7 +458,7 @@
     `;
     modalPanel.hidden = false;
     $('hd-nb-reset')?.addEventListener('click', () => {
-      saveWaterline({ completedMissions: 0, choices: {}, endingId: null });
+      saveWaterline({ schemaVersion: 3, completedMissions: 0, choices: {}, endingId: null });
       syncStoryMenuButton();
       openNotebook();
     });
@@ -493,6 +530,21 @@
           ? hi ? 'तारा: धुंध में तुम्हें दो नाम याद रहे। आख़िरी नाम हम साथ लेकर चलेंगे।' : 'TARA: You kept two names clear through the fog. We can carry the last one together.'
           : hi ? 'तारा: आज सारे नाम वापस नहीं आए। कल फिर नोटबुक लेकर चलेंगे।' : 'TARA: The names did not all come back today. We can take the notebook out again tomorrow.';
         cine = { ...cine, beats: cine.beats.map((beat, index) => index === 1 ? { ...beat, line } : beat) };
+      }
+    }
+    if (cineId === 'C04') {
+      const survey = window.HD_WATERLINE?.readSurveyResult(getWaterlineSave().choices['OBJECTIVE:M09']);
+      if (survey) {
+        const hi = document.documentElement.lang === 'hi';
+        const line = survey.inspected === 3
+          ? hi ? 'तीनों जाँच पूरी हैं। अब सहकारी समिति के सामने असली कार्यशाला योजना रख सकता हूँ।' : 'Three checks, no gaps. I can put a real workshop plan in front of the co-op now.'
+          : survey.inspected >= 2
+            ? hi ? 'दो जाँच ठीक हैं। वहाँ कार्यशाला का वादा करने से पहले आख़िरी जगह देखेंगे।' : 'Two checks hold. We’ll verify the last site before I promise a workshop there.'
+            : hi ? 'कार्यशाला योजना पर दस्तख़त से पहले पहुँच, बिजली और बाढ़ के निशान साफ़ देखने होंगे।' : 'We still need clear access, power, and flood marks before I can sign a workshop plan.';
+        cine = {
+          ...cine,
+          beats: [...cine.beats, { who: 'PRAKASH', role: 'Father · Tyre Shop', color: '#ff5733', line }]
+        };
       }
     }
     let beatIdx = 0;
@@ -631,13 +683,15 @@
       if (index >= 9) {
         const end = wl.endings.find(e => e.id === (st.endingId || 'A')) || wl.endings[0];
         const bend = readBendCallResult(st.choices['OBJECTIVE:M06']);
+        const survey = wl.readSurveyResult(st.choices['OBJECTIVE:M09']);
         const brake = st.choices['OBJECTIVE:M07'] || 'needs-work';
+        const surveyEvidence = survey ? `${survey.inspected}/3 ${hi ? 'जगहें जाँची' : 'sites checked'}` : (hi ? 'कोई सर्वेक्षण रिकॉर्ड नहीं' : 'no survey record');
         const brakeLabel = hi
           ? brake === 'excellent' ? 'उत्कृष्ट' : brake === 'steady' ? 'स्थिर' : 'अभ्यास जारी'
           : brake === 'excellent' ? 'Excellent' : brake === 'steady' ? 'Steady' : 'Needs work';
         const endingEvidence = hi
-          ? `बाला के नाम: ${bend?.correct ?? 0}/3 · ब्रेक देखभाल: ${brakeLabel} · भरोसे के चुनाव भी दर्ज हुए।`
-          : `Bala’s names: ${bend?.correct ?? 0}/3 · Brake care: ${brakeLabel} · Your conversations also shaped the outcome.`;
+          ? `निचली सड़क सर्वेक्षण: ${surveyEvidence} · बाला के नाम: ${bend?.correct ?? 0}/3 · ब्रेक देखभाल: ${brakeLabel} · भरोसे के चुनाव भी दर्ज हुए।`
+          : `Low-road survey: ${surveyEvidence} · Bala’s names: ${bend?.correct ?? 0}/3 · Brake care: ${brakeLabel} · Your conversations also shaped the outcome.`;
         const card = $('hd-modal-card');
         const showEnding = () => {
         card.innerHTML = `
@@ -1020,7 +1074,7 @@
     const clk = $('hd-mm-clock');
     if (clk && !menuShell.hidden) {
       const p = window.HD_PERF;
-      clk.textContent = p && p.fps ? `DECCAN RIDGE · ${p.fps} FPS · ${p.drawCalls} DRAWS` : 'DECCAN RIDGE · CIRCUIT READY';
+      clk.textContent = p && p.fps ? `${activeTrack.label} · ${p.fps} FPS · ${p.drawCalls} DRAWS` : `${activeTrack.label} · CIRCUIT READY`;
     }
     const bEl = $('hd-mm-best');
     if (bEl) {
@@ -1042,7 +1096,7 @@
   pauseEl.innerHTML = `
     <div class="hd-pause-card">
       <h2 id="hd-pause-title">RACE PAUSED</h2>
-      <div class="hd-pause-sub">TELEMETRY SUSPENDED · DECCAN RIDGE</div>
+      <div class="hd-pause-sub">TELEMETRY SUSPENDED · ${activeTrack.label}</div>
       <div class="hd-pause-actions">
         <button type="button" class="hd-mm-btn primary" id="hd-p-resume"><span>RESUME RACE</span><small>ESC / P</small></button>
         <button type="button" class="hd-mm-btn" id="hd-p-restart"><span>RESTART CURRENT RUN</span><small>GRID</small></button>

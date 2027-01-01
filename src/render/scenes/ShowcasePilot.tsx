@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { ContactShadows, OrbitControls } from '@react-three/drei';
-import type * as THREE from 'three';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import * as THREE from 'three';
 import type { VehicleSpec } from '../../core/types';
 
 function DetailedWheel({ x, z }: { x: number; z: number }) {
@@ -64,6 +63,56 @@ function StudioStage() {
   </group>;
 }
 
+function ShowcaseControls() {
+  const { camera, gl } = useThree();
+  const drag = useRef<{ x: number; y: number } | null>(null);
+  const orbit = useRef({ azimuth: 0.72, polar: 1.12, distance: 7.2 });
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const onDown = (event: PointerEvent) => {
+      drag.current = { x: event.clientX, y: event.clientY };
+      canvas.setPointerCapture?.(event.pointerId);
+    };
+    const onMove = (event: PointerEvent) => {
+      if (!drag.current) return;
+      orbit.current.azimuth -= (event.clientX - drag.current.x) * 0.006;
+      orbit.current.polar = Math.max(0.65, Math.min(1.42, orbit.current.polar + (event.clientY - drag.current.y) * 0.004));
+      drag.current = { x: event.clientX, y: event.clientY };
+    };
+    const onUp = (event: PointerEvent) => {
+      drag.current = null;
+      if (canvas.hasPointerCapture?.(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+    };
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      orbit.current.distance = Math.max(3.4, Math.min(9, orbit.current.distance + event.deltaY * 0.004));
+    };
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointercancel', onUp);
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
+      canvas.removeEventListener('wheel', onWheel);
+    };
+  }, [gl]);
+  useFrame((_, delta) => {
+    const { azimuth, polar, distance } = orbit.current;
+    const target = new THREE.Vector3(
+      distance * Math.sin(polar) * Math.sin(azimuth),
+      distance * Math.cos(polar) + 0.8,
+      distance * Math.sin(polar) * Math.cos(azimuth)
+    );
+    camera.position.lerp(target, Math.min(1, delta * 7));
+    camera.lookAt(0, 0.25, 0);
+  });
+  return null;
+}
+
 interface ShowcasePilotProps { vehicle: VehicleSpec | null; onClose: () => void; }
 export function ShowcasePilot({ vehicle, onClose }: ShowcasePilotProps) {
   const paintColor = vehicle?.paint ?? 0xff5733;
@@ -104,7 +153,12 @@ export function ShowcasePilot({ vehicle, onClose }: ShowcasePilotProps) {
       <div className="hd-r3f-canvas"><Canvas shadows dpr={[1, 1.5]} camera={{ position: [4.8, 2.2, 5.2], fov: 38 }}>
         <color attach="background" args={['#080d13']} /><fog attach="fog" args={['#080d13', 9, 18]} />
         <ambientLight intensity={0.3} /><directionalLight position={[5, 8, 5]} intensity={2.4} color="#ffd7b5" castShadow shadow-mapSize={[1024, 1024]} /><directionalLight position={[-5, 4, -5]} intensity={1.35} color="#6eaeff" /><pointLight position={[0, 3, 1]} intensity={22} distance={10} color="#ff704b" />
-        <StudioStage /><ShowcaseVehicle paintHex={paintColor} /><ContactShadows position={[0, 0.01, 0]} opacity={0.62} scale={10} blur={2.2} far={4} /><OrbitControls enablePan={false} minDistance={3.4} maxDistance={9} maxPolarAngle={Math.PI / 2 - 0.08} />
+        <StudioStage /><ShowcaseVehicle paintHex={paintColor} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.025, 0]} receiveShadow>
+          <circleGeometry args={[3.6, 64]} />
+          <meshBasicMaterial color="#020509" transparent opacity={0.42} />
+        </mesh>
+        <ShowcaseControls />
       </Canvas></div>
     </div>
   </div>;

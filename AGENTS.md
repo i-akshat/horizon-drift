@@ -6,7 +6,7 @@ Horizon Drift is a 3D racing experience on the Deccan Ridge mountain circuit wit
 ## Non-negotiable engineering rules
 1. Inspect the existing source and current behavior before editing.
 2. Keep the existing Three.js engine authoritative for race world, camera and simulation. Do not create a second main renderer or simulation.
-3. The R3F/Drei Canvas is an isolated showcase surface. Do not make it control live race state.
+3. The R3F showcase canvas is isolated. Do not make it control live race state, and do not reintroduce Drei.
 4. Keep fixed-timestep vehicle physics independent of display refresh. Do not call React `setState` every frame.
 5. GSAP is the primary DOM choreography system. Scope and clean up timelines; do not stack libraries on the same property.
 6. Do not add Lenis to the full-screen driving canvas or create a second scroll authority.

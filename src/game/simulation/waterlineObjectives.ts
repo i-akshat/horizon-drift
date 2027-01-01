@@ -66,10 +66,14 @@ export function createBendCallRun(checkpoints: readonly number[], correctChoices
 /** Open a short radio response window at each route landmark and record missed calls. */
 export function stepBendCallRun(run: BendCallRun, distance: number, window = 72): BendCallRun {
   const next = { ...run };
-  if (next.active >= 0 && distance > next.checkpoints[next.active] + window) {
+  while (next.active >= 0 && distance > next.checkpoints[next.active] + window) {
     next.missed += 1;
     next.next = next.active + 1;
     next.active = -1;
+  }
+  while (next.active < 0 && next.next < next.checkpoints.length && distance > next.checkpoints[next.next] + window) {
+    next.missed += 1;
+    next.next += 1;
   }
   if (next.active < 0 && next.next < next.checkpoints.length && distance >= next.checkpoints[next.next]) {
     next.active = next.next;

@@ -11,15 +11,42 @@
     'The graphics device stopped responding. Reload to restore the race, or dismiss this notice and wait for the device to recover.':'ग्राफ़िक्स डिवाइस ने जवाब देना बंद कर दिया। रेस बहाल करने के लिए गेम फिर से लोड करें, या सूचना बंद करके डिवाइस के बहाल होने की प्रतीक्षा करें।',
     'HORIZON GT STUDIO · DRAG TO INSPECT · SCROLL TO ZOOM':'होराइज़न जीटी स्टूडियो · देखने के लिए खींचें · ज़ूम के लिए स्क्रोल करें',
     'CLOSE':'बंद करें',
-    'PADDOCK LIVE · DECCAN RIDGE':'पैडॉक लाइव · दक्कन रिज',
+    'PADDOCK LIVE · RIDGE CIRCUIT':'पैडॉक लाइव · रिज सर्किट',
+    'PADDOCK LIVE · RESERVOIR LOOP':'पैडॉक लाइव · जलाशय लूप',
+    'PADDOCK LIVE · MONSOON ASCENT':'पैडॉक लाइव · मानसून चढ़ाई',
     'CIRCUIT READY · 46 MACHINES':'सर्किट तैयार · 46 कारें',
+    'RIDGE CIRCUIT · CIRCUIT READY':'रिज सर्किट · सर्किट तैयार',
+    'RESERVOIR LOOP · CIRCUIT READY':'जलाशय लूप · सर्किट तैयार',
+    'MONSOON ASCENT · CIRCUIT READY':'मानसून चढ़ाई · सर्किट तैयार',
     'NOTEBOOK':'नोटबुक',
     'SETTINGS':'सेटिंग्स',
     'CREDITS':'श्रेय',
     'EXIT':'बाहर जाएँ',
-    'RACE CONTROL · DECCAN RIDGE':'रेस कंट्रोल · दक्कन रिज',
+    'RACE CONTROL · RIDGE CIRCUIT':'रेस कंट्रोल · रिज सर्किट',
+    'RACE CONTROL · RESERVOIR LOOP':'रेस कंट्रोल · जलाशय लूप',
+    'RACE CONTROL · MONSOON ASCENT':'रेस कंट्रोल · मानसून चढ़ाई',
     'Select a race discipline, continue the Waterline campaign, or inspect all 46 machines in the live 3D garage.':'रेस चुनें, वॉटरलाइन अभियान जारी रखें या 3D गैराज में 46 कारें देखें।',
     'STORY MODE · WATERLINE':'कहानी मोड · वॉटरलाइन',
+    'NEXT':'आगे',
+    'EPILOGUE':'उपसंहार',
+    'LOCKED CORNER NOTE':'बंद मोड़ का नोट',
+    'DRIVE':'चलाएँ',
+    'RACE':'रेस',
+    'REPLAY':'फिर खेलें',
+    'COMPLETE':'पूरा',
+    'STORY MODE':'कहानी मोड',
+    'RACE COURSE':'रेस मार्ग',
+    'RIDGE CIRCUIT':'रिज सर्किट',
+    'RESERVOIR LOOP':'जलाशय लूप',
+    'MONSOON ASCENT':'मानसून चढ़ाई',
+    'RACE COURSE · RIDGE CIRCUIT':'रेस मार्ग · रिज सर्किट',
+    'RACE COURSE · RESERVOIR LOOP':'रेस मार्ग · जलाशय लूप',
+    'RACE COURSE · MONSOON ASCENT':'रेस मार्ग · मानसून चढ़ाई',
+    'Changing course rebuilds the world; campaign progress is saved.':'मार्ग बदलने पर दुनिया फिर बनेगी; अभियान की प्रगति सुरक्षित रहेगी।',
+    'Fast ridge straights linked by a balanced sequence of bends.':'रिज की तेज़ सीधी राहें और संतुलित मोड़ों का क्रम।',
+    'A balanced highland circuit with long ridge straights and flowing linked bends.':'लंबी रिज सीधी राहों और बहते जुड़े मोड़ों वाला संतुलित पहाड़ी सर्किट।',
+    'A tighter waterline route with close-spaced bends, a ferry quay, and a spillway crossing.':'करीब-करीब तीखे मोड़ों, फेरी घाट और जलनिकास बाँध वाला संकरा जलमार्ग।',
+    'A climbing mountain route with sharper elevation changes, a cut-through tunnel, and a ridge weather station.':'तेज़ चढ़ाई-उतराई, आर-पार सुरंग और रिज मौसम केंद्र वाला पर्वतीय मार्ग।',
     '10 MISSIONS · 5 SECTORS →':'10 मिशन · 5 सेक्टर →',
     'CIRCUIT RACE':'सर्किट रेस',
     '3 LAPS · 11 AI RIVALS':'3 लैप · 11 प्रतिद्वंद्वी',
@@ -66,7 +93,9 @@
     'SAVE & CLOSE':'सहेजें और बंद करें',
     'AUDIO & GRAPHICS SETTINGS':'ऑडियो और ग्राफ़िक्स सेटिंग्स',
     'RACE PAUSED':'रेस रुकी हुई',
-    'TELEMETRY SUSPENDED · DECCAN RIDGE':'टेलीमेट्री रुकी · दक्कन रिज',
+    'TELEMETRY SUSPENDED · RIDGE CIRCUIT':'टेलीमेट्री रुकी · रिज सर्किट',
+    'TELEMETRY SUSPENDED · RESERVOIR LOOP':'टेलीमेट्री रुकी · जलाशय लूप',
+    'TELEMETRY SUSPENDED · MONSOON ASCENT':'टेलीमेट्री रुकी · मानसून चढ़ाई',
     'RESUME RACE':'रेस जारी रखें',
     'RESTART RACE':'रेस फिर शुरू करें',
     'RETURN TO MAIN MENU':'मुख्य मेनू पर जाएँ',
@@ -216,7 +245,18 @@
     'LIVE 3D WORLD':'लाइव 3D दुनिया',
     'DECCAN RIDGE · PROVING CIRCUIT':'दक्कन रिज · परीक्षण सर्किट',
     'WATERLINE CAMPAIGN · CIRCUIT · TIME ATTACK · DRIFT':'वॉटरलाइन अभियान · सर्किट · टाइम अटैक · ड्रिफ्ट',
-    'Forty-six machines across Deccan Ridge’s continuous mountain circuit. Dynamic monsoon weather, day-to-night lighting, and 4-wheel brake thermal telemetry.':'दक्कन रिज के लगातार पहाड़ी सर्किट पर 46 कारें। बदलता मानसूनी मौसम, दिन-रात की रोशनी और चारों पहियों के ब्रेक तापमान की जानकारी।',
+    '46 MACHINES':'46 कारें',
+    'CAMPAIGN':'अभियान',
+    '10 MISSIONS · 5 SECTORS':'10 मिशन · 5 सेक्टर',
+    'PHYSICS':'भौतिकी',
+    '4-WHEEL BRAKE THERMAL':'चारों पहियों के ब्रेक का तापमान',
+    'RENDERER':'रेंडर इंजन',
+    'GLSL SKY · WATER · RAIN':'GLSL आकाश · पानी · बारिश',
+    'ROADSTER':'रोडस्टर',
+    '12 CYL':'12 सिलेंडर',
+    'NO RECORD':'कोई रिकॉर्ड नहीं',
+    '46 READY':'46 कारें तैयार',
+    'Forty-six machines across three distinct Deccan Ridge circuits. Dynamic monsoon weather, day-to-night lighting, and 4-wheel brake thermal telemetry.':'दक्कन रिज के तीन अलग पहाड़ी सर्किट पर 46 कारें। बदलता मानसूनी मौसम, दिन-रात की रोशनी और चारों पहियों के ब्रेक तापमान की जानकारी।',
     'INSPECTION RUN · 1 LAP':'जाँच दौड़ · 1 लैप',
     'FINAL DRIVE · 1 LAP':'आख़िरी दौड़ · 1 लैप',
     'CALL & RESPONSE · 1 LAP':'बातचीत और जवाब · 1 लैप',
@@ -276,6 +316,9 @@
     'BALA: "Good. Listen to the road before you name it."':'बाला: “अच्छा। सड़क को नाम देने से पहले उसकी बात सुनो।”',
     'ZOYA: "Neither of us can afford a bent subframe before finals."':'ज़ोया: “फ़ाइनल से पहले हममें से कोई मुड़ा हुआ सबफ़्रेम नहीं झेल सकता।”',
     'ZOYA: "Try it on dry slate, not in monsoon runoff."':'ज़ोया: “यह सूखे पत्थर पर करना, मानसून के बहाव में नहीं।”',
+    'Three checks, no gaps. I can put a real workshop plan in front of the co-op now.':'तीनों जाँच पूरी हैं। अब सहकारी समिति के सामने असली कार्यशाला योजना रख सकता हूँ।',
+    'Two checks hold. We’ll verify the last site before I promise a workshop there.':'दो जाँच ठीक हैं। वहाँ कार्यशाला का वादा करने से पहले आख़िरी जगह देखेंगे।',
+    'We still need clear access, power, and flood marks before I can sign a workshop plan.':'कार्यशाला योजना पर दस्तख़त से पहले पहुँच, बिजली और बाढ़ के निशान साफ़ देखने होंगे।',
     'HIGH':'उच्च',
     'MEDIUM':'मध्यम',
     'LOW':'कम',
@@ -319,7 +362,24 @@
     const trailing = value.match(/\s*$/)?.[0] || '';
     const core = value.slice(leading.length, value.length - trailing.length || undefined);
     if (target !== 'hi') return value;
-    const result = hi[core];
+    let result = hi[core];
+    if (!result) {
+      let match = core.match(/^DECCAN RIDGE · (\d+) FPS · (\d+) DRAWS$/);
+      if (match) result = `दक्कन रिज · ${match[1]} FPS · ${match[2]} ड्रॉ`;
+      match = core.match(/^(RIDGE CIRCUIT|RESERVOIR LOOP|MONSOON ASCENT) · (\d+) FPS · (\d+) DRAWS$/);
+      if (!result && match) {
+        const trackNames = { 'RIDGE CIRCUIT': 'रिज सर्किट', 'RESERVOIR LOOP': 'जलाशय लूप', 'MONSOON ASCENT': 'मानसून चढ़ाई' };
+        result = `${trackNames[match[1]]} · ${match[2]} FPS · ${match[3]} ड्रॉ`;
+      }
+      match = core.match(/^CONTINUE (M\d{2}|NEXT) \((\d+)\/10\) →$/);
+      if (!result && match) result = `जारी रखें ${match[1] === 'NEXT' ? 'अगला' : match[1]} (${match[2]}/10) →`;
+      match = core.match(/^COMPLETE · ENDING ([ABC]) · REPLAY$/);
+      if (!result && match) result = `पूरा · अंत ${match[1]} · फिर खेलें`;
+      match = core.match(/^(\d+) \/ 10 MISSIONS$/);
+      if (!result && match) result = `${match[1]} / 10 मिशन`;
+      match = core.match(/^AFTER (M\d{2})$/);
+      if (!result && match) result = `${match[1]} के बाद`;
+    }
     return result ? leading + result + trailing : value;
   }
 

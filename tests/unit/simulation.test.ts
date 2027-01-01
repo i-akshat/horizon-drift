@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createFourCornerBrakes, stepBrakes } from '../../src/game/simulation/brakes';
-import { computeDriftPoints, computeTireGripFactor } from '../../src/game/simulation/drift';
-import { brakePrecisionGrade, buildBrakePrecisionCheckpoints, createBrakePrecisionRun, createInspectionRun, finishInspectionRun, recordBrakePrecisionProgress, stepInspectionRun } from '../../src/game/simulation/waterlineObjectives';
+import { computeDriftPoints, computeLateralVelocityRetention, computeTireGripFactor } from '../../src/game/simulation/drift';
+import { answerBendCall, brakePrecisionGrade, buildBrakePrecisionCheckpoints, createBendCallRun, createBrakePrecisionRun, createInspectionRun, finishBendCallRun, finishInspectionRun, recordBrakePrecisionProgress, stepBendCallRun, stepInspectionRun } from '../../src/game/simulation/waterlineObjectives';
 import { gameBus } from '../../src/core/events/bus';
 import { DEFAULT_SETTINGS, DEFAULT_WATERLINE_SAVE, parseBestLap, parseSettings, parseWaterlineSave } from '../../src/platform/storage';
 import { WATERLINE_MISSIONS, WATERLINE_SECTORS } from '../../src/story/waterlineData';
+import { DEFAULT_TRACK_PROFILE_ID, parseTrackProfileId, TRACK_PROFILES } from '../../src/game/track/trackProfiles';
+import { RIVAL_PROFILES, rivalLaneOffset, rivalTargetSpeed } from '../../src/game/simulation/rivals';
+import { deriveWaterlineEnding, readWaterlineSurvey } from '../../src/story/waterlineOutcome';
 
 describe('4-corner brake thermal & fault simulation', () => {
   it('heats front brakes faster than rear under braking and computes fade above 310C', () => {
@@ -47,6 +50,18 @@ describe('Drift & tyre grip calculations', () => {
     expect(computeTireGripFactor(24)).toBeLessThan(1);
     expect(computeTireGripFactor(140)).toBeLessThan(1);
     expect(computeTireGripFactor(0)).toBeGreaterThanOrEqual(0.62);
+  });
+
+  it('reduces lateral grip at cold and overheated tire temperatures', () => {
+    const dt = 1 / 120;
+    const warm = computeLateralVelocityRetention(dt, 1, computeTireGripFactor(85), false, false);
+    const cold = computeLateralVelocityRetention(dt, 1, computeTireGripFactor(24), false, false);
+    const overheated = computeLateralVelocityRetention(dt, 1, computeTireGripFactor(140), false, false);
+
+    expect(cold).toBeGreaterThan(warm);
+    expect(overheated).toBeGreaterThan(warm);
+    expect(computeLateralVelocityRetention(dt, 1, 0.62, true, false)).toBeCloseTo(Math.exp(-dt * 1.3));
+    expect(computeLateralVelocityRetention(dt, 1, 0.62, false, true)).toBeCloseTo(Math.exp(-dt * 4));
   });
 });
 
@@ -116,10 +131,180 @@ describe('WATERLINE story mode data & save validation', () => {
   it('sanitizes corrupt and out-of-range WATERLINE save payloads', () => {
     expect(parseWaterlineSave('{bad')).toEqual(DEFAULT_WATERLINE_SAVE);
     expect(parseWaterlineSave(JSON.stringify({ completedMissions: 99, choices: { S01: 'told_time', bad: 12 }, endingId: 'Z' }))).toEqual({
+      schemaVersion: 3,
       completedMissions: 10,
       choices: { S01: 'told_time' },
       endingId: null
     });
+  });
+
+  it('migrates a legacy WATERLINE save without changing valid choices', () => {
+    expect(parseWaterlineSave(JSON.stringify({ completedMissions: 4, choices: { S03: 'named_father', OBJECTIVE_M06: 'bad' } }))).toEqual({
+      schemaVersion: 3,
+      completedMissions: 4,
+      choices: { S03: 'named_father' },
+      endingId: null
+    });
+  });
+
+  it('selects the ending from recorded campaign choices and objectives', () => {
+    expect(deriveWaterlineEnding({
+      'OBJECTIVE:M06': '3,0,0',
+      'OBJECTIVE:M07': 'excellent',
+      S03: 'named_father',
+      S08: 'acknowledge_zoya'
+    })).toBe('A');
+    expect(deriveWaterlineEnding({
+      'OBJECTIVE:M06': '1,1,1',
+      'OBJECTIVE:M07': 'steady'
+    })).toBe('B');
+    expect(deriveWaterlineEnding({})).toBe('C');
+  });
+
+  it('ignores malformed bend recall data and clamps counts to valid calls', () => {
+    expect(deriveWaterlineEnding({ 'OBJECTIVE:M06': 'not-a-result', 'OBJECTIVE:M07': 'excellent' })).toBe('B');
+    expect(deriveWaterlineEnding({ 'OBJECTIVE:M06': '99,0,0' })).toBe('B');
+  });
+
+  it('carries low-road survey outcomes into the ending and rejects malformed records', () => {
+    expect(readWaterlineSurvey('3,0')).toEqual({ inspected: 3, missed: 0 });
+    expect(readWaterlineSurvey('2,1')).toEqual({ inspected: 2, missed: 1 });
+    expect(readWaterlineSurvey('2,0')).toBeNull();
+    expect(readWaterlineSurvey('4,0')).toBeNull();
+    expect(readWaterlineSurvey('not-a-result')).toBeNull();
+    expect(deriveWaterlineEnding({ 'OBJECTIVE:M09': '3,0' })).toBe('B');
+    expect(deriveWaterlineEnding({ 'OBJECTIVE:M09': '2,1' })).toBe('C');
+    expect(deriveWaterlineEnding({
+      'OBJECTIVE:M06': '1,1,1',
+      'OBJECTIVE:M07': 'steady',
+      'OBJECTIVE:M09': '3,0'
+    })).toBe('A');
+  });
+});
+
+describe('Opponent profiles', () => {
+  it('provides 11 distinct named rivals with bounded speed and lane behavior', () => {
+    expect(RIVAL_PROFILES).toHaveLength(11);
+    expect(new Set(RIVAL_PROFILES.map((profile) => profile.name)).size).toBe(11);
+    for (const profile of RIVAL_PROFILES) {
+      const dry = rivalTargetSpeed(44, profile, 0, 0.1, 0, false);
+      const wet = rivalTargetSpeed(44, profile, 0, 0.1, 1, false);
+      expect(dry).toBeGreaterThan(35);
+      expect(dry).toBeLessThan(50);
+      expect(wet).toBeLessThan(dry);
+      expect(rivalLaneOffset(profile, 120, 3)).toBeGreaterThan(-8);
+      expect(rivalLaneOffset(profile, 120, 3)).toBeLessThan(8);
+    }
+  });
+
+  it('gives a leading or wet rival speed and bend penalties without runaway values', () => {
+    const profile = RIVAL_PROFILES[0];
+    const straight = rivalTargetSpeed(44, profile, 0, 0, 0, false);
+    const wetBend = rivalTargetSpeed(44, profile, 0, 1.2, 1, false);
+    expect(wetBend).toBeLessThan(straight);
+    expect(rivalTargetSpeed(44, profile, 20, 0.2, 0, true)).toBeGreaterThan(rivalTargetSpeed(44, profile, -20, 0.2, 0, false));
+  });
+
+  it('chooses a clear adjacent line to pass a slower rival and stays inside the road', () => {
+    const profile = RIVAL_PROFILES[0];
+    const baseLane = profile.laneBias * 3;
+    const preferred = rivalLaneOffset(profile, 120, baseLane);
+    const passing = rivalLaneOffset(profile, 120, baseLane, 20, [
+      { gap: 4, laneOffset: preferred, speed: 12 }
+    ]);
+    expect(Math.abs(passing - preferred)).toBeGreaterThan(2);
+    expect(passing).toBeGreaterThanOrEqual(-4.8);
+    expect(passing).toBeLessThanOrEqual(4.8);
+  });
+
+  it('keeps a preferred line when no safe passing lane is open', () => {
+    const profile = RIVAL_PROFILES[0];
+    const baseLane = profile.laneBias * 3;
+    const preferred = rivalLaneOffset(profile, 120, baseLane);
+    const blocked = rivalLaneOffset(profile, 120, baseLane, 20, [
+      { gap: 4, laneOffset: preferred, speed: 12 },
+      { gap: 4, laneOffset: preferred - 2.2, speed: 12 },
+      { gap: 4, laneOffset: preferred + 2.2, speed: 12 }
+    ]);
+    expect(blocked).toBeCloseTo(preferred);
+  });
+});
+
+describe('Procedural race course profiles', () => {
+  it('preserves the default circuit geometry and safely falls back for unknown saved routes', () => {
+    const ridge = TRACK_PROFILES.find((profile) => profile.id === DEFAULT_TRACK_PROFILE_ID);
+    expect(ridge).toBeDefined();
+    expect(ridge?.terrain).toEqual({
+      grass: [78, 120, 42],
+      soil: [192, 162, 108],
+      rock: [118, 108, 98],
+      highland: [236, 240, 250]
+    });
+    expect(ridge?.radius(0.73)).toBe(220 + 45 * Math.sin(3 * 0.73) + 25 * Math.cos(2 * 0.73));
+    expect(ridge?.elevation(0.73)).toBe(4 + 2.5 * Math.sin(2 * 0.73));
+    expect(parseTrackProfileId(null)).toBe(DEFAULT_TRACK_PROFILE_ID);
+    expect(parseTrackProfileId('unknown-course')).toBe(DEFAULT_TRACK_PROFILE_ID);
+    expect(parseTrackProfileId('reservoir-loop')).toBe('reservoir-loop');
+  });
+
+  it('keeps each closed-loop profile bounded and meaningfully distinct', () => {
+    const ridge = TRACK_PROFILES[0];
+    for (const profile of TRACK_PROFILES) {
+      const radii = Array.from({ length: 600 }, (_, i) => profile.radius((i / 600) * Math.PI * 2));
+      const elevations = Array.from({ length: 600 }, (_, i) => profile.elevation((i / 600) * Math.PI * 2));
+      const terrainColors = [profile.terrain.grass, profile.terrain.soil, profile.terrain.rock, profile.terrain.highland];
+      expect(Math.min(...radii)).toBeGreaterThan(145);
+      expect(Math.max(...radii)).toBeLessThan(300);
+      expect(elevations.every(Number.isFinite)).toBe(true);
+      expect(terrainColors.every((color) => color.every((channel) => channel >= 0 && channel <= 255))).toBe(true);
+      expect(profile.radius(0)).toBeCloseTo(profile.radius(Math.PI * 2));
+      expect(profile.elevation(0)).toBeCloseTo(profile.elevation(Math.PI * 2));
+      const points = Array.from({ length: 600 }, (_, i) => {
+        const angle = (i / 600) * Math.PI * 2;
+        const radius = profile.radius(angle);
+        return { x: Math.cos(angle) * radius, z: Math.sin(angle) * radius };
+      });
+      expect(buildBrakePrecisionCheckpoints(points, 320)).toHaveLength(3);
+      if (profile.id !== DEFAULT_TRACK_PROFILE_ID) {
+        expect(profile.terrain).not.toEqual(ridge.terrain);
+        const maxRadialDifference = radii.reduce((max, radius, i) => Math.max(
+          max,
+          Math.abs(radius - ridge.radius((i / 600) * Math.PI * 2))
+        ), 0);
+        expect(maxRadialDifference).toBeGreaterThan(25);
+      }
+    }
+  });
+
+  it('gives the routes distinct lap lengths and climbing demands', () => {
+    const measurements = TRACK_PROFILES.map((profile) => {
+      let length = 0;
+      let maxGrade = 0;
+      let previous: { x: number; y: number; z: number } | undefined;
+      for (let i = 0; i <= 600; i++) {
+        const angle = (i / 600) * Math.PI * 2;
+        const radius = profile.radius(angle);
+        const point = {
+          x: Math.cos(angle) * radius,
+          y: profile.elevation(angle),
+          z: Math.sin(angle) * radius
+        };
+        if (previous) {
+          const horizontalDistance = Math.hypot(point.x - previous.x, point.z - previous.z);
+          const verticalDistance = Math.abs(point.y - previous.y);
+          length += Math.hypot(horizontalDistance, verticalDistance);
+          maxGrade = Math.max(maxGrade, verticalDistance / horizontalDistance);
+        }
+        previous = point;
+      }
+      return { id: profile.id, length, maxGrade };
+    });
+    const lengths = measurements.map(({ length }) => length);
+    expect(new Set(lengths.map(Math.round)).size).toBe(3);
+    expect(Math.max(...lengths) - Math.min(...lengths)).toBeGreaterThan(50);
+    expect(measurements.find(({ id }) => id === DEFAULT_TRACK_PROFILE_ID)?.maxGrade).toBeLessThan(0.05);
+    expect(measurements.find(({ id }) => id === 'reservoir-loop')?.maxGrade).toBeGreaterThan(0.06);
+    expect(measurements.find(({ id }) => id === 'monsoon-ascent')?.maxGrade).toBeGreaterThan(0.07);
   });
 });
 
@@ -161,6 +346,32 @@ describe('Waterline brake precision objective', () => {
     expect(checkpoints.every((distance) => distance > 0 && distance < 600)).toBe(true);
     expect(checkpoints[0]).toBeLessThan(checkpoints[1]);
     expect(checkpoints[1]).toBeLessThan(checkpoints[2]);
+  });
+});
+
+describe('Waterline bend-call objective', () => {
+  it('records correct, wrong and missed radio calls at separate checkpoints', () => {
+    let run = createBendCallRun([8, 118, 408], [1, 2, 0]);
+    run = stepBendCallRun(run, 8);
+    expect(run.active).toBe(0);
+    run = answerBendCall(run, 1);
+    run = stepBendCallRun(run, 118);
+    expect(run.active).toBe(1);
+    run = answerBendCall(run, 0);
+    run = stepBendCallRun(run, 408);
+    expect(run.active).toBe(2);
+    run = stepBendCallRun(run, 481);
+    expect(run).toMatchObject({ next: 3, active: -1, called: 2, correct: 1, wrong: 1, missed: 1 });
+  });
+
+  it('marks all unanswered calls missed when a run ends', () => {
+    const run = finishBendCallRun(createBendCallRun([8, 118, 408], [1, 2, 0]));
+    expect(run).toMatchObject({ next: 3, active: -1, called: 0, correct: 0, wrong: 0, missed: 3 });
+  });
+
+  it('records every missed call when progress skips multiple response windows', () => {
+    const run = stepBendCallRun(createBendCallRun([8, 118, 408], [1, 2, 0]), 600);
+    expect(run).toMatchObject({ next: 3, active: -1, called: 0, correct: 0, wrong: 0, missed: 3 });
   });
 });
 

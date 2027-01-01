@@ -7,7 +7,7 @@
 | Race physics, car/world/camera frame updates | Existing Three.js simulation loop | Fixed timestep for physics; no React state per frame |
 | DOM menus, dialog and short UI choreography | GSAP 3 | One timeline per interaction; scope and revert; reduced-motion path |
 | Simple state styling and focus | CSS transitions | Only short visual state changes; never animate a property simultaneously in GSAP |
-| Showcase orbit | R3F/Drei within the isolated modal | Unmount/dispose on close; no race world state ownership |
+| Showcase orbit | Imperative pointer/wheel camera controls within the isolated R3F modal | Unmount/dispose on close; no race world state ownership |
 | Long-form scroll | Native scrolling | ScrollTrigger only if a real scroll surface appears; no Lenis yet |
 | Authored camera study | Offline Theatre.js prototype | Do not ship runtime until one sequence proves authoring and performance value |
 

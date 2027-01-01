@@ -10,3 +10,14 @@ export function computeTireGripFactor(tireTemp: number): number {
   const hotPenalty = Math.max(0, tireTemp - 108) * 0.005;
   return Math.max(0.62, Math.min(1, 1 - coldPenalty - hotPenalty));
 }
+
+export function computeLateralVelocityRetention(
+  dt: number,
+  vehicleGrip: number,
+  tireGrip: number,
+  handbraking: boolean,
+  offRoad: boolean
+): number {
+  const damping = handbraking ? 1.3 : offRoad ? 4 : 8 * vehicleGrip * tireGrip;
+  return Math.exp(-dt * damping);
+}
