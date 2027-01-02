@@ -12,9 +12,8 @@ export interface WaterlineBendCall {
   id: string;
   callAt: number;
   name: string;
-  nameHi: string;
   correctChoice: string;
-  choices: Array<{ id: string; label: string; labelHi: string }>;
+  choices: Array<{ id: string; label: string }>;
 }
 
 export interface WaterlineMission {
@@ -80,16 +79,16 @@ export const WATERLINE_SECTORS: WaterlineSector[] = [
 ];
 
 const BEND_NAME_CHOICES: WaterlineBendCall['choices'] = [
-  { id: 'kambles_chair', label: "Kamble’s Chair", labelHi: 'कांबले की कुर्सी' },
-  { id: 'lalitas_washing', label: "Lalita’s Washing", labelHi: 'ललिता के कपड़े' },
-  { id: 'sulochanas_goats', label: "Sulochana’s Goats", labelHi: 'सुलोचना की बकरियाँ' }
+  { id: 'kambles_chair', label: "Kamble’s Chair" },
+  { id: 'lalitas_washing', label: "Lalita’s Washing" },
+  { id: 'sulochanas_goats', label: "Sulochana’s Goats" }
 ];
 
 /** Sector-relative prompts approximate the notebook landmarks along the shared loop; calibrate their final offsets in a live route playtest. */
 export const WATERLINE_BEND_CALLS: WaterlineBendCall[] = [
-  { id: 'M06-C1', callAt: 8, name: "Lalita’s Washing", nameHi: 'ललिता के कपड़े', correctChoice: 'lalitas_washing', choices: BEND_NAME_CHOICES },
-  { id: 'M06-C2', callAt: 118, name: "Sulochana’s Goats", nameHi: 'सुलोचना की बकरियाँ', correctChoice: 'sulochanas_goats', choices: BEND_NAME_CHOICES },
-  { id: 'M06-C3', callAt: 408, name: "Kamble’s Chair", nameHi: 'कांबले की कुर्सी', correctChoice: 'kambles_chair', choices: BEND_NAME_CHOICES }
+  { id: 'M06-C1', callAt: 8, name: "Lalita’s Washing", correctChoice: 'lalitas_washing', choices: BEND_NAME_CHOICES },
+  { id: 'M06-C2', callAt: 118, name: "Sulochana’s Goats", correctChoice: 'sulochanas_goats', choices: BEND_NAME_CHOICES },
+  { id: 'M06-C3', callAt: 408, name: "Kamble’s Chair", correctChoice: 'kambles_chair', choices: BEND_NAME_CHOICES }
 ];
 
 export const WATERLINE_MISSIONS: WaterlineMission[] = [

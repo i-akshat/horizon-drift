@@ -211,8 +211,7 @@ const ENGINE_SCRIPTS = [
   'js/12-glsl-fx.js',
   'js/13-dynamic-hud.js',
   'js/15-trackside.js',
-  'js/14-i18n.js',
-  'js/16-i18n-runtime.js'
+  'js/14-i18n.js'
 ];
 
 function loadClassicScript(src: string): Promise<void> {

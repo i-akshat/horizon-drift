@@ -1,4 +1,4 @@
-export type SupportedLocale = 'en' | 'hi';
+export type SupportedLocale = 'en';
 
 export interface LocaleMeta {
   code: SupportedLocale;
@@ -9,15 +9,13 @@ export interface LocaleMeta {
 }
 
 export const LOCALE_META: Record<SupportedLocale, LocaleMeta> = {
-  en: { code: 'en', label: 'English', nativeLabel: 'English', dir: 'ltr', intlTag: 'en-IN' },
-  hi: { code: 'hi', label: 'Hindi', nativeLabel: 'हिन्दी', dir: 'ltr', intlTag: 'hi-IN' }
+  en: { code: 'en', label: 'English', nativeLabel: 'English', dir: 'ltr', intlTag: 'en-US' }
 };
 
-export const SUPPORTED_LOCALES: ReadonlyArray<SupportedLocale> = ['en', 'hi'];
+export const SUPPORTED_LOCALES: ReadonlyArray<SupportedLocale> = ['en'];
 
 /**
- * Typed core message dictionary for incremental migration away from DOM text replacement.
- * Keys use domain prefixes (`menu.*`, `records.*`, `ghost.*`, `hud.*`, `units.*`).
+ * Typed English UI message dictionary and numeric/time formatting helpers.
  */
 const MESSAGES = {
   en: {
@@ -50,87 +48,36 @@ const MESSAGES = {
     'units.lapOne': '{count} LAP',
     'units.lapMany': '{count} LAPS',
     'units.kmh': '{value} KM/H'
-  },
-  hi: {
-    'menu.title': 'रेस कंट्रोल',
-    'menu.records': 'मार्ग रिकॉर्ड',
-    'menu.garage': '46-कार गैराज',
-    'menu.settings': 'सेटिंग्स',
-    'menu.notebook': 'नोटबुक',
-    'menu.credits': 'श्रेय',
-    'menu.exit': 'बाहर जाएँ',
-    'records.clearAction': 'सभी रिकॉर्ड हटाएँ...',
-    'records.keep': 'रिकॉर्ड रखें',
-    'records.confirmClear': 'सब कुछ हटाएँ',
-    'records.cleared': 'सभी मार्ग रिकॉर्ड हटाए गए',
-    'records.empty': 'अभी कोई रिकॉर्ड नहीं',
-    'records.exportJson': 'घोस्ट निर्यात करें',
-    'records.importJson': 'घोस्ट आयात करें',
-    'records.exportCopied': 'घोस्ट JSON कॉपी हो गया',
-    'records.importOk': 'घोस्ट आयात हो गया',
-    'records.importInvalid': 'अमान्य घोस्ट डेटा',
-    'ghost.label': 'घोस्ट',
-    'ghost.on': 'घोस्ट चालू',
-    'ghost.off': 'घोस्ट बंद',
-    'ghost.saved': 'घोस्ट सहेजा गया',
-    'ghost.none': 'कोई घोस्ट नहीं',
-    'ghost.ahead': 'आगे',
-    'ghost.behind': 'पीछे',
-    'hud.brakeFault': 'FL ब्रेक दोष',
-    'hud.tyreTemp': 'टायर',
-    'units.lapOne': '{count} लैप',
-    'units.lapMany': '{count} लैप',
-    'units.kmh': '{value} किमी/घं'
   }
 } as const;
 
 export type MessageKey = keyof typeof MESSAGES.en;
 export type MessageParams = Record<string, string | number>;
 
-export function parseLocale(raw: unknown): SupportedLocale {
-  return raw === 'hi' ? 'hi' : 'en';
-}
-
-export function getActiveLocale(): SupportedLocale {
-  try {
-    if (typeof document !== 'undefined') {
-      const lang = document.documentElement.lang;
-      if (lang === 'hi') return 'hi';
-    }
-    if (typeof localStorage !== 'undefined') {
-      return parseLocale(localStorage.getItem('hd-language'));
-    }
-  } catch {
-    // Storage/DOM may be unavailable in tests or restricted contexts.
-  }
+export function parseLocale(_raw: unknown): SupportedLocale {
   return 'en';
 }
 
-export function translate(
-  key: MessageKey,
-  params?: MessageParams,
-  locale: SupportedLocale = getActiveLocale()
-): string {
-  const table = MESSAGES[locale] ?? MESSAGES.en;
-  const template: string = table[key] ?? MESSAGES.en[key] ?? key;
+export function getActiveLocale(): SupportedLocale {
+  return 'en';
+}
+
+export function translate(key: MessageKey, params?: MessageParams): string {
+  const template: string = MESSAGES.en[key] ?? key;
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>
     Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match
   );
 }
 
-export function formatLapLabel(count: number, locale: SupportedLocale = getActiveLocale()): string {
+export function formatLapLabel(count: number): string {
   const safe = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
-  return translate(safe === 1 ? 'units.lapOne' : 'units.lapMany', { count: safe }, locale);
+  return translate(safe === 1 ? 'units.lapOne' : 'units.lapMany', { count: safe });
 }
 
-export function formatNumber(
-  value: number,
-  options: Intl.NumberFormatOptions = {},
-  locale: SupportedLocale = getActiveLocale()
-): string {
+export function formatNumber(value: number, options: Intl.NumberFormatOptions = {}): string {
   if (!Number.isFinite(value)) return '0';
-  return new Intl.NumberFormat(LOCALE_META[locale].intlTag, options).format(value);
+  return new Intl.NumberFormat(LOCALE_META.en.intlTag, options).format(value);
 }
 
 export function formatLapTime(seconds: number): string {
@@ -152,7 +99,7 @@ export function formatDelta(deltaSeconds: number): string {
   return `${sign}${Math.abs(deltaSeconds).toFixed(2)}s`;
 }
 
-export function formatSpeed(kmh: number, locale: SupportedLocale = getActiveLocale()): string {
+export function formatSpeed(kmh: number): string {
   const safe = Number.isFinite(kmh) ? Math.max(0, Math.round(kmh)) : 0;
-  return translate('units.kmh', { value: formatNumber(safe, { maximumFractionDigits: 0 }, locale) }, locale);
+  return translate('units.kmh', { value: formatNumber(safe, { maximumFractionDigits: 0 }) });
 }

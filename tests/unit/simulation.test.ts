@@ -592,16 +592,14 @@ describe('Waterline low-road inspection objective', () => {
   });
 });
 
-describe('Typed i18n foundation & formatting', () => {
-  it('translates English and Hindi keys with interpolation and pluralization', () => {
-    expect(parseLocale('hi')).toBe('hi');
-    expect(parseLocale('xx')).toBe('en');
-    expect(translate('menu.records', undefined, 'en')).toBe('COURSE RECORDS');
-    expect(translate('menu.records', undefined, 'hi')).toBe('मार्ग रिकॉर्ड');
-    expect(formatLapLabel(1, 'en')).toBe('1 LAP');
-    expect(formatLapLabel(3, 'en')).toBe('3 LAPS');
-    expect(formatLapLabel(3, 'hi')).toBe('3 लैप');
-    expect(formatSpeed(142.6, 'en')).toBe('143 KM/H');
+describe('Typed English copy & formatting', () => {
+  it('formats English keys, interpolation, pluralization, speeds and lap deltas', () => {
+    expect(parseLocale('en')).toBe('en');
+    expect(parseLocale('hi')).toBe('en');
+    expect(translate('menu.records')).toBe('COURSE RECORDS');
+    expect(formatLapLabel(1)).toBe('1 LAP');
+    expect(formatLapLabel(3)).toBe('3 LAPS');
+    expect(formatSpeed(142.6)).toBe('143 KM/H');
     expect(formatLapTime(65.44)).toBe('1:05.4');
     expect(formatLapTime(-1)).toBe('--:--.-');
     expect(formatDelta(-1.234)).toBe('−1.23s');
@@ -611,16 +609,15 @@ describe('Typed i18n foundation & formatting', () => {
 });
 
 describe('URL-as-state deep-link parser', () => {
-  it('parses valid course, lang, and car params and rejects invalid values', () => {
-    expect(parseUrlState('?course=monsoon-ascent&lang=hi&car=12')).toEqual({
+  it('parses valid course and car params and rejects invalid values', () => {
+    expect(parseUrlState('?course=monsoon-ascent&car=12')).toEqual({
       course: 'monsoon-ascent',
-      lang: 'hi',
       car: 12
     });
-    expect(parseUrlState('?course=unknown&lang=fr&car=99')).toEqual({});
+    expect(parseUrlState('?course=unknown&car=99')).toEqual({});
     expect(parseUrlState('?car=-1')).toEqual({});
-    expect(buildUrlStateSearch('?foo=1', { course: 'reservoir-loop', lang: 'en', car: 5 }))
-      .toBe('?foo=1&course=reservoir-loop&lang=en&car=5');
+    expect(buildUrlStateSearch('?foo=1', { course: 'reservoir-loop', car: 5 }))
+      .toBe('?foo=1&course=reservoir-loop&car=5');
   });
 });
 

@@ -47,24 +47,22 @@ check('tools/pause_test.js', () => {
   execFileSync(process.execPath, [path.join(root, 'tools', 'pause_test.js')], { stdio: 'pipe' });
 });
 
-// 5. Verify the supported language selector, boot wiring, and persisted runtime.
-check('English and Hindi localization runtime', () => {
-  const i18n = fs.readFileSync(path.join(root, 'js', '16-i18n-runtime.js'), 'utf8');
+// 5. Verify English-only runtime (Hindi localization completely removed per user instruction).
+check('English-only runtime (no Hindi / 16-i18n-runtime)', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const main = fs.readFileSync(path.join(root, 'src', 'main.tsx'), 'utf8');
-  if (!i18n.includes("'en'") || !i18n.includes("'hi'") || !i18n.includes('hd-language')) {
-    throw new Error('English/Hindi selector or persisted localization runtime is missing');
+  const tokens = fs.readFileSync(path.join(root, 'src', 'ui', 'design-system', 'tokens.css'), 'utf8');
+  const i18n = fs.readFileSync(path.join(root, 'src', 'i18n', 'index.ts'), 'utf8');
+  if (fs.existsSync(path.join(root, 'js', '16-i18n-runtime.js'))) {
+    throw new Error('js/16-i18n-runtime.js must remain removed');
   }
-  if (!i18n.includes('MutationObserver') || !i18n.includes('localStorage')) {
-    throw new Error('Dynamic UI translation or language persistence is missing');
+  if (main.includes('16-i18n-runtime.js')) throw new Error('src/main.tsx must not load 16-i18n-runtime.js');
+  if (html.includes('Devanagari')) throw new Error('index.html must not load Noto Sans Devanagari');
+  if (tokens.includes('hd-language-hi') || tokens.includes('#hd-language')) {
+    throw new Error('tokens.css must not contain Hindi selector styles');
   }
-  if (!i18n.includes('translateAttributes') || !i18n.includes('SHOW_ELEMENT')) {
-    throw new Error('Localization runtime must translate attributes on nested/dynamic controls');
-  }
-  for (const label of ['PAINT FINISH', 'FACTORY PAINT']) {
-    if (!i18n.includes(label)) throw new Error(`Hindi runtime is missing the paint label ${label}`);
-  }
-  if (!main.includes("'js/16-i18n-runtime.js'")) {
-    throw new Error('Hindi localization runtime is not loaded by the game boot sequence');
+  if (i18n.includes("'hi'") || i18n.includes('हिन्दी')) {
+    throw new Error('src/i18n/index.ts must remain English-only');
   }
 });
 
@@ -102,7 +100,6 @@ check('garage paint persistence and drift combo wiring', () => {
 check('course records and ghost lap wiring', () => {
   const driving = fs.readFileSync(path.join(root, 'js', '05-driving-race.js'), 'utf8');
   const menu = fs.readFileSync(path.join(root, 'js', '11-story-cinematics.js'), 'utf8');
-  const i18n = fs.readFileSync(path.join(root, 'js', '16-i18n-runtime.js'), 'utf8');
   const polish = fs.readFileSync(path.join(root, 'css', 'polish.css'), 'utf8');
   const main = fs.readFileSync(path.join(root, 'src', 'main.tsx'), 'utf8');
   const storage = fs.readFileSync(path.join(root, 'src', 'platform', 'storage.ts'), 'utf8');
@@ -125,9 +122,6 @@ check('course records and ghost lap wiring', () => {
   }
   for (const token of ['hd:records-change', 'HD_RECORDS', 'syncRecordsSummary']) {
     if (!menu.includes(token)) throw new Error(`Menu is not wired to course records: ${token}`);
-  }
-  for (const label of ['COURSE RECORDS', 'CLEAR ALL RECORDS', 'CLOSE RECORDS', 'GHOST SAVED', 'BEST DRIFT', 'GHOST LAP']) {
-    if (!i18n.includes(`'${label}':`)) throw new Error(`Hindi runtime is missing the records label ${label}`);
   }
   for (const token of ['.hd-rec-card', '.hd-ghost-delta', '.hd-pr-record']) {
     if (!polish.includes(token)) throw new Error(`Records UI styles missing ${token}`);
@@ -218,6 +212,9 @@ check('visual QA and truthful perf guards', () => {
   if (detail.includes('setHSL((h%360)/360')) throw new Error('Random rainbow HSL side-skirt/hub color bug returned');
   if (!drv.includes('NEAR MISS · +18% NITRO')) throw new Error('Near-miss Nitro reward missing');
   if (!menu.includes('hd-s-scale') || !menu.includes('hd-s-refl')) throw new Error('Settings missing Render Scale or Road Reflections controls');
+  if (!drv.includes('lookBack') || !menu.includes('AFTER RAIN') || !menu.includes('hd-rank-stamp')) {
+    throw new Error('Missing Z look-back, AFTER RAIN preset, or Rank Stamp badge');
+  }
 });
 
 console.log(`\nSummary: ${fail ? fail + ' FAILED' : 'ALL CHECKS PASSED'}`);

@@ -940,4 +940,30 @@ body.hd-garage-open :is(#lap,#wx,#help,#map,#pad,#hd-race-pill,#hd-hud-tach,#hd-
   .hd-rec-confirm,.hd-rec-import{margin:8px 0 4px;padding:9px 11px}
   .hd-rec-confirm p{margin:0 0 7px;font-size:11px;line-height:1.4}
   .hd-rec-list{max-height:40svh}
+  .hd-modal-card{padding:18px 22px!important}
+  .hd-modal-row{padding:7px 0!important}
 }
+
+/* Motorsport rank stamp badge (S+ / S / A / B / C) from Highvale replayability study */
+.hd-rank-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.hd-rank-stamp{
+  display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:36px;padding:0 10px;
+  font:italic 900 22px/1 'Saira Condensed',sans-serif;letter-spacing:.06em;border-radius:6px;
+  border:2px solid currentColor;transform:rotate(-6deg);box-shadow:0 6px 20px rgba(0,0,0,.45);
+}
+.hd-rank-stamp.rank-sp{color:#ffd166;background:rgba(255,209,102,.14);text-shadow:0 0 12px rgba(255,209,102,.55)}
+.hd-rank-stamp.rank-s{color:#38bdf8;background:rgba(56,189,248,.14);text-shadow:0 0 10px rgba(56,189,248,.45)}
+.hd-rank-stamp.rank-a{color:#34d399;background:rgba(52,211,153,.14)}
+.hd-rank-stamp.rank-b{color:#fb923c;background:rgba(251,146,60,.14)}
+.hd-rank-stamp.rank-c{color:#94a3b8;background:rgba(148,163,184,.12)}
+
+/* Allow 5-pill weather bar to wrap cleanly */
+.hd-mm-cam-pills{flex-wrap:wrap}
+
+/* Subtle cinematic letterbox bars during story cutscenes */
+body.hd-in-cutscene::before,body.hd-in-cutscene::after{
+  content:'';position:fixed;left:0;right:0;height:clamp(22px,4.5vh,48px);
+  background:rgba(3,5,9,.92);z-index:42;pointer-events:none;
+}
+body.hd-in-cutscene::before{top:0}
+body.hd-in-cutscene::after{bottom:0}

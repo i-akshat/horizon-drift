@@ -141,6 +141,7 @@
     condRow.innerHTML = `<span>CONDITIONS</span>` + [
       ['DUSK', 'dusk'],
       ['DAY', 'day'],
+      ['AFTER RAIN', 'rain'],
       ['NIGHT', 'night'],
       ['STORM', 'storm']
     ].map(([lbl, id], i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-gcond="${id}" aria-pressed="${i === 0}">${lbl}</button>`).join('');
@@ -156,10 +157,11 @@
       });
       try {
         if (typeof window.HD_WEATHER === 'function') {
-          if (mode === 'storm') window.HD_WEATHER(0, 1, false);
-          else if (mode === 'day') window.HD_WEATHER(1, 0, false);
-          else if (mode === 'night') window.HD_WEATHER(2, 0, false);
-          else window.HD_WEATHER(0, 0, false);
+          if (mode === 'storm') { window.HD_WEATHER(0, 1, false); if (typeof fog !== 'undefined' && fog.uniforms?.wet) fog.uniforms.wet.value = 1; }
+          else if (mode === 'rain') { window.HD_WEATHER(1, 0.14, false); if (typeof fog !== 'undefined' && fog.uniforms?.wet) fog.uniforms.wet.value = 0.88; }
+          else if (mode === 'day') { window.HD_WEATHER(1, 0, false); if (typeof fog !== 'undefined' && fog.uniforms?.wet) fog.uniforms.wet.value = 0; }
+          else if (mode === 'night') { window.HD_WEATHER(2, 0, false); if (typeof fog !== 'undefined' && fog.uniforms?.wet) fog.uniforms.wet.value = 0.12; }
+          else { window.HD_WEATHER(0, 0, false); if (typeof fog !== 'undefined' && fog.uniforms?.wet) fog.uniforms.wet.value = 0; }
         }
       } catch (_) {}
     });

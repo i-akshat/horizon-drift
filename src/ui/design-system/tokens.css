@@ -76,22 +76,6 @@
 }
 
 
-/* Hindi script support: keep Devanagari legible without changing Latin wordmarks. */
-body.hd-language-hi{
-  font-family:"Noto Sans Devanagari","Mangal",system-ui,sans-serif!important;
-  font-style:normal;
-  letter-spacing:normal;
-  line-height:1.45;
-}
-body.hd-language-hi :is(.hd-mm-live-pill,#hd-mm-clock,.hd-mm-chip,.hd-mm-sub,.hd-mm-btn,.hd-mm-spec-card,.hd-spec-controls,.hd-mm-foot,.hd-land-copy,.hd-land-env,.hd-land-specs,.hd-modal-card,.hd-pause-card,.hd-exit-card,#help,#lap,#wx,#hd-race-pill,#hd-brake-telemetry,#hd-drift-banner){
-  font-family:"Noto Sans Devanagari","Mangal",system-ui,sans-serif!important;
-  font-style:normal!important;
-  letter-spacing:normal!important;
-  line-height:1.42;
-}
-#hd-language{min-width:142px;min-height:44px;padding:7px 10px;background:#0d141d;color:#f4f1ea;border:1px solid #ffffff36;border-radius:7px;font:600 14px "Noto Sans Devanagari","Mangal",system-ui,sans-serif}
-.hd-language-row{align-items:center}
-
 /* Consistent keyboard focus-visible and Web Interface Guidelines baseline */
 :is(button,a,input,select,textarea,[tabindex]):focus-visible{
   outline:var(--hd-focus-ring);

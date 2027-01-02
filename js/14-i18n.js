@@ -1,9 +1,10 @@
-// Accessible control help card. js/16-i18n-runtime.js localizes it after boot.
+// Accessible English controls help card.
 (() => {
   const rows = [
     ['W A S D / ↑↓←→', 'Drive'],
     ['Space', 'Drift'],
     ['C', 'Camera'],
+    ['Z (hold)', 'Look back'],
     ['Shift', 'Boost'],
     ['V', 'Rain'],
     ['K', 'Ghost lap'],

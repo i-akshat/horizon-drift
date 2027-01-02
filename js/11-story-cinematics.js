@@ -99,6 +99,7 @@
         <small>ATMOSPHERE</small>
         <button type="button" class="on" data-land-env="dusk">DUSK</button>
         <button type="button" class="on-off" data-land-env="day">DAY</button>
+        <button type="button" data-land-env="rain">AFTER RAIN</button>
         <button type="button" data-land-env="night">NIGHT</button>
         <button type="button" data-land-env="storm">STORM</button>
       </div>
@@ -210,8 +211,8 @@
     btn.addEventListener('click', () => {
       landing.querySelectorAll('[data-land-env]').forEach(b => b.classList.remove('on'));
       btn.classList.add('on');
-      const m = { dusk: [0, 0], day: [1, 0], night: [2, 0.05], storm: [2, 0.95] }[btn.dataset.landEnv] || [0, 0];
-      try { window.HD_WEATHER?.(m[0], m[1]); } catch (_) {}
+      const m = { dusk: [0, 0, 0], day: [1, 0, 0], rain: [1, 0.14, 0.88], night: [2, 0.05, 0.12], storm: [2, 0.95, 1] }[btn.dataset.landEnv] || [0, 0, 0];
+      try { window.HD_WEATHER?.(m[0], m[1]); if (typeof fog !== 'undefined' && fog.uniforms?.wet) fog.uniforms.wet.value = m[2]; } catch (_) {}
     });
   });
 
@@ -302,6 +303,7 @@
             <div class="hd-mm-cam-pills" aria-label="Menu weather preview">
               <button type="button" class="on" data-env="dusk">DUSK</button>
               <button type="button" data-env="day">DAY</button>
+              <button type="button" data-env="rain">AFTER RAIN</button>
               <button type="button" data-env="night">NIGHT</button>
               <button type="button" data-env="storm">STORM</button>
             </div>
@@ -311,7 +313,7 @@
       </aside>
     </div>
     <footer class="hd-mm-foot">
-      <span>CONTROLS: WASD / ARROWS DRIVE · SPACE DRIFT · SHIFT BOOST · C CAMERA · K GHOST · Q GARAGE · P PAUSE</span>
+      <span>CONTROLS: WASD / ARROWS DRIVE · SPACE DRIFT · SHIFT BOOST · C CAMERA · Z LOOK BACK · K GHOST · Q GARAGE · P PAUSE</span>
       <span class="hd-mm-foot-tag" id="hd-mm-foot-tag">RACE COURSE · RIDGE CIRCUIT</span>
     </footer>
   `;
@@ -552,10 +554,7 @@
 
   let activeNarrationButton = null;
   const narrationLabel = (key) => {
-    const hi = document.body.classList.contains('hd-language-hi');
-    const labels = hi
-      ? { hear: 'आवाज़ सुनें', radio: 'रेडियो सुनें', scene: 'दृश्य सुनें', reply: 'जवाब सुनें', stop: 'आवाज़ रोकें', unavailable: 'आवाज़ उपलब्ध नहीं' }
-      : { hear: 'HEAR LINE', radio: 'HEAR RADIO', scene: 'HEAR SCENE', reply: 'HEAR REPLY', stop: 'STOP VOICE', unavailable: 'VOICE UNAVAILABLE' };
+    const labels = { hear: 'HEAR LINE', radio: 'HEAR RADIO', scene: 'HEAR SCENE', reply: 'HEAR REPLY', stop: 'STOP VOICE', unavailable: 'VOICE UNAVAILABLE' };
     return labels[key] || labels.hear;
   };
   function stopWaterlineNarration() {
@@ -581,15 +580,14 @@
     stopWaterlineNarration();
     const line = String(text || '').trim();
     if (!line) return;
-    const isHindi = document.body.classList.contains('hd-language-hi');
-    const language = isHindi ? 'hi-IN' : 'en-IN';
+    const language = 'en-IN';
     const utterance = new SpeechSynthesisUtterance(line);
     utterance.lang = language;
     utterance.rate = 0.92;
     utterance.pitch = 0.96;
     const voices = synth.getVoices();
     utterance.voice = voices.find(v => v.lang.toLowerCase() === language.toLowerCase())
-      || voices.find(v => v.lang.toLowerCase().startsWith(isHindi ? 'hi' : 'en'))
+      || voices.find(v => v.lang.toLowerCase().startsWith('en'))
       || null;
     activeNarrationButton = button;
     button.textContent = narrationLabel('stop');
@@ -890,9 +888,14 @@
     const recordStatus = isDrift ? (newDriftBest ? 'NEW BEST DRIFT' : (bestDrift > 0 ? 'PERSONAL BEST' : 'BEST DRIFT')) : (newLapBest ? 'NEW BEST LAP' : 'PERSONAL BEST');
     const recordValue = isDrift ? (bestDrift > 0 ? `${Math.floor(bestDrift).toLocaleString('en-IN')} PTS${recordMult}` : '--') : (best > 0 ? fmtT(best) : '--:--.-');
     const recordIsNew = isDrift ? newDriftBest : newLapBest;
+    const rank = isDrift
+      ? (drift >= 4500 ? ['S+', 'sp'] : drift >= 2800 ? ['S', 's'] : drift >= 1600 ? ['A', 'a'] : drift >= 800 ? ['B', 'b'] : ['C', 'c'])
+      : mode === 'time'
+        ? (elapsed > 0 && elapsed <= 32 ? ['S+', 'sp'] : elapsed <= 38 ? ['S', 's'] : elapsed <= 46 ? ['A', 'a'] : elapsed <= 58 ? ['B', 'b'] : ['C', 'c'])
+        : (place === 1 ? ['S+', 'sp'] : place <= 2 ? ['S', 's'] : place <= 4 ? ['A', 'a'] : place <= 7 ? ['B', 'b'] : ['C', 'c']);
     const card = $('hd-modal-card');
     card.innerHTML = `
-      <div class="hd-modal-head"><h2><span>${modeLabel}</span> <span>COMPLETE</span></h2><small><span>${courseName}</span> · <span>${carName}</span></small></div>
+      <div class="hd-modal-head"><h2><span>${modeLabel}</span> <span>COMPLETE</span></h2><div class="hd-rank-wrap"><span class="hd-rank-stamp rank-${rank[1]}" aria-label="Rank ${rank[0]}">${rank[0]}</span><small><span>${courseName}</span> · <span>${carName}</span></small></div></div>
       <div class="hd-wl-meta">${meta}</div>
       <div class="hd-pr-record" role="status">
         <span class="hd-pr-record-tag${recordIsNew ? ' is-new' : ''}">${recordStatus}</span>
@@ -906,6 +909,10 @@
       </div>
     `;
     modalPanel.hidden = false;
+    if (window.gsap && !document.body.classList.contains('hd-reduced-motion')) {
+      const stamp = card.querySelector('.hd-rank-stamp');
+      if (stamp) gsap.fromTo(stamp, { scale: 2.1, rotation: -18, opacity: 0 }, { scale: 1, rotation: -6, opacity: 1, duration: 0.42, ease: 'back.out(1.9)' });
+    }
     $('hd-pr-menu')?.addEventListener('click', () => { modalPanel.hidden = true; showMenu(); });
     $('hd-pr-garage')?.addEventListener('click', () => { modalPanel.hidden = true; window.HD_GARAGE?.openForPractice(); });
     $('hd-pr-again')?.addEventListener('click', () => { modalPanel.hidden = true; window.HD_RACE?.startPractice(mode); });
@@ -1204,8 +1211,8 @@
     btn.addEventListener('click', () => {
       menuShell.querySelectorAll('[data-env]').forEach(b => b.classList.remove('on'));
       btn.classList.add('on');
-      const m = { dusk: [0, 0], day: [1, 0], night: [2, 0.05], storm: [2, 0.95] }[btn.dataset.env] || [0, 0];
-      try { window.HD_WEATHER?.(m[0], m[1]); } catch (_) {}
+      const m = { dusk: [0, 0, 0], day: [1, 0, 0], rain: [1, 0.14, 0.88], night: [2, 0.05, 0.12], storm: [2, 0.95, 1] }[btn.dataset.env] || [0, 0, 0];
+      try { window.HD_WEATHER?.(m[0], m[1]); if (typeof fog !== 'undefined' && fog.uniforms?.wet) fog.uniforms.wet.value = m[2]; } catch (_) {}
     });
   });
 
