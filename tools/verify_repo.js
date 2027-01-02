@@ -174,5 +174,20 @@ check('LF .gitattributes, HD_I18N and HD_URL_STATE', () => {
   }
 });
 
+// 11. Verify runtime hook contracts (HD_WEATHER function, K.shift key, HD_PERF frame-time metrics)
+check('runtime hook contracts (HD_WEATHER, K.shift, HD_PERF)', () => {
+  const hud = fs.readFileSync(path.join(root, 'js', '13-dynamic-hud.js'), 'utf8');
+  const fx = fs.readFileSync(path.join(root, 'js', '12-glsl-fx.js'), 'utf8');
+  if (hud.includes('HD_WEATHER.setTime') || !hud.includes("typeof window.HD_WEATHER === 'function'")) {
+    throw new Error('Garage CONDITIONS strip must call window.HD_WEATHER(tod, rain, lock) as a function');
+  }
+  if (hud.includes('K.Shift') || !hud.includes('K.shift')) {
+    throw new Error('Boost detection in HUD must use lowercase K.shift');
+  }
+  for (const token of ['avgFrameMs', 'worstFrameMs']) {
+    if (!fx.includes(token)) throw new Error(`HD_PERF missing ${token}`);
+  }
+});
+
 console.log(`\nSummary: ${fail ? fail + ' FAILED' : 'ALL CHECKS PASSED'}`);
 process.exit(fail ? 1 : 0);

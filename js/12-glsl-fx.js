@@ -143,8 +143,8 @@
   addEventListener('resize', resizeFx);
 
   // ---- 4. Live Renderer Perf Telemetry (context loss handled in 01-core.js) ----
-  const perfStats = { fps: 0, frameTimeMs: 0, drawCalls: 0, triangles: 0, geometries: 0, textures: 0, pixelRatio: 1 };
-  let perfFrames = 0, perfT0 = performance.now();
+  const perfStats = { fps: 0, frameTimeMs: 0, avgFrameMs: 0, worstFrameMs: 0, drawCalls: 0, triangles: 0, geometries: 0, textures: 0, pixelRatio: 1 };
+  let perfFrames = 0, perfT0 = performance.now(), perfSumMs = 0, perfMaxMs = 0;
   window.HD_PERF = perfStats;
 
   // ---- 5. Per-Frame Update Hook ----
@@ -153,13 +153,20 @@
   window.extras = function () {
     if (typeof prevExtras === 'function') prevExtras();
     const now = performance.now();
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+    const rawDtMs = now - lastT;
+    const dt = Math.min(0.05, Math.max(0.001, rawDtMs / 1000));
     lastT = now;
 
     perfFrames++;
+    if (rawDtMs > 0 && rawDtMs < 1000) {
+      perfSumMs += rawDtMs;
+      if (rawDtMs > perfMaxMs) perfMaxMs = rawDtMs;
+    }
     if (now - perfT0 >= 1000) {
       perfStats.fps = Math.round(perfFrames * 1000 / (now - perfT0));
       perfStats.frameTimeMs = +(1000 / Math.max(1, perfStats.fps)).toFixed(1);
+      perfStats.avgFrameMs = +(perfSumMs / Math.max(1, perfFrames)).toFixed(1);
+      perfStats.worstFrameMs = +perfMaxMs.toFixed(1);
       if (typeof R !== 'undefined' && R.info) {
         perfStats.drawCalls = R.info.render.calls;
         perfStats.triangles = R.info.render.triangles;
@@ -168,6 +175,8 @@
         perfStats.pixelRatio = R.getPixelRatio();
       }
       perfFrames = 0;
+      perfSumMs = 0;
+      perfMaxMs = 0;
       perfT0 = now;
     }
 

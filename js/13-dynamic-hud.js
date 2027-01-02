@@ -155,11 +155,11 @@
         x.setAttribute('aria-pressed', String(on));
       });
       try {
-        if (window.HD_WEATHER) {
-          if (mode === 'storm') { window.HD_WEATHER.setTime?.(0); window.HD_WEATHER.setRain?.(1); window.HD_WEATHER.setWet?.(1); }
-          else if (mode === 'day') { window.HD_WEATHER.setTime?.(1); window.HD_WEATHER.setRain?.(0); window.HD_WEATHER.setWet?.(0); }
-          else if (mode === 'night') { window.HD_WEATHER.setTime?.(2); window.HD_WEATHER.setRain?.(0); window.HD_WEATHER.setWet?.(0); }
-          else { window.HD_WEATHER.setTime?.(0); window.HD_WEATHER.setRain?.(0); window.HD_WEATHER.setWet?.(0); }
+        if (typeof window.HD_WEATHER === 'function') {
+          if (mode === 'storm') window.HD_WEATHER(0, 1, false);
+          else if (mode === 'day') window.HD_WEATHER(1, 0, false);
+          else if (mode === 'night') window.HD_WEATHER(2, 0, false);
+          else window.HD_WEATHER(0, 0, false);
         }
       } catch (_) {}
     });
@@ -317,7 +317,7 @@
     }
 
     // Subtle speed-sense vignette (high speed / nitro boost)
-    const boostOn = typeof K !== 'undefined' && !!K.Shift && kmh > 100;
+    const boostOn = typeof K !== 'undefined' && !!K.shift && !!K.w && kmh > 100;
     const spdTier = inOverlay ? 0 : boostOn ? 2 : kmh > 180 ? 1 : 0;
     if (spdTier !== _last.spdTier) {
       _last.spdTier = spdTier;
