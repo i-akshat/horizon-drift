@@ -31,3 +31,10 @@ The core art direction is an industrial mountain proving ground: black-blue asph
 ## Research log convention
 
 For every adopted idea, record URL, capture date, page/section, observation, original project adaptation, relevant component, license status, and a screenshot or local capture if permitted. For reference galleries, record no source assets unless individually licensed. A visual reference never validates functionality or performance.
+
+## Live browser game reference studies (2027-01-02)
+
+| URL | Date | Observation (Observed vs Documented) | Adopted into Horizon Drift | Explicitly Rejected | License status |
+|---|---|---|---|---|---|
+| `https://valefreedrive.org/` | 2027-01-02 | Observed HTTP 200 light portal wrapping a cross-origin iframe (iframe interaction blocked by sandbox). Observed cohesive overcast "Forest After Rain" cedar palette, dark translucent corner HUD pills, and documented `Render scale` / `Road reflections` GPU toggles. | Added live `RENDER SCALE` (`60%–100%`) and `ROAD REFLECTIONS` controls inside Settings (`js/11-story-cinematics.js`, `js/10-cinematic-detail.js`) while keeping single-origin bundled hosting. | Portal wrapper, cross-origin iframe focus friction, and mandatory walk-to-car + ignition (`F`→`E`) entry friction. | Reference-only (no assets/code copied) |
+| `https://highvalegame.org/` | 2027-01-02 | Observed HTTP 200 dark portal whose embedded game crashed on load due to a cross-origin ES module MIME error (`supra.meshopt.js`). Documented Near-Miss Nitro refills (`+18%`), 90s Canyon Rush, and 6-climate switcher. | Added high-speed `NEAR MISS · +18% NITRO` rival pass reward with per-rival cooldown (`js/05-driving-race.js`) and Hindi toast translation (`js/16-i18n-runtime.js`). | Cross-origin unbundled ES module CDN imports, ad/widget-heavy portal clutter, dark-scrimmed hero thumbnail, and rebinding `P` away from Pause. | Reference-only (no assets/code copied) |

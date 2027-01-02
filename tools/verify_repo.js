@@ -213,6 +213,11 @@ check('visual QA and truthful perf guards', () => {
   if (car.includes('vW.y<.9')) throw new Error('Old wavy side-skirt emissive shader must stay removed');
   const ts = fs.readFileSync(path.join(root, 'js', '15-trackside.js'), 'utf8');
   if (!ts.includes('lampConeMat') || !ts.includes('emissiveMap:chevTex')) throw new Error('Trackside missing streetlight cones or illuminated apex chevrons');
+  const gar = fs.readFileSync(path.join(root, 'js', '07-garage.js'), 'utf8');
+  if (!car.includes('HD_MIRROR_PAINT') || !gar.includes('HD_MIRROR_PAINT')) throw new Error('Wing mirror material must stay synced with active car paint');
+  if (detail.includes('setHSL((h%360)/360')) throw new Error('Random rainbow HSL side-skirt/hub color bug returned');
+  if (!drv.includes('NEAR MISS · +18% NITRO')) throw new Error('Near-miss Nitro reward missing');
+  if (!menu.includes('hd-s-scale') || !menu.includes('hd-s-refl')) throw new Error('Settings missing Render Scale or Road Reflections controls');
 });
 
 console.log(`\nSummary: ${fail ? fail + ' FAILED' : 'ALL CHECKS PASSED'}`);

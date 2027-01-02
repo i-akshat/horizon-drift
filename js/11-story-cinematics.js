@@ -919,11 +919,15 @@
     const curVol = parseFloat(localStorage.getItem('hd-vol') || '0.82');
     const curShk = o.shake ?? 1;
     const curMus = o.musicVol ?? 1;
+    const curScale = o.renderScale ?? 1;
+    const curRefl = o.reflections !== false;
     card.innerHTML = `
       <div class="hd-modal-head"><h2>SETTINGS</h2><small>LIVE ENGINE &amp; AUDIO</small></div>
       <div class="hd-modal-row"><span>MASTER AUDIO LEVEL</span><div class="hd-ctl"><input id="hd-s-vol" type="range" min="0" max="1" step="0.01" value="${curVol}"><em id="hd-v-vol">${Math.round(curVol * 100)}%</em></div></div>
       <div class="hd-modal-row"><span>MUSIC VOLUME</span><div class="hd-ctl"><input id="hd-s-mus" type="range" min="0" max="1" step="0.01" value="${curMus}"><em id="hd-v-mus">${Math.round(curMus * 100)}%</em></div></div>
       <div class="hd-modal-row"><span>RENDER QUALITY TIER</span><select id="hd-s-q"><option value="high" ${curQ==='high'?'selected':''}>HIGH (4K SHADOWS &amp; GI)</option><option value="medium" ${curQ==='medium'?'selected':''}>MEDIUM (BALANCED)</option><option value="low" ${curQ==='low'?'selected':''}>LOW (MAX FPS)</option></select></div>
+      <div class="hd-modal-row"><span>RENDER SCALE</span><div class="hd-ctl"><input id="hd-s-scale" type="range" min="0.6" max="1" step="0.05" value="${curScale}"><em id="hd-v-scale">${Math.round(curScale * 100)}%</em></div></div>
+      <div class="hd-modal-row"><span>ROAD REFLECTIONS</span><input id="hd-s-refl" type="checkbox" ${curRefl?'checked':''}></div>
       <div class="hd-modal-row"><span>CAMERA SHAKE</span><div class="hd-ctl"><input id="hd-s-shk" type="range" min="0" max="1.5" step="0.1" value="${curShk}"><em id="hd-v-shk">${Math.round(curShk * 100)}%</em></div></div>
       <div class="hd-modal-row"><span>REDUCED MOTION</span><input id="hd-s-red" type="checkbox" ${curRed?'checked':''}></div>
       <div class="hd-modal-actions">
@@ -944,6 +948,12 @@
       window.HD_CINEDETAIL?.setMusicVol(v);
     });
     $('hd-s-q')?.addEventListener('change', e => window.HD_CINEDETAIL?.applyQuality(e.target.value));
+    $('hd-s-scale')?.addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      if ($('hd-v-scale')) $('hd-v-scale').textContent = Math.round(v * 100) + '%';
+      window.HD_CINEDETAIL?.setRenderScale?.(v);
+    });
+    $('hd-s-refl')?.addEventListener('change', e => window.HD_CINEDETAIL?.setReflections?.(e.target.checked));
     $('hd-s-shk')?.addEventListener('input', e => {
       const v = parseFloat(e.target.value);
       if ($('hd-v-shk')) $('hd-v-shk').textContent = Math.round(v * 100) + '%';
@@ -954,6 +964,8 @@
       if (window.HD_AUDIO?.setVolume) window.HD_AUDIO.setVolume(0.82);
       else localStorage.setItem('hd-vol', '0.82');
       window.HD_CINEDETAIL?.applyQuality('high');
+      window.HD_CINEDETAIL?.setRenderScale?.(1);
+      window.HD_CINEDETAIL?.setReflections?.(true);
       window.HD_CINEDETAIL?.setShake(1);
       window.HD_CINEDETAIL?.setMusicVol(1);
       window.HD_CINEDETAIL?.setReduced(false);

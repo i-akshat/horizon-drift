@@ -190,7 +190,7 @@ extras=function(){
    const sc=1.6+ph*5.5;s.scale.set(sc,sc,1);s.material.opacity=.18*Math.sin(ph*Math.PI)}}
 };
 /* ---------- authoritative graphics & motion options (UI owned by 11-story-cinematics.js) ---------- */
-const DEFAULT_OPT={musicVol:1,quality:'high',shake:1,reduced:false};
+const DEFAULT_OPT={musicVol:1,quality:'high',shake:1,reduced:false,renderScale:1,reflections:true};
 let opt={...DEFAULT_OPT};
 try{const raw=JSON.parse(localStorage.getItem('hd-menu-settings')||'null');if(raw)opt={...DEFAULT_OPT,...raw}}catch(_){}
 {const storedReduced=localStorage.getItem('hd-reduced');if(storedReduced==='1'||(storedReduced===null&&reduced))opt.reduced=true;}
@@ -199,9 +199,9 @@ function saveOpt(){try{localStorage.setItem('hd-menu-settings',JSON.stringify(op
 let musicVolFactor=opt.musicVol==null?1:opt.musicVol;
 function applyOpt(){
  try{musicVolFactor=opt.musicVol}catch(_){}
- try{const pr=opt.quality=='high'?Math.min(devicePixelRatio,1.75):opt.quality=='medium'?1.25:.8;window.HD_PR_CAP=pr;R.setPixelRatio(pr);size()}catch(_){}
+ try{const rs=clamp(Number(opt.renderScale)||1,.6,1);const basePr=opt.quality=='high'?Math.min(devicePixelRatio,1.75):opt.quality=='medium'?1.25:.8;const pr=Math.max(.5,basePr*rs);window.HD_PR_CAP=pr;R.setPixelRatio(pr);size()}catch(_){}
  try{const sz=opt.quality=='high'?4096:opt.quality=='medium'?2048:1024;if(sun.shadow.mapSize.x!=sz){sun.shadow.mapSize.set(sz,sz);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}catch(_){}
- try{fog.uniforms.hq.value=opt.quality=='low'?0:1}catch(_){}
+ try{fog.uniforms.hq.value=(opt.quality=='low'||opt.reflections===false)?0:1}catch(_){}
  optReduced=!!opt.reduced;window.HD_SHAKE=opt.reduced?0:opt.shake??1;
  document.body.classList.toggle('hd-reduced-motion',optReduced);
 }
@@ -222,8 +222,8 @@ function enforceSingleBody(){
   bodies.forEach(o=>{if(o!==keep)o.visible=false});
  }catch(_){}
 }
-const accentMat=new T.MeshStandardMaterial({color:0xd71920,metalness:.65,roughness:.32});
-try{for(const sx of[-1,1]){const strip=new T.Mesh(new T.BoxGeometry(.05,.11,2.7),accentMat);strip.position.set(sx*1.14,.34,-.1);body.add(strip)}}catch(_){}
+const accentMat=new T.MeshStandardMaterial({color:0x1a2029,metalness:.72,roughness:.34});
+try{for(const sx of[-1,1]){const strip=new T.Mesh(new T.BoxGeometry(.032,.068,2.15),accentMat);strip.position.set(sx*1.01,.31,-.08);body.add(strip)}}catch(_){}
 const hubMats=[];
 try{const wheelList=(window.HD_CAR_SHAPE&&window.HD_CAR_SHAPE.wheels)||(typeof wheels!='undefined'?wheels:[]);
  for(const w of wheelList){const grp=w.w||w;grp.traverse(o=>{if(o.isMesh&&o.geometry.type=='CylinderGeometry'&&o.geometry.parameters&&o.geometry.parameters.radiusTop<.13){
@@ -237,14 +237,17 @@ function redrawRoundel(num){
   g.lineWidth=10;g.strokeStyle='#14181d';g.stroke();g.fillStyle='#14181d';g.font='italic 800 118px sans-serif';g.textAlign='center';g.fillText(num,128,168);
   tex.needsUpdate=true}})}catch(_){}
 }
+const _hubTint=new T.Color(0x262d38);
 function applyCarIdentity(c){
  if(!c)return;
  try{
   let h=0;const nm=(c.name||'CAR')+'';for(const ch of nm)h=(h*31+ch.charCodeAt(0))>>>0;
-  const col=new T.Color().setHSL((h%360)/360,.55,.42);
-  accentMat.color.copy(col);
-  hubMats.forEach(m=>{m.color.copy(col).lerp(new T.Color(0xffffff),.25)});
-  body.position.y=((h%100)/100-.4)*.07;
+  // Tucked dark brushed carbon skirt + anodized gunmetal wheel hub subtly harmonized with the real car paint
+  accentMat.color.setHex(0x1a2029);
+  if(typeof paint!=='undefined'&&paint.color)_hubTint.setHex(0x262d38).lerp(paint.color,.22);
+  else _hubTint.setHex(0x3a4350);
+  hubMats.forEach(m=>{m.color.copy(_hubTint)});
+  body.position.y=0;
   let num=null;try{const bs=[...document.querySelectorAll('#garage .list button')];const bi=bs.findIndex(b=>b.classList.contains('on'));if(bi>=0)num=String(bi+1).padStart(2,'0')}catch(_){}
   redrawRoundel(num||String(h%46+1).padStart(2,'0'));
  }catch(_){}
@@ -258,5 +261,5 @@ try{const ge=document.getElementById('garage');
 }catch(_){}
 enforceSingleBody();
 if(window.CAR)applyCarIdentity(window.CAR);
-window.HD_CINEDETAIL={get opt(){return opt},setOpt,resetOpt,applyOpt,get music(){return music},setMusicVol(v){setOpt({musicVol:clamp(Number(v)||0,0,1)})},applyQuality(q){setOpt({quality:['high','medium','low'].includes(q)?q:'high'})},setShake(v){setOpt({shake:clamp(Number(v)||0,0,1.5)})},setReduced(on){setOpt({reduced:!!on})}};
+window.HD_CINEDETAIL={get opt(){return opt},setOpt,resetOpt,applyOpt,get music(){return music},setMusicVol(v){setOpt({musicVol:clamp(Number(v)||0,0,1)})},applyQuality(q){setOpt({quality:['high','medium','low'].includes(q)?q:'high'})},setShake(v){setOpt({shake:clamp(Number(v)||0,0,1.5)})},setReduced(on){setOpt({reduced:!!on})},setRenderScale(v){setOpt({renderScale:clamp(Number(v)||1,.6,1)})},setReflections(on){setOpt({reflections:!!on})}};
 })();

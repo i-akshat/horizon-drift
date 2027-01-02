@@ -59,7 +59,7 @@ function savePaints(){try{localStorage.setItem(PAINT_KEY,JSON.stringify(paintByC
 function factoryPaintHex(c){return '#'+(Number(c.paint)>>>0).toString(16).padStart(6,'0')}
 function normalizePaint(hex){if(window.HD_STORAGE?.normalizePaintHex)return window.HD_STORAGE.normalizePaintHex(hex);return typeof hex==='string'&&/^#[0-9a-f]{6}$/i.test(hex.trim())?hex.trim().toLowerCase():null}
 function customPaint(i){return paintByCar[i]||null}
-function applyCarPaint(c,i){const hex=customPaint(i)||factoryPaintHex(c);paint.color.set(hex).convertSRGBToLinear();paint.needsUpdate=true;return hex}
+function applyCarPaint(c,i){const hex=customPaint(i)||factoryPaintHex(c);paint.color.set(hex).convertSRGBToLinear();paint.needsUpdate=true;if(window.HD_MIRROR_PAINT){window.HD_MIRROR_PAINT.color.copy(paint.color);window.HD_MIRROR_PAINT.needsUpdate=true}return hex}
 function carEventDetail(i){const c=cars[i];const custom=customPaint(i);return custom?{...c,paint:parseInt(custom.slice(1),16)}:c}
 window.HD_GARAGE_PAINT={
   getCurrent(){return customPaint(cur)},

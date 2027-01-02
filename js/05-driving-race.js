@@ -126,7 +126,8 @@ const playerTraffic=rivalTraffic[trafficIndex];playerTraffic.gap=mine-c.i;player
 const targetLane=window.HD_SIM.rivalLaneOffset(c.profile,c.i,c.profile.laneBias*3,c.v,rivalTraffic);c.off+=(targetLane-c.off)*Math.min(1,dt*2.4)}
 c.kv.addScaledVector(c.k,-5*dt).multiplyScalar(Math.exp(-3*dt));c.k.addScaledVector(c.kv,dt);const j=((c.i%600)+600)%600,n=j|0,a=pts[n],b=pts[n+1];_rP.lerpVectors(a,b,j-n);_rD.subVectors(b,a).normalize();_rS.set(_rD.z,0,-_rD.x);_rP.addScaledVector(_rS,c.off).add(c.k);
 c.g.position.copy(_rP);c.g.lookAt(_rT.copy(_rP).add(_rD));if(c.i>mine)place++;
-c.dir.copy(_rD)}
+c.dir.copy(_rD);
+if(go_&&!done&&!paused){if(c.nmCd>0)c.nmCd-=dt;else if(playerSpeed>=18){const ndx=pos.x-_rP.x,ndz=pos.z-_rP.z,nd=Math.hypot(ndx,ndz);if(nd>2.25&&nd<4.5){c.nmCd=4;nitro=Math.min(1,nitro+.18);beep(880,.09,'sine',.055);camToast('NEAR MISS · +18% NITRO')}}}}
 if(!solo)for(const a of rivals)for(const b of rivals)if(a!==b){_rD2.subVectors(a.g.position,b.g.position);const l=_rD2.length();if(l<3.4&&l>0)a.kv.addScaledVector(_rD2,(3.4-l)/l*12*dt)}
 const sv=vel.x*Math.sin(yaw)+vel.z*Math.cos(yaw),cl=T.MathUtils.clamp,h=Math.max(dt,.001);
 pv+=((cl(-(sv-pS)/h*.0018,-.05,.05)-pit)*70-pv*9)*dt;pit=cl(pit+pv*dt,-.08,.08);rv+=((cl((yaw-pY)/h*sv*.0016,-.07,.07)-rol)*60-rv*8)*dt;rol=cl(rol+rv*dt,-.09,.09);pS=sv;pY=yaw;body.rotation.set(pit,0,rol);
@@ -164,7 +165,7 @@ if(vn<0){const J=-vn*.65;vel.x+=nx*J;vel.z+=nz*J;c.v-=J*(nx*c.dir.x+nz*c.dir.z);
 for(const[x,z,rad]of solids){const dx=pos.x+fw.x*k-x,dz=pos.z+fw.z*k-z,m=rad+1;if(Math.abs(dx)<m&&Math.abs(dz)<m){const d=Math.hypot(dx,dz);if(d<m&&d>0)hit(dx/d,dz/d,m-d)}}
 for(const[x,z]of blocks){const dx=pos.x+fw.x*k-x,dz=pos.z+fw.z*k-z,ox=7.5-Math.abs(dx),oz=7.5-Math.abs(dz);if(ox>0&&oz>0)ox<oz?hit(Math.sign(dx),0,ox):hit(0,Math.sign(dz),oz)}}}}
 const msg=document.body.appendChild(document.createElement('div'));msg.id='hd-game-message';msg.style.cssText='position:fixed;top:24%;width:100%;text-align:center;font:italic 800 84px "Saira Condensed",sans-serif;text-shadow:0 3px 14px #000;pointer-events:none;white-space:pre-line';
-function restart(){pos.copy(pts[10]);reset();drift=0;resetBrakes(false);resetDriftCombo();mine=lastK=nearest();begin=mine;pS=0;pY=yaw;pit=pv=rol=rv=0;body.rotation.set(0,0,0);rivals.forEach((c,i)=>{c.i=16+i*3.5;c.v=0;c.k.set(0,0,0);c.kv.set(0,0,0)});count=3.99;shown=0;storyStage=-1;locked=true;nitro=1;oy=op=0}
+function restart(){pos.copy(pts[10]);reset();drift=0;resetBrakes(false);resetDriftCombo();mine=lastK=nearest();begin=mine;pS=0;pY=yaw;pit=pv=rol=rv=0;body.rotation.set(0,0,0);rivals.forEach((c,i)=>{c.i=16+i*3.5;c.v=0;c.nmCd=0;c.k.set(0,0,0);c.kv.set(0,0,0)});count=3.99;shown=0;storyStage=-1;locked=true;nitro=1;oy=op=0}
 const cv=R.domElement;cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointerup=cv.onpointercancel=()=>{drag=null;dragT=performance.now()};
 cv.onpointermove=e=>{if(!drag)return;oy-=(e.clientX-drag[0])*.006;op=T.MathUtils.clamp(op+(e.clientY-drag[1])*.004,-.2,1.1);drag=[e.clientX,e.clientY]};
 addEventListener('wheel',e=>{zoom=T.MathUtils.clamp(zoom+e.deltaY*.001,.6,2.5)});
