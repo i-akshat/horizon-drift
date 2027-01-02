@@ -196,6 +196,7 @@ check('visual QA and truthful perf guards', () => {
   const detail = fs.readFileSync(path.join(root, 'js', '10-cinematic-detail.js'), 'utf8');
   const fx = fs.readFileSync(path.join(root, 'js', '12-glsl-fx.js'), 'utf8');
   const menu = fs.readFileSync(path.join(root, 'js', '11-story-cinematics.js'), 'utf8');
+  const drv = fs.readFileSync(path.join(root, 'js', '05-driving-race.js'), 'utf8');
   if (!detail.includes('Math.atan2(d.x,d.z)+Math.PI')) throw new Error('Brake boards must face approaching driver');
   if (!detail.includes("music.preload='none'")) throw new Error('Music element must not eagerly preload 7MB before user enable');
   if (!fx.includes('spDotTex') || !fx.includes('__HD_SCENE_CALLS')) throw new Error('FX missing radial sprite texture or real draw-call snapshot');
@@ -205,6 +206,7 @@ check('visual QA and truthful perf guards', () => {
   const style = fs.readFileSync(path.join(root, 'css', 'style.css'), 'utf8');
   if (style.includes('.list button>i{max-width:64px')) throw new Error('Garage class badge max-width must allow ROAD COUPE without truncation');
   if (menu.includes('10 MISSIONS · 5 SECTORS →')) throw new Error('Story card subtitle must not duplicate the trailing arrow');
+  if (!drv.includes('_lastLapHtml') || !drv.includes('_lastSubHtml')) throw new Error('HUD #lap and #sub DOM writes must be dirty-checked');
 });
 
 console.log(`\nSummary: ${fail ? fail + ' FAILED' : 'ALL CHECKS PASSED'}`);

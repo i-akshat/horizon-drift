@@ -67,6 +67,7 @@ function ShowcaseControls() {
   const { camera, gl } = useThree();
   const drag = useRef<{ x: number; y: number } | null>(null);
   const orbit = useRef({ azimuth: 0.72, polar: 1.12, distance: 7.2 });
+  const targetRef = useRef(new THREE.Vector3());
   useEffect(() => {
     const canvas = gl.domElement;
     const onDown = (event: PointerEvent) => {
@@ -102,7 +103,7 @@ function ShowcaseControls() {
   }, [gl]);
   useFrame((_, delta) => {
     const { azimuth, polar, distance } = orbit.current;
-    const target = new THREE.Vector3(
+    const target = targetRef.current.set(
       distance * Math.sin(polar) * Math.sin(azimuth),
       distance * Math.cos(polar) + 0.8,
       distance * Math.sin(polar) * Math.cos(azimuth)
