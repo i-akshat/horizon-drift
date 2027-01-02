@@ -119,11 +119,13 @@ for(let i=0;i<9000;i++){const k=hash(i,101)*600|0,off=(hash(i,102)<.5?-1:1)*(10.
 if(p.y<1||p.y>24||Math.abs(Math.hypot(p.x,p.z)-rr(Math.atan2(p.z,p.x)))<10||Math.max(Math.abs(p.x-TX),Math.abs(p.z-TZ))<84)continue;const w=.3+hash(i,106)*.8,q=qy(i);
 if(i%6==0&&bush.count<1600)add(bush,p,q,w,w*.7,w,hsl(.22+hash(i,107)*.12,.55,.14));else if(i%7==0&&peb.count<1500)add(peb,p,q,w*.35,w*.2,w*.3);
 else for(let j=0;j<3&&flo.count<5000;j++){const f=p.clone().add(new V(hash(i,j+110)*2-1,0,hash(i,j+120)*2-1));f.y=height(f.x,f.z)+.3;add(flo,f,q,1,.7,1,hsl([0,.13,.8,.6][i%4],.9,.6))}}
-// two layers of snow-capped mountains
-[[640,95,.0],[780,160,7]].forEach(([R0,H,o])=>{const p=[],c=[],ix=[],N=360,L=5;for(let i=0;i<=N;i++){const an=i/N*6.2832,x=Math.cos(an),z=Math.sin(an),h=H*(.25+fbm(x*7+o+9,z*7+9)**2*1.5);
-for(let j=0;j<L;j++){const f=j/(L-1),y=-10+h*f+(j&&j<L-1?(noise(i*.4,j*3+o)-.5)*18:0),r=R0+f*80+(noise(i*.2+o,j*5)-.5)*30;p.push(x*r,y,z*r);const snow=sm(y+noise(i*.7,j)*25,H*.55,H*.75);c.push(mix(.04,.75,snow),mix(.07,.8,snow),mix(.06,.9,snow));
+// two layers of Deccan Ridge / Western Ghats volcanic basalt escarpments
+[[640,95,.0],[780,155,7]].forEach(([R0,H,o],li)=>{const p=[],c=[],ix=[],N=360,L=6;for(let i=0;i<=N;i++){const an=i/N*6.2832,x=Math.cos(an),z=Math.sin(an),h=H*(.28+fbm(x*7+o+9,z*7+9)**1.8*1.35);
+for(let j=0;j<L;j++){const f=j/(L-1),y=-10+h*f+(j&&j<L-1?(noise(i*.4,j*3+o)-.5)*14:0),r=R0+f*85+(noise(i*.2+o,j*5)-.5)*28;p.push(x*r,y,z*r);
+const strata=.78+.22*Math.sin(y*.16+noise(i*.5,j)*2.2),rock=sm(f,.32,.86),mist=li*.12;
+c.push(mix(.08,.16,rock)*strata+mist*.08,mix(.12,.15,rock)*strata+mist*.09,mix(.08,.18,rock)*strata+mist*.14);
 if(i<N&&j<L-1){const k=i*L+j;ix.push(k,k+L,k+1,k+1,k+L,k+L+1)}}}
-const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1,side:2}));m.frustumCulled=false;scene.add(m)});
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,flatShading:false,roughness:.96,metalness:.02,side:2}));m.frustumCulled=false;scene.add(m)});
 // hot-air balloons, birds, windmills, sailboats
 const balloons=[0,1,2,3,4,5].map(i=>{const g=new T.Group(),e=new T.Mesh(new T.SphereGeometry(6,24,16),std(hsl(i/6,.8,.5).getHex(),.1,.6));e.scale.y=1.2;const b=new T.Mesh(box(2,1.5,2),std(0x6b4420,0,1));b.position.y=-10;g.add(e,b);g.userData={a:i*1.05,r:120+i*40,y:55+hash(i,130)*40};scene.add(g);return g});
 const wg=new T.BufferGeometry();wg.setAttribute('position',new T.Float32BufferAttribute([0,0,.3,-1.3,.5,-.2,0,0,-.3,0,0,.3,0,0,-.3,1.3,.5,-.2],3));wg.computeVertexNormals();
@@ -339,7 +341,7 @@ return()=>{
  // per-wheel spring suspension (XPBD-lite) + aero squat + Ackermann + differential
  let fSum=0,rSum=0,lSum=0,rSumW=0;
  wheels.forEach((w,i)=>{const L=wheelLocal6[i];tmp6.copy(pos).addScaledVector(fwd6,L.z).addScaledVector(rgt6,L.x);
-  const gy=height(tmp6.x,tmp6.z),target=CL(gy-pos.y-.12,-.3,.35);
+  const gy=height(tmp6.x,tmp6.z),target=CL(gy+.12-pos.y,-.1,.32);
   const acc=(target-suspD[i])*110-suspVel[i]*13;suspVel[i]+=acc*dt;suspD[i]=CL(suspD[i]+suspVel[i]*dt,-.35,.42);
   w.h.position.y=.45+suspD[i]*.55;if(L.z>0)fSum+=suspD[i];else rSum+=suspD[i];if(L.x<0)lSum+=suspD[i];else rSumW+=suspD[i];
   if(w.front)w.h.rotation.y*= (L.x<0?1+Math.abs(steer)*.3:1-Math.abs(steer)*.3);

@@ -7,12 +7,11 @@ const flakeN=dtex((x,y)=>[128+(hash(x,y)-.5)*90,128+(hash(y,x+7)-.5)*90,245]),fl
 const weave=(x,y)=>((x>>3)+(y>>3))%4<2,carbon=new T.MeshStandardMaterial({metalness:.5,roughness:1,map:dtex((x,y)=>gray(weave(x,y)?34:16),3,3),
 roughnessMap:dtex((x,y)=>gray(weave(x,y)?60:120),3,3),normalMap:dtex((x,y)=>weave(x,y)?[128+((x&7)-3.5)*18,128,235]:[128,128+((y&7)-3.5)*18,235],3,3)});
 carbon.map.encoding=T.sRGBEncoding;
-const paint=patch(new T.MeshPhysicalMaterial({color:new T.Color(0x00889a).convertSRGBToLinear(),metalness:.82,roughness:1,roughnessMap:flakeR,normalMap:flakeN,normalScale:new T.Vector2(.09,.09),clearcoat:1,clearcoatRoughness:.035,vertexColors:true}),
-`float rv=fract(vUv.y/6.),sf=min(rv,1.-rv);diffuseColor.rgb*=.9+.2*fract(sin(dot(floor(vUv*760.),vec2(12.9,78.2)))*43758.5);
-if(sf>.152&&sf<.166)diffuseColor.rgb=vec3(.98,.32,.06);
-if(sf>.34)diffuseColor.rgb=vec3(.016,.019,.024)+.01*mod(floor(vUv.x*32.)+floor(vUv.y*32.),2.);
-float fr=pow(1.-abs(dot(normalize(normal),E)),3.2);
-totalEmissiveRadiance+=(sunC*.38+vec3(.12,.22,.42))*fr*.48;`);
+const paint=patch(new T.MeshPhysicalMaterial({color:new T.Color(0x00889a).convertSRGBToLinear(),metalness:.84,roughness:1,roughnessMap:flakeR,normalMap:flakeN,normalScale:new T.Vector2(.09,.09),clearcoat:1,clearcoatRoughness:.035,vertexColors:true}),
+`float rv=fract(vUv.y/6.),sf=min(rv,1.-rv);diffuseColor.rgb*=.92+.16*fract(sin(dot(floor(vUv*760.),vec2(12.9,78.2)))*43758.5);
+if(sf>.34)diffuseColor.rgb=vec3(.018,.021,.026)+.008*mod(floor(vUv.x*32.)+floor(vUv.y*32.),2.);
+float fr=pow(1.-abs(dot(normalize(normal),E)),3.4);
+totalEmissiveRadiance+=(sunC*.26+vec3(.09,.17,.34))*fr*.36;`);
 const std=(color,metalness,roughness,x={})=>new T.MeshStandardMaterial({color,metalness,roughness,...x});
 const dark=std(0x030405,.4,.5),chrome=std(0xbfc6cc,1,.18,{roughnessMap:flakeR}),orange=std(0xff5a00,.3,.4),
 glass=new T.MeshPhysicalMaterial({color:0x061018,metalness:.3,roughness:.03,transparent:true,opacity:.3,clearcoat:1,side:2});

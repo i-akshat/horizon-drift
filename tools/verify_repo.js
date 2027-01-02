@@ -203,6 +203,7 @@ check('visual QA and truthful perf guards', () => {
   if (!garage.includes('__HD_SCENE_CALLS')) throw new Error('Main loop must snapshot scene draw calls before post-processing');
   if (!world.includes('-.62') || !world.includes('.0062')) throw new Error('Gantry banner clearance or dusk fogK tuning missing');
   if (world.includes('[16,0,9.3]')) throw new Error('Duplicate reversed cloth banner above start gantry must stay removed');
+  if (world.includes('snow-capped') || world.includes('gy-pos.y-.12')) throw new Error('Snow-cap peaks or -0.12 wheel-sink suspension bug returned');
   const style = fs.readFileSync(path.join(root, 'css', 'style.css'), 'utf8');
   if (style.includes('.list button>i{max-width:64px')) throw new Error('Garage class badge max-width must allow ROAD COUPE without truncation');
   if (menu.includes('10 MISSIONS · 5 SECTORS →')) throw new Error('Story card subtitle must not duplicate the trailing arrow');
