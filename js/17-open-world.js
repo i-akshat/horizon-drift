@@ -73,7 +73,8 @@
   `;
   document.body.appendChild(owHud);
 
-  const owPrompt = document.createElement('div');
+  const owPrompt = document.createElement('button');
+  owPrompt.type = 'button';
   owPrompt.id = 'hd-ow-prompt';
   owPrompt.className = 'hd-ow-prompt';
   owPrompt.hidden = true;
@@ -266,11 +267,18 @@
     if (e.target.closest('#hd-wm-close') || e.target === mapModal) closeWorldMap();
   });
 
+  function setDriverVisible(vis) {
+    const meshes = window.HD_DRIVER_MESHES;
+    if (!Array.isArray(meshes)) return;
+    for (let i = 0; i < meshes.length; i++) meshes[i].visible = vis;
+  }
+
   function exitOnFoot(silent = false) {
     if (!onFoot) return;
     onFoot = false;
     window.HD_ON_FOOT = false;
     walker.visible = false;
+    setDriverVisible(true);
     if (engineOn) window.HD_AUDIO?.pause(false);
     if (!silent) camToast('BACK IN VEHICLE');
   }
@@ -293,13 +301,14 @@
     walker.position.copy(walkerPos);
     walker.rotation.y = walkerYaw;
     walker.visible = true;
+    setDriverVisible(false);
     onFoot = true;
     window.HD_ON_FOOT = true;
     window.HD_AUDIO?.pause(true);
     save.exits++;
     saveDirty = true;
-    checkWorldProgress();
-    camToast('ON FOOT · E TO ENTER');
+    const hadToast = checkWorldProgress();
+    if (!hadToast) camToast('ON FOOT · E TO ENTER');
   }
 
   function toggleIgnition() {
@@ -312,13 +321,14 @@
   }
 
   function checkWorldProgress() {
+    let notified = false;
     const px = onFoot ? walkerPos.x : pos.x;
     const pz = onFoot ? walkerPos.z : pos.z;
     const newlyFound = WD.checkProximity(px, pz, landmarkWorld, save.discovered);
     for (const id of newlyFound) {
       save.discovered.push(id);
       const lm = landmarkWorld.find((l) => l.id === id);
-      if (lm) notify('LANDMARK DISCOVERED', lm.name.toUpperCase(), lm.description);
+      if (lm) { notify('LANDMARK DISCOVERED', lm.name.toUpperCase(), lm.description); notified = true; }
       if (waypointId === id) waypointId = null;
       saveDirty = true;
     }
@@ -326,9 +336,10 @@
     for (const aid of newAchs) {
       save.achievements.push(aid);
       const def = WD.achievements.find((a) => a.id === aid);
-      if (def) notify('ACHIEVEMENT UNLOCKED', def.title.toUpperCase(), def.description);
+      if (def) { notify('ACHIEVEMENT UNLOCKED', def.title.toUpperCase(), def.description); notified = true; }
       saveDirty = true;
     }
+    return notified;
   }
 
   // Dedicated Free-Roam keyboard shortcuts (zero collisions with existing controls)
@@ -366,6 +377,7 @@
   });
 
   $id('hd-ow-map-btn')?.addEventListener('click', () => openWorldMap());
+  owPrompt.addEventListener('click', () => toggleOnFoot());
   addEventListener('pagehide', () => { if (saveDirty) { saveDirty = false; persist(); } });
 
   // Hook into the authoritative extras() loop (zero second render loop!)
@@ -378,9 +390,11 @@
     prevTime = now;
 
     const active = !!window.HD_FREE_ROAM && !window.HD_PRESENTATION_ACTIVE?.() && $('garage')?.hidden !== false;
+    document.body.classList.toggle('hd-free-roam', active);
     owHud.hidden = !active;
     if (!active) {
       owPrompt.hidden = true;
+      setDriverVisible(true);
       if (onFoot) exitOnFoot(true);
       if (!mapModal.hidden) mapModal.hidden = true;
       if (indState !== 0) {

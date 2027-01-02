@@ -110,6 +110,7 @@ box(.016,.046,.046,orange,0,.138,0,wheelM);
 box(.085,.011,.022,std(0x00e5ff,.2,.2,{emissive:0x00aaff,emissiveIntensity:.95}),0,.038,.012,wheelM);
 // driver: Nomex suit, HANS collar, 6-point harness, sculpted arms & racing gloves
 const limb=(a,b,w,mat=suit)=>{const d=b.clone().sub(a),m=add(new T.CylinderGeometry(w*.82,w,d.length(),12),mat,0,0,0);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize());return m};
+const _drvStart=body.children.length;
 limb(new V(.3,.94,-.36),new V(.3,1.24,-.3),.165);
 box(.35,.075,.175,suit,.3,1.20,-.31);
 // HANS neck brace & harness straps
@@ -130,6 +131,7 @@ const chin=add(new T.CylinderGeometry(.116,.102,.072,16,1,false,-Math.PI*.4,Math
 box(.11,.022,.055,carbon,0,.095,-.095,headM);
 box(.045,.018,.075,hansMat,0,.118,.015,headM);
 for(const k of[-1,1])add(new T.CylinderGeometry(.02,.02,.014,10),buckleMat,k*.124,.012,.015,headM).rotation.z=Math.PI/2;
+window.HD_DRIVER_MESHES=body.children.slice(_drvStart);
 box(1.75,.05,.45,carbon,0,.25,2.3);box(2.02,.05,.45,carbon,0,1.42,-2.15).rotation.x=-.07;
 const glow=(r,g,b)=>new T.MeshBasicMaterial({color:new T.Color(r,g,b)}),tail=glow(2,0,0),head=glow(5,6,7);
 const mirrorPaint=new T.MeshPhysicalMaterial({color:paint.color.clone(),metalness:.84,roughness:.18,clearcoat:1,clearcoatRoughness:.035});window.HD_MIRROR_PAINT=mirrorPaint;

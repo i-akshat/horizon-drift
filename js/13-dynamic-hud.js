@@ -225,19 +225,21 @@
     return { el, b: el ? el.querySelector('b') : null, lastTxt: '', lastCls: '' };
   });
   const _camNames = ['LOW CHASE', 'FAR CHASE', 'HOOD CAM', 'ROOF CAM'];
-  const _last = { overlay: null, pos: '', mode: '', cam: '', drift: '', apex: '', kmh: -1, gear: '', rpm: '', nos: '', tire: '', redline: null, dBanner: '', dOn: false, mfTxt: '', mfCls: '', mfHidden: true, ledLit: -1, spdTier: 0 };
+  const _last = { overlay: null, freeRoam: null, pos: '', mode: '', cam: '', drift: '', apex: '', kmh: -1, gear: '', rpm: '', nos: '', tire: '', redline: null, dBanner: '', dOn: false, mfTxt: '', mfCls: '', mfHidden: true, ledLit: -1, spdTier: 0 };
 
   const prevExtras = window.extras;
   window.extras = function () {
     if (typeof prevExtras === 'function') prevExtras();
 
     const inOverlay = document.body.classList.contains('hd-in-menu') || document.body.classList.contains('hd-in-cutscene');
-    if (_last.overlay !== inOverlay) {
+    const inFreeRoam = document.body.classList.contains('hd-free-roam');
+    if (_last.overlay !== inOverlay || _last.freeRoam !== inFreeRoam) {
       _last.overlay = inOverlay;
+      _last.freeRoam = inFreeRoam;
       const disp = inOverlay ? 'none' : '';
       tach.style.display = disp;
       brakeBox.style.display = disp;
-      racePill.style.display = disp;
+      racePill.style.display = (inOverlay || inFreeRoam) ? 'none' : '';
     }
 
     // Update Race Telemetry Pill

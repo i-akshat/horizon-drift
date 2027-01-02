@@ -101,7 +101,7 @@ export const WORLD_LANDMARKS: ReadonlyArray<WorldLandmark> = [
     regionLabel: 'HORIZON CITY',
     description: 'Looping town boulevard with interior-mapped towers and traffic.',
     trackIndex: 550,
-    fixed: { x: 225, z: -320, yaw: Math.PI / 2 },
+    fixed: { x: 242, z: -320, yaw: 0 },
     radius: 82,
     isTown: true
   }
