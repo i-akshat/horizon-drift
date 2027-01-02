@@ -46,7 +46,7 @@ mBtn.addEventListener('click',()=>{
 });
 function initMusic(){
  if(music)return;
- try{music=new Audio('sounds/music/the-last-horizon.mp3');music.preload='auto';music.loop=true;music.volume=0;
+ try{music=new Audio('sounds/music/the-last-horizon.mp3');music.preload='none';music.loop=true;music.volume=0;
   music.addEventListener('error',()=>console.warn('[HD] Soundtrack unavailable'));
  }catch(_){music=null}
 }
@@ -144,7 +144,7 @@ try{ // braking-zone boards ahead of the sharpest corners (curvature-scanned)
   const x=p.x+d.z*9.8*sd,z=p.z-d.x*9.8*sd,y=height(x,z);
   const pole=new T.Mesh(new T.CylinderGeometry(.07,.09,2.6,8),std(0x2a2f36,.8,.4));pole.position.set(x,y+1.3,z);scene.add(pole);
   const bd=new T.Mesh(new T.PlaneGeometry(2.4,1.2),new T.MeshStandardMaterial({map:mkBoard(i<2?'BRAKE 120':'BRAKE 60'),roughness:.6,side:2}));
-  bd.position.set(x,y+2.9,z);bd.rotation.y=Math.atan2(d.x,d.z);scene.add(bd)});
+  bd.position.set(x,y+2.9,z);bd.rotation.y=Math.atan2(d.x,d.z)+Math.PI;scene.add(bd)});
 }catch(err){console.warn('[HD] brake boards skipped',err)}
 
 /* objective chip (campaign clarity while racing) */

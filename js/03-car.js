@@ -166,9 +166,10 @@ for(let i=0;i<7;i++)box(.07,.025,.02,tail,x*(.25+i*.095),.93,-2.41);
 add(new T.TorusGeometry(.172,.018,8,32),chrome,x*.3,.6,-2.48)}
 box(.22,.035,.03,tail,0,1.0,-2.4);
 const seam=std(0x010101,.2,.8),gaps=new T.Group();body.add(gaps);
+const seamProbeMat=new T.MeshBasicMaterial({side:2}),seamRay=new T.Raycaster();
 function seams(){for(const o of[...gaps.children]){o.geometry.dispose();gaps.remove(o)}
 const sh=modelShell||Object.values(styleShells).find(m=>m.visible);if(!sh)return;
-const probe=new T.Mesh(sh.geometry,new T.MeshBasicMaterial({side:2})),ray=new T.Raycaster();probe.updateMatrixWorld();
+const probe=new T.Mesh(sh.geometry,seamProbeMat),ray=seamRay;probe.updateMatrixWorld();
 const line=(pts2,s)=>{const hit=[];for(let i=0;i<pts2.length-1;i++)for(let j=0;j<8;j++){const[z0,y0]=pts2[i],[z1,y1]=pts2[i+1],t=j/8;ray.set(new V(s*3,y0+(y1-y0)*t,z0+(z1-z0)*t),new V(-s,0,0));const h=ray.intersectObject(probe)[0];if(h&&Math.abs(h.point.x)>.5)hit.push(h.point.clone().setX(h.point.x+s*.004))}
 if(hit.length>3)add(new T.TubeGeometry(new T.CatmullRomCurve3(hit),hit.length*2,.006,5),seam,0,0,0,gaps).castShadow=false};
 for(const s of[-1,1]){
@@ -182,7 +183,7 @@ line([[.72,.86],[.78,.52],[.62,.4],[-.55,.4],[-.72,.56],[-.66,.88]],s);line([[-.
 for(const o of body.children)if(o.material===head)o.visible=false;
 const baseStyle=window.HD_CAR_SHAPE.setStyle;window.HD_CAR_SHAPE.setStyle=(...a)=>{baseStyle.apply(window.HD_CAR_SHAPE,a);seams()};seams();
 // soft contact occlusion under the car
-const blob=add(new T.PlaneGeometry(3,5.6).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,depthWrite:false,alphaMap:dtex((x,y)=>gray(190*sm(1-Math.hypot(x-128,y-128)/128,0,.6)))}),0,.03,0,car);blob.castShadow=blob.receiveShadow=false;
+const blob=add(new T.PlaneGeometry(3,5.6).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,depthWrite:false,alphaMap:dtex((x,y)=>gray(190*sm(1-Math.hypot(x-128,y-128)/128,0,.6)))}),0,.008,0,car);blob.castShadow=blob.receiveShadow=false;
 const beam=new T.SpotLight(0xfff0cc,0,90,.5,.6);beam.position.set(0,1,2);beam.target.position.set(0,0,20);car.add(beam,beam.target);scene.add(car);
 
 // checkpoints (emissive)

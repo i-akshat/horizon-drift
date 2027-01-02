@@ -250,7 +250,7 @@
         </div>
         <nav class="hd-mm-nav" aria-label="Main Menu">
           <button class="hd-mm-btn primary" data-hd-action="story">
-            <div class="hd-mm-btn-main"><em class="hd-mm-idx">01</em><div><span id="hd-mm-story-lbl">STORY MODE · WATERLINE</span><small id="hd-mm-story-sub">10 MISSIONS · 5 SECTORS →</small></div></div>
+            <div class="hd-mm-btn-main"><em class="hd-mm-idx">01</em><div><span id="hd-mm-story-lbl">STORY MODE · WATERLINE</span><small id="hd-mm-story-sub">10 MISSIONS · 5 SECTORS</small></div></div>
             <i class="hd-mm-arrow">→</i>
           </button>
           <button class="hd-mm-btn" data-hd-action="circuit">
@@ -512,10 +512,10 @@
     } else if (st.completedMissions > 0) {
       const m = window.HD_WATERLINE?.missions?.[st.completedMissions];
       lbl.textContent = 'STORY MODE';
-      sub.textContent = `CONTINUE ${m ? m.id : 'NEXT'} (${st.completedMissions}/10) →`;
+      sub.textContent = `CONTINUE ${m ? m.id : 'NEXT'} (${st.completedMissions}/10)`;
     } else {
       lbl.textContent = 'STORY MODE';
-      sub.textContent = '10 MISSIONS · 5 SECTORS →';
+      sub.textContent = '10 MISSIONS · 5 SECTORS';
     }
   }
 
@@ -921,8 +921,8 @@
     const curMus = o.musicVol ?? 1;
     card.innerHTML = `
       <div class="hd-modal-head"><h2>SETTINGS</h2><small>LIVE ENGINE &amp; AUDIO</small></div>
-      <div class="hd-modal-row"><span>MASTER AUDIO LEVEL</span><div class="hd-ctl"><input id="hd-s-vol" type="range" min="0" max="1" step="0.05" value="${curVol}"><em id="hd-v-vol">${Math.round(curVol * 100)}%</em></div></div>
-      <div class="hd-modal-row"><span>MUSIC VOLUME</span><div class="hd-ctl"><input id="hd-s-mus" type="range" min="0" max="1" step="0.05" value="${curMus}"><em id="hd-v-mus">${Math.round(curMus * 100)}%</em></div></div>
+      <div class="hd-modal-row"><span>MASTER AUDIO LEVEL</span><div class="hd-ctl"><input id="hd-s-vol" type="range" min="0" max="1" step="0.01" value="${curVol}"><em id="hd-v-vol">${Math.round(curVol * 100)}%</em></div></div>
+      <div class="hd-modal-row"><span>MUSIC VOLUME</span><div class="hd-ctl"><input id="hd-s-mus" type="range" min="0" max="1" step="0.01" value="${curMus}"><em id="hd-v-mus">${Math.round(curMus * 100)}%</em></div></div>
       <div class="hd-modal-row"><span>RENDER QUALITY TIER</span><select id="hd-s-q"><option value="high" ${curQ==='high'?'selected':''}>HIGH (4K SHADOWS &amp; GI)</option><option value="medium" ${curQ==='medium'?'selected':''}>MEDIUM (BALANCED)</option><option value="low" ${curQ==='low'?'selected':''}>LOW (MAX FPS)</option></select></div>
       <div class="hd-modal-row"><span>CAMERA SHAKE</span><div class="hd-ctl"><input id="hd-s-shk" type="range" min="0" max="1.5" step="0.1" value="${curShk}"><em id="hd-v-shk">${Math.round(curShk * 100)}%</em></div></div>
       <div class="hd-modal-row"><span>REDUCED MOTION</span><input id="hd-s-red" type="checkbox" ${curRed?'checked':''}></div>

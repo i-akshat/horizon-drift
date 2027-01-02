@@ -3,9 +3,9 @@
 const near=(p,i)=>pts.some((q,j)=>Math.min(Math.abs(i-j),n-Math.abs(i-j))>n*.06&&Math.hypot(p.x-q.x,p.z-q.z)<9.2);
 const spots=(every,off)=>{const out=[];for(let i=0;i<n;i+=every){const a=pts[i],d=pts[(i+1)%n].clone().sub(a).setY(0).normalize();
  for(const s of[-1,1]){const p=new V3(a.x+d.z*off*s,0,a.z-d.x*off*s);p.y=height(p.x,p.z);if(p.y>-.4&&!near(p,i))out.push({p,s,d,i})}}return out};
-const place=(geo,mat,list,lift,reach=0,sx=1,sy=1,sz=1)=>{if(!list.length)return null;const m=new T.InstancedMesh(geo,mat,list.length);list.forEach(({p,s,d},i)=>{
+const place=(geo,mat,list,lift,reach=0,sx=1,sy=1,sz=1,shadows=true)=>{if(!list.length)return null;const m=new T.InstancedMesh(geo,mat,list.length);list.forEach(({p,s,d},i)=>{
  o.position.set(p.x-d.z*reach*s,p.y+lift,p.z+d.x*reach*s);o.quaternion.setFromAxisAngle(up,Math.atan2(d.x,d.z));o.scale.set(sx,sy,sz);o.updateMatrix();m.setMatrixAt(i,o.matrix)});
- m.castShadow=true;m.receiveShadow=true;scene.add(m);return m};
+ m.castShadow=shadows;m.receiveShadow=shadows;scene.add(m);return m};
 const std=(color,roughness,metalness,ex={})=>new T.MeshStandardMaterial({color,roughness,metalness,...ex});
 const glow=(r,g,b)=>{const m=new T.MeshBasicMaterial();m.color.setRGB(r,g,b);return m};
 const mkTex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
@@ -14,14 +14,14 @@ const railTex=mkTex(128,64,(g,w,h)=>{g.fillStyle='#9aa3ad';g.fillRect(0,0,w,h);g
 const chevTex=mkTex(128,128,(g,w,h)=>{g.fillStyle='#f59e0b';g.fillRect(0,0,w,h);g.fillStyle='#111827';for(let x=-64;x<w+64;x+=48){g.beginPath();g.moveTo(x,0);g.lineTo(x+24,0);g.lineTo(x+52,h/2);g.lineTo(x+24,h);g.lineTo(x,h);g.lineTo(x+28,h/2);g.closePath();g.fill()}});
 
 const gap=Math.max(1,Math.round(n/160)),posts=spots(gap,8.4),lamps=spots(gap*10,10.6);
-// Sleek dark reflector bollards with amber/red top lenses
+// Sleek dark reflector bollards with amber/red top lenses (no shadow pass on emissive caps)
 place(new T.BoxGeometry(.14,.78,.14),std(0x1f2630,.55,.25),posts,.39);
-place(new T.BoxGeometry(.15,.12,.15),glow(2.6,.75,.18),posts,.72);
+place(new T.BoxGeometry(.15,.12,.15),glow(2.6,.75,.18),posts,.72,0,1,1,1,false);
 // Articulated tapered streetlights with concrete footings
 place(new T.CylinderGeometry(.24,.28,.45,8),std(0x646c75,.9,.05),lamps,.22);
 place(new T.CylinderGeometry(.065,.13,6.4,8),std(0x2f3742,.42,.82),lamps,3.2);
 place(new T.BoxGeometry(1.65,.1,.14),std(0x2f3742,.42,.82),lamps,6.35,.78);
-place(new T.BoxGeometry(.55,.12,.32),glow(3.1,2.4,1.5),lamps,6.27,1.5);
+place(new T.BoxGeometry(.55,.12,.32),glow(3.1,2.4,1.5),lamps,6.27,1.5,1,1,1,false);
 
 // Continuous Armco steel guardrails + H-posts along circuit edges
 const railSpots=[];

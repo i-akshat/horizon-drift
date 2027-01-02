@@ -7,6 +7,7 @@ const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAt
 const road=new T.Mesh(rg,new T.MeshStandardMaterial({...tex([62,62,68],.5,[1,1],true),side:2,polygonOffset:true,polygonOffsetFactor:-4}));road.receiveShadow=true;scene.add(road);
 // detailed asphalt PBR maps and weathered kerbs
 function paintTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=16;if(srgb)t.encoding=T.sRGBEncoding;return t}
+road.material.map?.dispose?.();
 road.material.map=paintTex(512,1024,g=>{let k=0;const q=()=>hash(k++,31);g.fillStyle='#35373d';g.fillRect(0,0,512,1024);
 for(let i=0;i<22000;i++){const v=44+q()*28|0;g.fillStyle=`rgb(${v},${v},${v+5})`;g.fillRect(q()*512,q()*1024,1+q()*2.5,1+q()*2.5)}
 // worn racing tire grooves
@@ -17,6 +18,7 @@ g.strokeStyle='#14161b';for(let i=0;i<22;i++){let x=q()*512,y=q()*1024;g.lineWid
 // crisp edge lines & dashed centerlines with wear
 g.fillStyle='#e6e4dc';g.fillRect(24,0,11,1024);g.fillRect(477,0,11,1024);g.fillStyle='#eab308';for(let y=0;y<1024;y+=256)g.fillRect(250,y,12,144);
 for(let i=0;i<3200;i++){g.fillStyle='rgba(52,54,60,.82)';g.fillRect([24,250,477][i%3]+q()*11,q()*1024,3,3)}});
+road.material.roughnessMap?.dispose?.();
 road.material.roughnessMap=paintTex(256,512,g=>{g.fillStyle='#b8b8b8';g.fillRect(0,0,256,512);g.fillStyle='#787878';for(const x of[48,89,151,192])g.fillRect(x,0,18,512);for(let i=0;i<3000;i++){const v=120+hash(i,91)*90|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(hash(i,92)*256,hash(i,93)*512,2,2)}},false);
 const kerb=paintTex(128,256,g=>{g.fillStyle='#c41e16';g.fillRect(0,0,128,128);g.fillStyle='#ebe7dd';g.fillRect(0,128,128,128);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,124,128,8);g.fillRect(0,252,128,4);for(let i=0;i<900;i++){g.fillStyle='rgba(15,15,18,.28)';g.fillRect(hash(i,41)*128,hash(i,42)*256,2+hash(i,43)*4,2)}});
 for(const side of[0,1]){const p=[],uv=[],ix=[];for(let i=0;i<=600;i++){const e=new V().fromArray(rp,(i*2+side)*3),o=new V().fromArray(rp,(i*2+1-side)*3),out=e.clone().sub(o).normalize().multiplyScalar(1.1).add(e);

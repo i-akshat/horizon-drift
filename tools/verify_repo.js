@@ -189,5 +189,20 @@ check('runtime hook contracts (HD_WEATHER, K.shift, HD_PERF)', () => {
   }
 });
 
+// 12. Visual QA & perf telemetry regression guards
+check('visual QA and truthful perf guards', () => {
+  const world = fs.readFileSync(path.join(root, 'js', '06-world-and-life.js'), 'utf8');
+  const garage = fs.readFileSync(path.join(root, 'js', '07-garage.js'), 'utf8');
+  const detail = fs.readFileSync(path.join(root, 'js', '10-cinematic-detail.js'), 'utf8');
+  const fx = fs.readFileSync(path.join(root, 'js', '12-glsl-fx.js'), 'utf8');
+  const menu = fs.readFileSync(path.join(root, 'js', '11-story-cinematics.js'), 'utf8');
+  if (!detail.includes('Math.atan2(d.x,d.z)+Math.PI')) throw new Error('Brake boards must face approaching driver');
+  if (!detail.includes("music.preload='none'")) throw new Error('Music element must not eagerly preload 7MB before user enable');
+  if (!fx.includes('spDotTex') || !fx.includes('__HD_SCENE_CALLS')) throw new Error('FX missing radial sprite texture or real draw-call snapshot');
+  if (!garage.includes('__HD_SCENE_CALLS')) throw new Error('Main loop must snapshot scene draw calls before post-processing');
+  if (!world.includes('-.62') || !world.includes('.0062')) throw new Error('Gantry banner clearance or dusk fogK tuning missing');
+  if (menu.includes('10 MISSIONS · 5 SECTORS →')) throw new Error('Story card subtitle must not duplicate the trailing arrow');
+});
+
 console.log(`\nSummary: ${fail ? fail + ' FAILED' : 'ALL CHECKS PASSED'}`);
 process.exit(fail ? 1 : 0);

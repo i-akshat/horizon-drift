@@ -97,8 +97,20 @@
   const spGrav = new Float32Array(SP_COUNT).fill(11.5);
   spGeo.setAttribute('position', new T.BufferAttribute(spPos, 3));
   spGeo.setAttribute('color', new T.BufferAttribute(spCol, 3));
+  const spDotCanvas = document.createElement('canvas');
+  spDotCanvas.width = spDotCanvas.height = 64;
+  const spCtx = spDotCanvas.getContext('2d');
+  const spGrad = spCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  spGrad.addColorStop(0, 'rgba(255,255,255,1)');
+  spGrad.addColorStop(0.38, 'rgba(255,255,255,0.75)');
+  spGrad.addColorStop(1, 'rgba(255,255,255,0)');
+  spCtx.fillStyle = spGrad;
+  spCtx.fillRect(0, 0, 64, 64);
+  const spDotTex = new T.CanvasTexture(spDotCanvas);
   const spMat = new T.PointsMaterial({
-    size: 0.28,
+    size: 0.3,
+    map: spDotTex,
+    alphaTest: 0.01,
     vertexColors: true,
     transparent: true,
     opacity: 0.92,
@@ -168,8 +180,8 @@
       perfStats.avgFrameMs = +(perfSumMs / Math.max(1, perfFrames)).toFixed(1);
       perfStats.worstFrameMs = +perfMaxMs.toFixed(1);
       if (typeof R !== 'undefined' && R.info) {
-        perfStats.drawCalls = R.info.render.calls;
-        perfStats.triangles = R.info.render.triangles;
+        perfStats.drawCalls = window.__HD_SCENE_CALLS || R.info.render.calls;
+        perfStats.triangles = window.__HD_SCENE_TRIS || R.info.render.triangles;
         perfStats.geometries = R.info.memory.geometries;
         perfStats.textures = R.info.memory.textures;
         perfStats.pixelRatio = R.getPixelRatio();

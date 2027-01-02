@@ -881,10 +881,10 @@ body.hd-garage-open :is(#lap,#wx,#help,#map,#pad,#hd-race-pill,#hd-hud-tach,#hd-
 
 /* 6-segment peripheral LED shift light strip inside tachometer */
 .hd-shift-leds{display:flex;gap:4px;margin-bottom:5px}
-.hd-shift-leds i{flex:1;height:4px;border-radius:999px;background:#ffffff14;transition:background .08s,box-shadow .08s}
-.hd-shift-leds i.on{background:#38bdf8;box-shadow:0 0 6px #38bdf8aa}
-.hd-shift-leds i.on.amb{background:#f3b56c;box-shadow:0 0 6px #f3b56caa}
-.hd-shift-leds i.on.red{background:#ef4444;box-shadow:0 0 8px #ef4444cc}
+.hd-shift-leds i{flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.1);transition:background .08s,box-shadow .08s}
+.hd-shift-leds i.on{background:#38bdf8;border-color:#7dd3fc;box-shadow:0 0 7px #38bdf8aa}
+.hd-shift-leds i.on.amb{background:#f3b56c;border-color:#ffd59a;box-shadow:0 0 7px #f3b56caa}
+.hd-shift-leds i.on.red{background:#ef4444;border-color:#fca5a5;box-shadow:0 0 9px #ef4444cc}
 
 /* High-speed & boost edge vignette */
 #hd-speed-vignette{
@@ -929,3 +929,12 @@ body.hd-garage-open :is(#lap,#wx,#help,#map,#pad,#hd-race-pill,#hd-hud-tach,#hd-
 .hd-rec-card.is-active:hover{border-color:#7dd3fc}
 #hd-screen-veil{will-change:transform}
 .hd-land-center{will-change:transform;transition:transform .12s ease-out}
+
+/* Keep Records modal actions unclipped at 1280x720 even when Import/Confirm expands */
+.hd-modal-card{max-height:calc(100svh - 32px);overflow-y:auto;overscroll-behavior:contain}
+.hd-rec-list{max-height:46svh;overflow-y:auto;padding-right:4px}
+@media(min-width:601px) and (max-height:820px){
+  .hd-rec-confirm,.hd-rec-import{margin:8px 0 4px;padding:9px 11px}
+  .hd-rec-confirm p{margin:0 0 7px;font-size:11px;line-height:1.4}
+  .hd-rec-list{max-height:40svh}
+}

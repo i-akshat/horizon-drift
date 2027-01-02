@@ -424,8 +424,8 @@
         const trackNames = { 'RIDGE CIRCUIT': 'रिज सर्किट', 'RESERVOIR LOOP': 'जलाशय लूप', 'MONSOON ASCENT': 'मानसून चढ़ाई' };
         result = `${trackNames[match[1]]} · ${match[2]} FPS · ${match[3]} ड्रॉ`;
       }
-      match = core.match(/^CONTINUE (M\d{2}|NEXT) \((\d+)\/10\) →$/);
-      if (!result && match) result = `जारी रखें ${match[1] === 'NEXT' ? 'अगला' : match[1]} (${match[2]}/10) →`;
+      match = core.match(/^CONTINUE (M\d{2}|NEXT) \((\d+)\/10\)(?: →)?$/);
+      if (!result && match) result = `जारी रखें ${match[1] === 'NEXT' ? 'अगला' : match[1]} (${match[2]}/10)`;
       match = core.match(/^COMPLETE · ENDING ([ABC]) · REPLAY$/);
       if (!result && match) result = `पूरा · अंत ${match[1]} · फिर खेलें`;
       match = core.match(/^(\d+) \/ 10 MISSIONS$/);

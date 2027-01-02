@@ -161,7 +161,10 @@ const a=pts[16],d=pts[17].clone().sub(a).normalize(),g=new T.Group();g.position.
 const steel=std(0x2a2f36,.85,.35),part=(w,h,dp,m,x,y,z=0)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,dp),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
 for(const x of[-9.8,9.8]){part(.5,9,.5,steel,x,4.5);solids.push([a.x+d.z*x,a.z-d.x*x,.5])}
 part(20.2,.35,.6,steel,0,9);part(20.2,.35,.6,steel,0,7.2);for(let x=-9;x<=9;x+=1.5)part(.15,2.2,.15,steel,x,8.1).rotation.z=(x%3?1:-1)*.6;
-part(11,1.6,.15,new T.MeshStandardMaterial({map:paintTex(512,80,c=>{c.fillStyle='#10131a';c.fillRect(0,0,512,80);c.fillStyle='#fff';c.font='italic bold 52px sans-serif';c.textAlign='center';c.fillText('HORIZON DRIFT',256,59)})}),0,8.1,-.4).rotation.y=Math.PI;
+const gantryTex=paintTex(512,80,c=>{c.fillStyle='#10131a';c.fillRect(0,0,512,80);c.fillStyle='#ff5733';c.fillRect(0,70,512,10);c.fillStyle='#fff';c.font='italic bold 52px sans-serif';c.textAlign='center';c.fillText('HORIZON DRIFT',256,56)});
+const gantryMat=new T.MeshStandardMaterial({map:gantryTex,roughness:.55,metalness:.2});
+part(11,1.6,.14,gantryMat,0,8.1,-.62).rotation.y=Math.PI;
+part(11,1.6,.14,gantryMat,0,8.1,.62);
 const lamps=[-2,0,2].map(x=>part(.8,.8,.2,glow(.05,.05,.05),x,6.4,-.3));
 // rain
 const RN=1800,rg=new T.BufferGeometry(),rp=new Float32Array(RN*6);rg.setAttribute('position',new T.BufferAttribute(rp,3));
@@ -313,14 +316,14 @@ return()=>{
  const l3=(nv,dv,dk)=>mix(mix(nv,dv,dayF),dk,duskF*.75*(1-dayF*.4));
  U.sunD.value.copy(sunDir6);U.sunC.value.setRGB(l3(.3,1,1),l3(.42,.93,.42),l3(.68,.8,.14));
  skyM.uniforms.E.value=mix(.12,14,dayF)*(1-wx*.35);skyM.uniforms.rain.value=wxRain;
- night.value=nightF;beam.intensity=nightF*2.6+duskF*.8*(1-dayF);
+ night.value=nightF;beam.intensity=nightF*3.2+duskF*1.25*(1-dayF);
  let li=(mix(.3,2.35,dayF)+duskF*.5)*(1-wx*.6);lightDir6.copy(sunDir6);
  if(dayF<.25){lightDir6.set(-sunDir6.x,Math.max(.32,-sunDir6.y),-sunDir6.z).normalize();li=Math.max(li,.24)*(1-wx*.4);sun.color.setRGB(.45,.55,.88)}
  else sun.color.setRGB(U.sunC.value.r,U.sunC.value.g,U.sunC.value.b);
  sun.intensity=li;sun.position.copy(pos).addScaledVector(lightDir6,120);sun.target.position.copy(pos);
- hemi.intensity=mix(.16,.62,dayF)*(1+wx*.2)+duskF*.08;
- // Keep dusk and overcast haze atmospheric without flattening the road and vehicle silhouettes.
- fogK=mix(mix(.0095,.0042,dayF),.014,wx)+duskF*.0008;
+ hemi.intensity=mix(.26,.68,dayF)*(1+wx*.2)+duskF*.12;
+ // Keep dusk, night and overcast haze atmospheric while preserving far-road and silhouette readability.
+ fogK=mix(mix(.0062,.0034,dayF),.0105,wx)+duskF*.0005;
  if(wetAuto)fog.uniforms.wet.value=CL(.85*wxRain,0,.9);
  sun.shadow.radius=3+(1-dayF)*3+wx*3;
  tod=sunElev>.32?0:sunElev>-.04?1:2;
