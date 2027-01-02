@@ -137,23 +137,75 @@
     }
   }
 
+  // Cohesive shutter transition veil (V31 transition grammar, skipped on reduced motion)
+  const veil = document.createElement('div');
+  veil.id = 'hd-screen-veil';
+  veil.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(veil);
+  function runVeil(midFn) {
+    if (!window.gsap || document.body.classList.contains('hd-reduced-motion')) {
+      midFn();
+      return;
+    }
+    gsap.killTweensOf(veil);
+    gsap.timeline()
+      .set(veil, { display: 'block', scaleY: 0, transformOrigin: 'bottom center' })
+      .to(veil, { scaleY: 1, duration: 0.22, ease: 'power2.in' })
+      .add(() => midFn())
+      .set(veil, { transformOrigin: 'top center' })
+      .to(veil, { scaleY: 0, duration: 0.3, ease: 'power3.out' })
+      .set(veil, { display: 'none' });
+  }
+
+  // Subtle kinetic decode text for landing eyebrow (V32 lesson)
+  function scrambleLabel(el, finalText) {
+    if (!el || document.body.classList.contains('hd-reduced-motion')) return;
+    const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let frame = 0;
+    const total = Math.min(18, finalText.length);
+    const id = setInterval(() => {
+      frame++;
+      const settled = Math.floor((frame / total) * finalText.length);
+      let out = '';
+      for (let i = 0; i < finalText.length; i++) {
+        const ch = finalText[i];
+        if (i < settled || ch === ' ' || ch === '·') out += ch;
+        else out += glyphs[(Math.random() * glyphs.length) | 0];
+      }
+      el.textContent = out;
+      if (frame >= total) { el.textContent = finalText; clearInterval(id); }
+    }, 28);
+  }
+
   $('hd-land-enter')?.addEventListener('click', () => {
     clearInterval(landingTimer);
     if (window.sound) window.sound();
     landing.classList.add('exit');
-    setTimeout(() => { landing.hidden = true; showMenu(); }, 420);
+    runVeil(() => { landing.hidden = true; showMenu(); });
   });
   $('hd-land-garage')?.addEventListener('click', () => {
     clearInterval(landingTimer);
     if (window.sound) window.sound();
     landing.classList.add('exit');
-    setTimeout(() => {
+    runVeil(() => {
       landing.hidden = true;
       document.body.classList.remove('hd-in-menu', 'gate-open');
       window.HD_GARAGE?.unlockForPractice();
       window.HD_GARAGE?.openForPractice();
-    }, 360);
+    });
   });
+  // Trigger subtle hero eyebrow decode & pointer parallax on desktop
+  const landEye = landing.querySelector('.hd-land-eyebrow span');
+  if (landEye) scrambleLabel(landEye, landEye.textContent || '');
+  const landCenter = landing.querySelector('.hd-land-center');
+  if (landCenter && matchMedia('(pointer: fine)').matches) {
+    landing.addEventListener('pointermove', e => {
+      if (landing.hidden || document.body.classList.contains('hd-reduced-motion')) return;
+      const rx = ((e.clientX / innerWidth) - 0.5) * 6;
+      const ry = ((e.clientY / innerHeight) - 0.5) * 4;
+      landCenter.style.transform = `translate3d(${(-rx).toFixed(1)}px, ${(-ry).toFixed(1)}px, 0)`;
+    });
+  }
   landing.querySelectorAll('[data-land-env]').forEach(btn => {
     btn.addEventListener('click', () => {
       landing.querySelectorAll('[data-land-env]').forEach(b => b.classList.remove('on'));
@@ -941,8 +993,9 @@
       const drift = record.drift > 0 ? `${Math.floor(record.drift).toLocaleString('en-IN')}${multiplier}` : '--';
       const ghost = record.ghost ? 'SAVED' : 'NONE';
       const machine = record.car || '—';
+      const exportBtn = record.ghost ? `<button type="button" class="hd-rec-export" data-export-course="${profile.id}">EXPORT GHOST</button>` : '';
       return `<article class="hd-rec-card${isActive ? ' is-active' : ''}"${isActive ? ' aria-current="true"' : ''}>
-        <header><h3>${profile.label}</h3>${isActive ? '<span class="hd-rec-badge">CURRENT COURSE</span>' : ''}</header>
+        <header><h3>${profile.label}</h3><div class="hd-rec-head-right">${isActive ? '<span class="hd-rec-badge">CURRENT COURSE</span>' : ''}${exportBtn}</div></header>
         <p class="hd-rec-desc">${profile.description}</p>
         <div class="hd-rec-grid">
           <div><small>BEST LAP</small><b>${lap}</b></div>
@@ -957,6 +1010,14 @@
       <p class="hd-modal-lead hd-rec-lead">Best lap times, drift scores and saved ghost laps for each Deccan Ridge course are stored on this device.</p>
       ${statusMessage ? `<p class="hd-rec-status" role="status" aria-live="polite">${statusMessage}</p>` : ''}
       <div class="hd-rec-list">${cards}</div>
+      <div class="hd-rec-import" id="hd-rec-import-box" hidden>
+        <label for="hd-rec-import-text">PASTE GHOST JSON</label>
+        <textarea id="hd-rec-import-text" rows="3" placeholder='{"format":"horizon-drift-ghost-v1",...}'></textarea>
+        <div class="hd-rec-confirm-actions">
+          <button type="button" class="hd-modal-sec" id="hd-rec-import-cancel">CANCEL</button>
+          <button type="button" class="hd-modal-close" id="hd-rec-import-submit">LOAD GHOST</button>
+        </div>
+      </div>
       <div class="hd-rec-confirm" id="hd-rec-confirm" hidden>
         <p>Clearing removes every best lap, drift score and ghost lap on this device. This cannot be undone.</p>
         <div class="hd-rec-confirm-actions">
@@ -965,11 +1026,64 @@
         </div>
       </div>
       <div class="hd-modal-actions">
+        <button type="button" class="hd-modal-sec" id="hd-rec-import-open">IMPORT GHOST</button>
         <button type="button" class="hd-modal-sec" id="hd-rec-clear">CLEAR ALL RECORDS</button>
         <button type="button" class="hd-modal-close" id="hd-rec-close">CLOSE RECORDS</button>
       </div>
     `;
     modalPanel.hidden = false;
+    card.querySelectorAll('[data-export-course]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cid = btn.dataset.exportCourse;
+        const rec = readRecord(cid);
+        const json = rec?.ghost && window.HD_SIM?.exportGhostJson
+          ? window.HD_SIM.exportGhostJson(cid, rec.ghost, { lap: rec.lap, car: rec.car })
+          : null;
+        if (!json) { openRecords('NO GHOST AVAILABLE'); return; }
+        const finish = (msg) => { openRecords(msg); $('hd-rec-close')?.focus(); };
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(json).then(() => finish('GHOST JSON COPIED')).catch(() => {
+            window.prompt('Copy Ghost JSON:', json);
+            finish('GHOST JSON READY');
+          });
+        } else {
+          window.prompt('Copy Ghost JSON:', json);
+          finish('GHOST JSON READY');
+        }
+      });
+    });
+    const importBox = $('hd-rec-import-box');
+    const importOpen = $('hd-rec-import-open');
+    const importText = $('hd-rec-import-text');
+    importOpen?.addEventListener('click', () => {
+      if (!importBox) return;
+      importBox.hidden = false;
+      importOpen.hidden = true;
+      importText?.focus();
+    });
+    $('hd-rec-import-cancel')?.addEventListener('click', () => {
+      if (importBox) importBox.hidden = true;
+      if (importOpen) { importOpen.hidden = false; importOpen.focus(); }
+    });
+    $('hd-rec-import-submit')?.addEventListener('click', () => {
+      const parsed = window.HD_SIM?.importGhostJson?.(importText?.value || '');
+      if (!parsed) {
+        openRecords('INVALID GHOST DATA');
+        return;
+      }
+      try {
+        const existing = readRecord(parsed.course) || {};
+        window.HD_RECORDS?.saveCourseRecord?.(parsed.course, {
+          ...existing,
+          lap: parsed.lap && (!existing.lap || parsed.lap < existing.lap) ? parsed.lap : (existing.lap || parsed.lap),
+          car: parsed.car || existing.car,
+          ghost: parsed.ghost
+        });
+      } catch (_) {}
+      syncRecordsSummary();
+      openRecords('GHOST IMPORTED');
+      $('hd-rec-close')?.focus();
+    });
     const confirmBox = $('hd-rec-confirm');
     const clearBtn = $('hd-rec-clear');
     clearBtn?.addEventListener('click', () => {

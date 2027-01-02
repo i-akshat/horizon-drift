@@ -107,7 +107,7 @@ check('course records and ghost lap wiring', () => {
   const main = fs.readFileSync(path.join(root, 'src', 'main.tsx'), 'utf8');
   const storage = fs.readFileSync(path.join(root, 'src', 'platform', 'storage.ts'), 'utf8');
   const ghost = fs.readFileSync(path.join(root, 'src', 'game', 'simulation', 'ghost.ts'), 'utf8');
-  for (const token of ['createGhostRecorder', 'recordGhostSample', 'sampleGhostAt', 'snapshotGhostLap', 'parseGhostLap', 'buildGhostTimeline', 'ghostDeltaAt']) {
+  for (const token of ['createGhostRecorder', 'recordGhostSample', 'sampleGhostAt', 'snapshotGhostLap', 'parseGhostLap', 'buildGhostTimeline', 'ghostDeltaAt', 'exportGhostJson', 'importGhostJson', 'computeSectorSplits']) {
     if (!ghost.includes(token)) throw new Error(`Ghost module missing ${token}`);
     if (!main.includes(token)) throw new Error(`Main bundle does not expose ${token}`);
   }
@@ -162,6 +162,16 @@ check('46-car garage roster integrity', () => {
     if (!validSounds.has(sound)) throw new Error(`Unknown garage engine key: ${sound}`);
   }
   if (new Set(rows.map(row => row.split(',')[8])).size !== 6) throw new Error('Garage roster must cover all six body classes');
+});
+
+// 10. Verify LF build hygiene, typed i18n core, and URL-as-state wiring
+check('LF .gitattributes, HD_I18N and HD_URL_STATE', () => {
+  const gitattr = fs.readFileSync(path.join(root, '.gitattributes'), 'utf8');
+  if (!gitattr.includes('eol=lf')) throw new Error('.gitattributes missing eol=lf rule');
+  const main = fs.readFileSync(path.join(root, 'src', 'main.tsx'), 'utf8');
+  for (const token of ['HD_I18N', 'HD_URL_STATE', 'applyUrlStateToStorage']) {
+    if (!main.includes(token)) throw new Error(`Main bundle missing ${token}`);
+  }
 });
 
 console.log(`\nSummary: ${fail ? fail + ' FAILED' : 'ALL CHECKS PASSED'}`);

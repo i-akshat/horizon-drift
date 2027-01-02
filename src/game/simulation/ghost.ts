@@ -209,3 +209,104 @@ export function parseGhostLap(raw: unknown): GhostLap | null {
   }
   return { samples };
 }
+
+export const GHOST_EXPORT_FORMAT = 'horizon-drift-ghost-v1';
+
+export interface GhostExportPayload {
+  format: typeof GHOST_EXPORT_FORMAT;
+  course: string;
+  lap?: number;
+  car?: string;
+  ghost: GhostLap;
+}
+
+export interface SectorSplit {
+  sector: number;
+  label: string;
+  progress: number;
+  deltaSeconds: number;
+  status: 'ahead' | 'behind' | 'even';
+}
+
+/**
+ * Serialize a validated ghost lap into a portable JSON string for sharing without a backend.
+ */
+export function exportGhostJson(course: string, ghost: GhostLap, meta?: { lap?: number; car?: string }): string | null {
+  const safeGhost = parseGhostLap(ghost);
+  if (!safeGhost || typeof course !== 'string' || !course.trim()) return null;
+  const payload: GhostExportPayload = {
+    format: GHOST_EXPORT_FORMAT,
+    course: course.trim().slice(0, 48),
+    ghost: safeGhost
+  };
+  if (meta?.lap !== undefined && Number.isFinite(meta.lap) && meta.lap > 0) {
+    payload.lap = round(meta.lap, 3);
+  }
+  if (meta?.car && typeof meta.car === 'string') {
+    payload.car = meta.car.trim().slice(0, 64);
+  }
+  return JSON.stringify(payload);
+}
+
+/**
+ * Validate and import a JSON string produced by `exportGhostJson`.
+ */
+export function importGhostJson(rawJson: string): GhostExportPayload | null {
+  if (typeof rawJson !== 'string' || rawJson.length === 0 || rawJson.length > 200_000) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+  const obj = parsed as Record<string, unknown>;
+  if (obj.format !== GHOST_EXPORT_FORMAT) return null;
+  if (typeof obj.course !== 'string' || !obj.course.trim() || obj.course.length > 48) return null;
+  const ghost = parseGhostLap(obj.ghost);
+  if (!ghost) return null;
+  const result: GhostExportPayload = {
+    format: GHOST_EXPORT_FORMAT,
+    course: obj.course.trim(),
+    ghost
+  };
+  if (typeof obj.lap === 'number' && Number.isFinite(obj.lap) && obj.lap > 0 && obj.lap <= 36000) {
+    result.lap = round(obj.lap, 3);
+  }
+  if (typeof obj.car === 'string' && obj.car.trim()) {
+    result.car = obj.car.trim().slice(0, 64);
+  }
+  return result;
+}
+
+/**
+ * Compare a live timeline against a reference ghost timeline at equal sector checkpoints (S1–S5).
+ */
+export function computeSectorSplits(
+  reference: GhostTimeline | null | undefined,
+  current: GhostTimeline | null | undefined,
+  sectorCount = 5
+): SectorSplit[] {
+  if (!reference || !current || reference.length <= 0 || current.length <= 0) return [];
+  const count = Math.max(1, Math.min(10, Math.floor(sectorCount)));
+  const splits: SectorSplit[] = [];
+  for (let i = 1; i <= count; i++) {
+    const frac = i / count;
+    const refProgress = reference.length * frac;
+    const curProgress = current.length * frac;
+    const refTime = ghostDeltaAt(reference, refProgress, 0);
+    const curTime = ghostDeltaAt(current, curProgress, 0);
+    if (refTime === null || curTime === null) continue;
+    // ghostDeltaAt(t, p, 0) returns -ghostT(p), so currentT - refT = refTime - curTime.
+    const delta = round(refTime - curTime, 3);
+    const status: SectorSplit['status'] = delta < -0.01 ? 'ahead' : delta > 0.01 ? 'behind' : 'even';
+    splits.push({
+      sector: i,
+      label: `S${i}`,
+      progress: round(frac, 2),
+      deltaSeconds: delta,
+      status
+    });
+  }
+  return splits;
+}

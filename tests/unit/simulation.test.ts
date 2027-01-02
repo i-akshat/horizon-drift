@@ -4,7 +4,9 @@ import { DRIFT_COMBO_WINDOW, computeDriftPoints, computeLateralVelocityRetention
 import { answerBendCall, brakePrecisionGrade, buildBrakePrecisionCheckpoints, createBendCallRun, createBrakePrecisionRun, createInspectionRun, finishBendCallRun, finishInspectionRun, recordBrakePrecisionProgress, stepBendCallRun, stepInspectionRun } from '../../src/game/simulation/waterlineObjectives';
 import { gameBus } from '../../src/core/events/bus';
 import { DEFAULT_SETTINGS, DEFAULT_WATERLINE_SAVE, normalizePaintHex, parseBestLap, parseCourseRecords, parseGaragePaintMap, parseSettings, parseWaterlineSave } from '../../src/platform/storage';
-import { GHOST_MAX_SAMPLES, buildGhostTimeline, createGhostRecorder, ghostDeltaAt, parseGhostLap, recordGhostSample, sampleGhostAt, snapshotGhostLap } from '../../src/game/simulation/ghost';
+import { GHOST_MAX_SAMPLES, buildGhostTimeline, computeSectorSplits, createGhostRecorder, exportGhostJson, ghostDeltaAt, importGhostJson, parseGhostLap, recordGhostSample, sampleGhostAt, snapshotGhostLap } from '../../src/game/simulation/ghost';
+import { formatDelta, formatLapLabel, formatLapTime, formatSpeed, parseLocale, translate } from '../../src/i18n';
+import { buildUrlStateSearch, parseUrlState } from '../../src/platform/urlState';
 import { WATERLINE_MISSIONS, WATERLINE_SECTORS } from '../../src/story/waterlineData';
 import { DEFAULT_TRACK_PROFILE_ID, parseTrackProfileId, TRACK_PROFILES } from '../../src/game/track/trackProfiles';
 import { RIVAL_PROFILES, rivalLaneOffset, rivalTargetSpeed } from '../../src/game/simulation/rivals';
@@ -587,6 +589,85 @@ describe('Waterline low-road inspection objective', () => {
     expect(run.missed).toBe(1);
     run = finishInspectionRun(run);
     expect(run).toMatchObject({ inspected: 0, missed: 2, next: 2, active: false });
+  });
+});
+
+describe('Typed i18n foundation & formatting', () => {
+  it('translates English and Hindi keys with interpolation and pluralization', () => {
+    expect(parseLocale('hi')).toBe('hi');
+    expect(parseLocale('xx')).toBe('en');
+    expect(translate('menu.records', undefined, 'en')).toBe('COURSE RECORDS');
+    expect(translate('menu.records', undefined, 'hi')).toBe('मार्ग रिकॉर्ड');
+    expect(formatLapLabel(1, 'en')).toBe('1 LAP');
+    expect(formatLapLabel(3, 'en')).toBe('3 LAPS');
+    expect(formatLapLabel(3, 'hi')).toBe('3 लैप');
+    expect(formatSpeed(142.6, 'en')).toBe('143 KM/H');
+    expect(formatLapTime(65.44)).toBe('1:05.4');
+    expect(formatLapTime(-1)).toBe('--:--.-');
+    expect(formatDelta(-1.234)).toBe('−1.23s');
+    expect(formatDelta(0.456)).toBe('+0.46s');
+    expect(formatDelta(0)).toBe('±0.00s');
+  });
+});
+
+describe('URL-as-state deep-link parser', () => {
+  it('parses valid course, lang, and car params and rejects invalid values', () => {
+    expect(parseUrlState('?course=monsoon-ascent&lang=hi&car=12')).toEqual({
+      course: 'monsoon-ascent',
+      lang: 'hi',
+      car: 12
+    });
+    expect(parseUrlState('?course=unknown&lang=fr&car=99')).toEqual({});
+    expect(parseUrlState('?car=-1')).toEqual({});
+    expect(buildUrlStateSearch('?foo=1', { course: 'reservoir-loop', lang: 'en', car: 5 }))
+      .toBe('?foo=1&course=reservoir-loop&lang=en&car=5');
+  });
+});
+
+describe('Ghost JSON export/import & sector splits', () => {
+  it('round-trips a validated ghost JSON payload and rejects malformed payloads', () => {
+    const rec = createGhostRecorder();
+    recordGhostSample(rec, 0, 0, 1, 0, 0);
+    recordGhostSample(rec, 1.0, 5, 1, 0, 0.1);
+    recordGhostSample(rec, 2.0, 10, 1, 0, 0.2);
+    const snap = snapshotGhostLap(rec)!;
+    const json = exportGhostJson('deccan-ridge', snap, { lap: 2.0, car: 'Ashcombe Regent 11' });
+    expect(json).not.toBeNull();
+    const imported = importGhostJson(json!);
+    expect(imported).not.toBeNull();
+    expect(imported?.course).toBe('deccan-ridge');
+    expect(imported?.lap).toBe(2);
+    expect(imported?.ghost.samples.length).toBe(3);
+
+    expect(importGhostJson('not json')).toBeNull();
+    expect(importGhostJson(JSON.stringify({ format: 'wrong', course: 'deccan-ridge', ghost: snap }))).toBeNull();
+    expect(importGhostJson(JSON.stringify({ format: 'horizon-drift-ghost-v1', course: '', ghost: snap }))).toBeNull();
+  });
+
+  it('computes equal-progress S1–S5 sector splits between two timelines', () => {
+    const track = Array.from({ length: 60 }, (_, i) => ({ x: i * 2, z: 0 }));
+    const refLap = parseGhostLap({
+      samples: [
+        [0, 0, 1, 0, 0],
+        [5, 20, 1, 0, 0],
+        [10, 40, 1, 0, 0]
+      ]
+    });
+    const curLap = parseGhostLap({
+      samples: [
+        [0, 0, 1, 0, 0],
+        [4.5, 20, 1, 0, 0],
+        [9.0, 40, 1, 0, 0]
+      ]
+    });
+    const refTl = buildGhostTimeline(refLap, track);
+    const curTl = buildGhostTimeline(curLap, track);
+    const splits = computeSectorSplits(refTl, curTl, 5);
+    expect(splits).toHaveLength(5);
+    expect(splits[0].label).toBe('S1');
+    expect(splits[4].label).toBe('S5');
+    expect(splits[4].deltaSeconds).toBeCloseTo(-1, 2);
+    expect(splits[4].status).toBe('ahead');
   });
 });
 

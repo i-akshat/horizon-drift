@@ -31,6 +31,7 @@
       </div>
     </div>
     <div class="hd-tach-bars">
+      <div class="hd-shift-leds" id="hd-shift-leds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="hd-bar-row hd-bar-rpm"><span>RPM</span><i><b id="hd-t-rpm"></b></i></div>
       <div class="hd-bar-row hd-bar-nos"><span>NOS</span><i><b id="hd-t-nos"></b></i></div>
     </div>
@@ -67,10 +68,20 @@
   mobFault.hidden = true;
   document.body.appendChild(mobFault);
 
+  // Subtle GPU speed-sense vignette overlay (zero per-frame alloc, skipped on reduced motion)
+  const speedVignette = document.createElement('div');
+  speedVignette.id = 'hd-speed-vignette';
+  speedVignette.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(speedVignette);
+
   // ---- 4. Garage Camera Presets, Persistent Paint & Live Engine Rev ----
   const garageEl = $('garage');
   function syncPaintRows() {
     const current = window.HD_GARAGE_PAINT?.getCurrent?.() || null;
+    if (garageEl) {
+      if (current) garageEl.style.setProperty('--hd-garage-tint', current);
+      else garageEl.style.removeProperty('--hd-garage-tint');
+    }
     document.querySelectorAll('#garage .hd-paint-row').forEach(row => {
       row.querySelectorAll('.hd-swatch[data-hex]').forEach(x => {
         const on = !!current && String(x.dataset.hex).toLowerCase() === current.toLowerCase();
@@ -121,6 +132,38 @@
     ];
     paintRow.innerHTML = `<span>PAINT FINISH</span>` + swatches.map(([lbl, hex]) => `<button type="button" class="hd-swatch" title="${lbl}" aria-label="${lbl}" aria-pressed="false" data-hex="${hex}" style="background:${hex}"></button>`).join('') + `<button type="button" class="hd-swatch hd-swatch-reset" title="FACTORY PAINT" aria-label="FACTORY PAINT" aria-pressed="false" data-factory="1">↺</button>`;
     stage.parentNode.insertBefore(paintRow, stage);
+
+    // Garage lighting & surface condition preview strip (V13/V21/V22 lesson)
+    const condRow = document.createElement('div');
+    condRow.className = 'hd-garage-cond';
+    condRow.setAttribute('role', 'group');
+    condRow.setAttribute('aria-label', 'Garage lighting and weather');
+    condRow.innerHTML = `<span>CONDITIONS</span>` + [
+      ['DUSK', 'dusk'],
+      ['DAY', 'day'],
+      ['NIGHT', 'night'],
+      ['STORM', 'storm']
+    ].map(([lbl, id], i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-gcond="${id}" aria-pressed="${i === 0}">${lbl}</button>`).join('');
+    stage.parentNode.insertBefore(condRow, stage);
+    condRow.addEventListener('click', e => {
+      const b = e.target.closest('[data-gcond]');
+      if (!b) return;
+      const mode = b.dataset.gcond;
+      condRow.querySelectorAll('[data-gcond]').forEach(x => {
+        const on = x === b;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', String(on));
+      });
+      try {
+        if (window.HD_WEATHER) {
+          if (mode === 'storm') { window.HD_WEATHER.setTime?.(0); window.HD_WEATHER.setRain?.(1); window.HD_WEATHER.setWet?.(1); }
+          else if (mode === 'day') { window.HD_WEATHER.setTime?.(1); window.HD_WEATHER.setRain?.(0); window.HD_WEATHER.setWet?.(0); }
+          else if (mode === 'night') { window.HD_WEATHER.setTime?.(2); window.HD_WEATHER.setRain?.(0); window.HD_WEATHER.setWet?.(0); }
+          else { window.HD_WEATHER.setTime?.(0); window.HD_WEATHER.setRain?.(0); window.HD_WEATHER.setWet?.(0); }
+        }
+      } catch (_) {}
+    });
+
     syncPaintRows();
 
     paintRow.addEventListener('click', e => {
@@ -173,13 +216,14 @@
 
   // ---- 5. Per-Frame Telemetry Update (cached DOM refs + dirty checks) ----
   const elSpd = $('hd-t-spd'), elGear = $('hd-t-gear'), elRpm = $('hd-t-rpm'), elArc = $('hd-t-arc'), elNos = $('hd-t-nos');
+  const shiftLeds = Array.from(document.querySelectorAll('#hd-shift-leds i'));
   const elTire = $('hd-bt-tire'), elRpPos = $('hd-rp-pos'), elRpMode = $('hd-rp-mode'), elRpCam = $('hd-rp-cam'), elRpDrift = $('hd-rp-drift'), elRpApex = $('hd-rp-apex');
   const btCells = ['fl', 'fr', 'rl', 'rr'].map(k => {
     const el = $('hd-bt-' + k);
     return { el, b: el ? el.querySelector('b') : null, lastTxt: '', lastCls: '' };
   });
   const _camNames = ['LOW CHASE', 'FAR CHASE', 'HOOD CAM', 'ROOF CAM'];
-  const _last = { overlay: null, pos: '', mode: '', cam: '', drift: '', apex: '', kmh: -1, gear: '', rpm: '', nos: '', tire: '', redline: null, dBanner: '', dOn: false, mfTxt: '', mfCls: '', mfHidden: true };
+  const _last = { overlay: null, pos: '', mode: '', cam: '', drift: '', apex: '', kmh: -1, gear: '', rpm: '', nos: '', tire: '', redline: null, dBanner: '', dOn: false, mfTxt: '', mfCls: '', mfHidden: true, ledLit: -1, spdTier: 0 };
 
   const prevExtras = window.extras;
   window.extras = function () {
@@ -261,6 +305,24 @@
     }
     if (isRed !== _last.redline && elGear) { _last.redline = isRed; elGear.classList.toggle('redline', isRed); }
     if (nosStr !== _last.nos && elNos) { _last.nos = nosStr; elNos.style.width = `${nosStr}%`; }
+
+    // 6-segment peripheral LED shift light strip
+    const ledLit = gearIdx === 0 ? 0 : Math.min(6, Math.max(0, Math.floor((rpmPct - 35) / 10)));
+    if (ledLit !== _last.ledLit && shiftLeds.length) {
+      _last.ledLit = ledLit;
+      for (let i = 0; i < shiftLeds.length; i++) {
+        const cls = i < ledLit ? (i >= 4 ? 'on red' : i >= 2 ? 'on amb' : 'on') : '';
+        if (shiftLeds[i].className !== cls) shiftLeds[i].className = cls;
+      }
+    }
+
+    // Subtle speed-sense vignette (high speed / nitro boost)
+    const boostOn = typeof K !== 'undefined' && !!K.Shift && kmh > 100;
+    const spdTier = inOverlay ? 0 : boostOn ? 2 : kmh > 180 ? 1 : 0;
+    if (spdTier !== _last.spdTier) {
+      _last.spdTier = spdTier;
+      speedVignette.className = spdTier === 2 ? 'boost' : spdTier === 1 ? 'fast' : '';
+    }
 
     // Real 4-wheel brake thermal telemetry
     const tTemp = Math.round(typeof tireTemp !== 'undefined' ? tireTemp : 24);

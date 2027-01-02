@@ -796,7 +796,9 @@ body.hd-garage-open :is(#lap,#wx,#help,#map,#pad,#hd-race-pill,#hd-hud-tach,#hd-
 /* Course records, ghost lap delta and personal-best callouts */
 #lap .hd-ghost-delta{display:inline-block;margin-top:2px;font-size:.92em;letter-spacing:.03em}
 #lap .hd-ghost-delta.ahead{color:#7ee2b8}
+#lap .hd-ghost-delta.ahead::before{content:'▲ ';font-size:.82em}
 #lap .hd-ghost-delta.behind{color:#f3b56c}
+#lap .hd-ghost-delta.behind::before{content:'▼ ';font-size:.82em}
 .hd-spec-grid b{overflow-wrap:anywhere}
 .hd-rec-list{display:grid;gap:10px;margin:12px 0 4px}
 .hd-rec-card{padding:12px 14px;background:#ffffff06;border:1px solid #ffffff14;border-left:3px solid #ffffff38;border-radius:8px}
@@ -838,4 +840,92 @@ body.hd-garage-open :is(#lap,#wx,#help,#map,#pad,#hd-race-pill,#hd-hud-tach,#hd-
     scroll-behavior:auto!important;transition:none!important;animation:none!important
   }
   :is(button,a):hover{transform:none!important}
+  #hd-screen-veil,#hd-speed-vignette{display:none!important}
 }
+
+/* Studio transition veil (V31 shutter wipe) */
+#hd-screen-veil{
+  position:fixed;inset:0;z-index:200;display:none;pointer-events:none;
+  background:linear-gradient(160deg,#070b12 0%,#0e1724 65%,#ff573322 100%);
+  border-top:2px solid #ff5733;border-bottom:2px solid #38bdf8;
+}
+
+/* Records modal Ghost Export / Import */
+.hd-rec-head-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hd-rec-export{
+  min-height:28px;padding:3px 8px;border-radius:999px;cursor:pointer;
+  border:1px solid #38bdf866;background:#38bdf814;color:#7dd3fc;
+  font:700 9px 'JetBrains Mono',monospace;letter-spacing:.08em;
+}
+.hd-rec-export:hover{background:#38bdf82c;border-color:#7dd3fc}
+.hd-rec-import{margin:10px 0 4px;padding:10px 12px;border:1px solid #38bdf844;border-radius:8px;background:#38bdf80d}
+.hd-rec-import[hidden]{display:none!important}
+.hd-rec-import label{display:block;margin-bottom:6px;font:700 10px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#7dd3fc}
+.hd-rec-import textarea{
+  width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px 10px;border-radius:6px;
+  border:1px solid #ffffff24;background:#070b12;color:#f4f7fa;
+  font:500 12px/1.4 'JetBrains Mono',monospace;resize:vertical;
+}
+
+/* Garage conditions strip + subtle paint-matched rim tint (V11/V13/V21/V22) */
+#garage{--hd-garage-tint:transparent}
+#garage .garage-card{border-top:2px solid color-mix(in srgb,var(--hd-garage-tint) 65%,#ffffff22)}
+.hd-garage-cond{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.hd-garage-cond span{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#8ea1b2;margin-right:4px}
+.hd-garage-cond button{
+  min-height:34px;padding:5px 10px;border-radius:6px;cursor:pointer;
+  border:1px solid #ffffff1c;background:#0c141e;color:#cbd5e1;
+  font:700 10px 'JetBrains Mono',monospace;letter-spacing:.08em;
+}
+.hd-garage-cond button.on{border-color:#38bdf8;background:#38bdf822;color:#f0f9ff}
+
+/* 6-segment peripheral LED shift light strip inside tachometer */
+.hd-shift-leds{display:flex;gap:4px;margin-bottom:5px}
+.hd-shift-leds i{flex:1;height:4px;border-radius:999px;background:#ffffff14;transition:background .08s,box-shadow .08s}
+.hd-shift-leds i.on{background:#38bdf8;box-shadow:0 0 6px #38bdf8aa}
+.hd-shift-leds i.on.amb{background:#f3b56c;box-shadow:0 0 6px #f3b56caa}
+.hd-shift-leds i.on.red{background:#ef4444;box-shadow:0 0 8px #ef4444cc}
+
+/* High-speed & boost edge vignette */
+#hd-speed-vignette{
+  position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;
+  transition:opacity .35s ease;
+  background:radial-gradient(ellipse at center,transparent 56%,rgba(56,189,248,.16) 100%);
+}
+#hd-speed-vignette.fast{opacity:.65}
+#hd-speed-vignette.boost{
+  opacity:1;
+  background:radial-gradient(ellipse at center,transparent 50%,rgba(255,87,51,.22) 100%);
+}
+@media(max-width:768px),(pointer:coarse){
+  .hd-garage-cond button,.hd-rec-export{min-height:44px;padding:6px 12px}
+  .hd-rec-import textarea{font-size:max(16px,1rem)!important}
+}
+
+/* Global CSS micro-craft: crisp tabular telemetry numerals, scrollbars, tactile press & modal polish */
+#spd b,#lap,#hd-t-spd,#hd-t-gear,.hd-rec-grid b,.hd-mm-spec-card b,#hd-mm-clock{
+  font-variant-numeric:tabular-nums;
+}
+::selection{background:#ff573355;color:#fff}
+:is(.list,.hd-modal-card,.hd-pause-card,.story-panel,.mission-panel)::-webkit-scrollbar{width:6px;height:6px}
+:is(.list,.hd-modal-card,.hd-pause-card,.story-panel,.mission-panel)::-webkit-scrollbar-track{background:transparent}
+:is(.list,.hd-modal-card,.hd-pause-card,.story-panel,.mission-panel)::-webkit-scrollbar-thumb{
+  background:rgba(255,255,255,.22);border-radius:999px;
+}
+:is(.list,.hd-modal-card,.hd-pause-card,.story-panel,.mission-panel)::-webkit-scrollbar-thumb:hover{
+  background:rgba(255,87,51,.55);
+}
+.hd-land-enter:active,.hd-land-secondary:active,.hd-mm-btn:active,.hd-modal-close:active,.hd-modal-sec:active,.hd-modal-danger:active,.hd-rec-export:active,.hd-garage-cond button:active{
+  transform:translateY(1px) scale(.99);
+}
+.hd-modal-card,.hd-pause-card,.hd-exit-card{
+  box-shadow:0 28px 90px rgba(0,0,0,.78),0 1px 0 rgba(255,255,255,.1) inset;
+}
+#hd-hud-tach,#hd-brake-telemetry,#hd-race-pill{
+  box-shadow:0 10px 28px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.08) inset;
+}
+.hd-rec-card{transition:border-color .18s ease,background .18s ease}
+.hd-rec-card:hover{border-color:rgba(255,255,255,.26)}
+.hd-rec-card.is-active:hover{border-color:#7dd3fc}
+#hd-screen-veil{will-change:transform}
+.hd-land-center{will-change:transform;transition:transform .12s ease-out}

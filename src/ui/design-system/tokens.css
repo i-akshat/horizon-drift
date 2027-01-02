@@ -81,11 +81,44 @@ body.hd-language-hi{
   font-family:"Noto Sans Devanagari","Mangal",system-ui,sans-serif!important;
   font-style:normal;
   letter-spacing:normal;
+  line-height:1.45;
 }
 body.hd-language-hi :is(.hd-mm-live-pill,#hd-mm-clock,.hd-mm-chip,.hd-mm-sub,.hd-mm-btn,.hd-mm-spec-card,.hd-spec-controls,.hd-mm-foot,.hd-land-copy,.hd-land-env,.hd-land-specs,.hd-modal-card,.hd-pause-card,.hd-exit-card,#help,#lap,#wx,#hd-race-pill,#hd-brake-telemetry,#hd-drift-banner){
   font-family:"Noto Sans Devanagari","Mangal",system-ui,sans-serif!important;
   font-style:normal!important;
   letter-spacing:normal!important;
+  line-height:1.42;
 }
-#hd-language{min-width:142px;min-height:38px;padding:7px 10px;background:#0d141d;color:#f4f1ea;border:1px solid #ffffff36;border-radius:7px;font:600 13px "Noto Sans Devanagari","Mangal",system-ui,sans-serif}
+#hd-language{min-width:142px;min-height:44px;padding:7px 10px;background:#0d141d;color:#f4f1ea;border:1px solid #ffffff36;border-radius:7px;font:600 14px "Noto Sans Devanagari","Mangal",system-ui,sans-serif}
 .hd-language-row{align-items:center}
+
+/* Consistent keyboard focus-visible and Web Interface Guidelines baseline */
+:is(button,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:var(--hd-focus-ring);
+  outline-offset:2px;
+}
+.hd-focus-group:focus-within{
+  border-color:rgba(255,208,138,.55);
+}
+@keyframes hd-shimmer{
+  0%{background-position:-200% 0}
+  100%{background-position:200% 0}
+}
+.hd-skeleton{
+  background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.11) 50%,rgba(255,255,255,.04) 75%);
+  background-size:200% 100%;
+  animation:hd-shimmer 1.4s ease-in-out infinite;
+  border-radius:6px;
+}
+@media(max-width:768px),(pointer:coarse){
+  :is(input[type="text"],input[type="search"],select,textarea){
+    font-size:max(16px,1rem)!important;
+  }
+  .hd-garage-tools button,.hd-swatch,.hd-r3f-close{
+    min-height:44px;
+    min-width:44px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hd-skeleton{animation:none!important}
+}

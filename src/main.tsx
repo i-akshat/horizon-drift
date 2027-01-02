@@ -7,10 +7,12 @@ import { App } from './app/App';
 import { gameBus } from './core/events/bus';
 import { createFourCornerBrakes, stepBrakes } from './game/simulation/brakes';
 import { computeDriftPoints, computeLateralVelocityRetention, computeTireGripFactor, createDriftCombo, stepDriftCombo } from './game/simulation/drift';
-import { buildGhostTimeline, createGhostRecorder, ghostDeltaAt, parseGhostLap, recordGhostSample, sampleGhostAt, snapshotGhostLap } from './game/simulation/ghost';
+import { buildGhostTimeline, computeSectorSplits, createGhostRecorder, exportGhostJson, ghostDeltaAt, importGhostJson, parseGhostLap, recordGhostSample, sampleGhostAt, snapshotGhostLap } from './game/simulation/ghost';
 import { RIVAL_PROFILES, rivalLaneOffset, rivalTargetSpeed } from './game/simulation/rivals';
 import { answerBendCall, brakePrecisionGrade, buildBrakePrecisionCheckpoints, createBendCallRun, createBrakePrecisionRun, createInspectionRun, finishBendCallRun, finishInspectionRun, recordBrakePrecisionProgress, stepBendCallRun, stepInspectionRun } from './game/simulation/waterlineObjectives';
+import { formatDelta, formatLapLabel, formatLapTime, formatNumber, formatSpeed, getActiveLocale, LOCALE_META, parseLocale, SUPPORTED_LOCALES, translate } from './i18n';
 import { normalizePaintHex, parseBestLap, parseCourseRecords, parseGaragePaintMap, parseSettings, parseWaterlineSave, sanitizeQualityTier } from './platform/storage';
+import { applyUrlStateToStorage, buildUrlStateSearch, parseUrlState, syncUrlStateParam } from './platform/urlState';
 import { deriveWaterlineEnding, readWaterlineSurvey } from './story/waterlineOutcome';
 import { DEFAULT_TRACK_PROFILE_ID, parseTrackProfileId, TRACK_PROFILES, type TrackProfileId } from './game/track/trackProfiles';
 import {
@@ -48,6 +50,9 @@ declare global {
       sampleGhostAt: typeof sampleGhostAt;
       buildGhostTimeline: typeof buildGhostTimeline;
       ghostDeltaAt: typeof ghostDeltaAt;
+      exportGhostJson: typeof exportGhostJson;
+      importGhostJson: typeof importGhostJson;
+      computeSectorSplits: typeof computeSectorSplits;
       createBrakePrecisionRun: typeof createBrakePrecisionRun;
       recordBrakePrecisionProgress: typeof recordBrakePrecisionProgress;
       brakePrecisionGrade: typeof brakePrecisionGrade;
@@ -72,6 +77,24 @@ declare global {
       parseGaragePaintMap: typeof parseGaragePaintMap;
       parseGhostLap: typeof parseGhostLap;
       parseCourseRecords: typeof parseCourseRecords;
+    };
+    HD_I18N: {
+      locales: typeof SUPPORTED_LOCALES;
+      meta: typeof LOCALE_META;
+      parseLocale: typeof parseLocale;
+      getActiveLocale: typeof getActiveLocale;
+      t: typeof translate;
+      formatLapLabel: typeof formatLapLabel;
+      formatNumber: typeof formatNumber;
+      formatLapTime: typeof formatLapTime;
+      formatDelta: typeof formatDelta;
+      formatSpeed: typeof formatSpeed;
+    };
+    HD_URL_STATE: {
+      parse: typeof parseUrlState;
+      buildSearch: typeof buildUrlStateSearch;
+      applyToStorage: typeof applyUrlStateToStorage;
+      syncParam: typeof syncUrlStateParam;
     };
     HD_WATERLINE: {
       sectors: typeof WATERLINE_SECTORS;
@@ -105,6 +128,9 @@ window.HD_SIM = {
   sampleGhostAt,
   buildGhostTimeline,
   ghostDeltaAt,
+  exportGhostJson,
+  importGhostJson,
+  computeSectorSplits,
   createBrakePrecisionRun,
   recordBrakePrecisionProgress,
   brakePrecisionGrade,
@@ -130,6 +156,27 @@ window.HD_STORAGE = {
   parseGhostLap,
   parseCourseRecords
 };
+window.HD_I18N = {
+  locales: SUPPORTED_LOCALES,
+  meta: LOCALE_META,
+  parseLocale,
+  getActiveLocale,
+  t: translate,
+  formatLapLabel,
+  formatNumber,
+  formatLapTime,
+  formatDelta,
+  formatSpeed
+};
+window.HD_URL_STATE = {
+  parse: parseUrlState,
+  buildSearch: buildUrlStateSearch,
+  applyToStorage: applyUrlStateToStorage,
+  syncParam: syncUrlStateParam
+};
+if (typeof window !== 'undefined' && window.location?.search) {
+  applyUrlStateToStorage(window.location.search);
+}
 let activeTrackProfile: TrackProfileId = DEFAULT_TRACK_PROFILE_ID;
 try {
   activeTrackProfile = parseTrackProfileId(localStorage.getItem('hd-track-profile'));
