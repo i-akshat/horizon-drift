@@ -930,7 +930,10 @@ body.hd-garage-open :is(#lap,#wx,#help,#map,#pad,#hd-race-pill,#hd-hud-tach,#hd-
 #hd-screen-veil{will-change:transform}
 .hd-land-center{will-change:transform;transition:transform .12s ease-out}
 
-/* Keep Records modal actions unclipped at 1280x720 even when Import/Confirm expands */
+/* Records modal actions unclipped at 1280x720 + zero right-edge Paddock scrollbar */
+@media(min-width:960px) and (min-height:680px){
+  #hd-menu-shell{overflow-y:hidden!important}
+}
 .hd-modal-card{max-height:calc(100svh - 32px);overflow-y:auto;overscroll-behavior:contain}
 .hd-rec-list{max-height:46svh;overflow-y:auto;padding-right:4px}
 @media(min-width:601px) and (max-height:820px){

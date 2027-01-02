@@ -11,17 +11,19 @@ const glow=(r,g,b)=>{const m=new T.MeshBasicMaterial();m.color.setRGB(r,g,b);ret
 const mkTex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
 
 const railTex=mkTex(128,64,(g,w,h)=>{g.fillStyle='#9aa3ad';g.fillRect(0,0,w,h);g.fillStyle='#6c7580';g.fillRect(0,10,w,12);g.fillRect(0,42,w,12);g.fillStyle='#cbd5e1';g.fillRect(0,26,w,12)});
-const chevTex=mkTex(128,128,(g,w,h)=>{g.fillStyle='#f59e0b';g.fillRect(0,0,w,h);g.fillStyle='#111827';for(let x=-64;x<w+64;x+=48){g.beginPath();g.moveTo(x,0);g.lineTo(x+24,0);g.lineTo(x+52,h/2);g.lineTo(x+24,h);g.lineTo(x,h);g.lineTo(x+28,h/2);g.closePath();g.fill()}});
+const chevTex=mkTex(128,128,(g,w,h)=>{g.fillStyle='#0c1017';g.fillRect(0,0,w,h);g.fillStyle='#ff9f1c';for(let x=-64;x<w+64;x+=52){g.beginPath();g.moveTo(x,10);g.lineTo(x+26,10);g.lineTo(x+54,h/2);g.lineTo(x+26,h-10);g.lineTo(x,h-10);g.lineTo(x+28,h/2);g.closePath();g.fill()}g.strokeStyle='#ff5733';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6)});
 
 const gap=Math.max(1,Math.round(n/160)),posts=spots(gap,8.4),lamps=spots(gap*10,10.6);
 // Sleek dark reflector bollards with amber/red top lenses (no shadow pass on emissive caps)
 place(new T.BoxGeometry(.14,.78,.14),std(0x1f2630,.55,.25),posts,.39);
 place(new T.BoxGeometry(.15,.12,.15),glow(2.6,.75,.18),posts,.72,0,1,1,1,false);
-// Articulated tapered streetlights with concrete footings
+// Articulated tapered streetlights with concrete footings + warm volumetric pools
 place(new T.CylinderGeometry(.24,.28,.45,8),std(0x646c75,.9,.05),lamps,.22);
 place(new T.CylinderGeometry(.065,.13,6.4,8),std(0x2f3742,.42,.82),lamps,3.2);
 place(new T.BoxGeometry(1.65,.1,.14),std(0x2f3742,.42,.82),lamps,6.35,.78);
-place(new T.BoxGeometry(.55,.12,.32),glow(3.1,2.4,1.5),lamps,6.27,1.5,1,1,1,false);
+place(new T.BoxGeometry(.55,.12,.32),glow(3.4,2.45,1.45),lamps,6.27,1.5,1,1,1,false);
+const lampConeMat=new T.MeshBasicMaterial({color:0xffb86c,transparent:true,opacity:.048,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+place(new T.ConeGeometry(4.2,6.2,12,1,true),lampConeMat,lamps,3.15,1.5,1,1,1,false);
 
 // Continuous Armco steel guardrails + H-posts along circuit edges
 const railSpots=[];
@@ -55,7 +57,7 @@ for(let i=0;i<n;i+=4){
 }
 if(chevSpots.length){
  place(new T.CylinderGeometry(.05,.06,2.1,6),std(0x2a313a,.6,.7),chevSpots,1.05);
- place(new T.BoxGeometry(1.15,.85,.08),std(0xffffff,.45,.15,{map:chevTex}),chevSpots,2.05);
+ place(new T.BoxGeometry(1.2,.88,.08),new T.MeshStandardMaterial({map:chevTex,emissive:0xff8a1a,emissiveMap:chevTex,emissiveIntensity:.85,roughness:.35,metalness:.25}),chevSpots,2.05);
 }
 if(tireSpots.length){
  const tGeo=new T.TorusGeometry(.34,.15,8,14).rotateX(Math.PI/2);

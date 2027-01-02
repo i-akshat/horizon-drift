@@ -48,13 +48,22 @@ normal=normalize(abs(dt_)*normal-sign(dt_)*(dFdx(hb)*r1+dFdy(hb)*r2)*${k.toFixed
 const splat=(c,a)=>{const t=tex(c,a,[1,1]).map;t.encoding=T.LinearEncoding;return{value:t}};
 const palette=trackProfile.terrain;
 const layers={tg:splat(palette.grass,.85),ts:splat(palette.soil,.45),tr:splat(palette.rock,1.05),tw:splat(palette.highland,.2)};
-const gm=patch(new T.MeshStandardMaterial({vertexColors:true,normalMap:tex([128,128,128],0,[1,1]).normalMap,normalScale:new T.Vector2(1.4,1.4),roughness:.92}),
-BUMP(.09)+`if(vW.y<0.){vec2 p=vW.xz*.55;for(int i=1;i<4;i++)p+=vec2(sin(p.y+time*.8),cos(p.x+time*.7))*.7;
+const gm=patch(new T.MeshStandardMaterial({vertexColors:true,normalMap:tex([128,128,128],0,[1,1]).normalMap,normalScale:new T.Vector2(1.85,1.85),roughness:.9}),
+BUMP(.14)+`if(vW.y<0.){vec2 p=vW.xz*.55;for(int i=1;i<4;i++)p+=vec2(sin(p.y+time*.8),cos(p.x+time*.7))*.7;
 totalEmissiveRadiance+=sunC*pow(1.-abs(sin(p.x)*sin(p.y)),7.)*.35*smoothstep(-7.,-.2,vW.y);}`);
 const base=gm.onBeforeCompile;gm.onBeforeCompile=q=>{base(q);Object.assign(q.uniforms,layers);
-q.fragmentShader='uniform sampler2D tg,ts,tr,tw;\n'+q.fragmentShader.replace('#include <map_fragment>',`float sl=1.-abs(normalize(cross(dFdx(vW),dFdy(vW))).y);
-vec3 g=mix(texture2D(tg,vUv).rgb,texture2D(tg,vUv*.17).rgb,.45);g=mix(g,texture2D(ts,vUv*1.2).rgb,1.-smoothstep(.4,2.2,vW.y));
-g=mix(g,texture2D(tr,vUv*.75).rgb,smoothstep(.08,.25,sl));g=mix(g,texture2D(tw,vUv).rgb,smoothstep(23.,33.,vW.y));g=mix(g,texture2D(ts,vUv*1.8).rgb*.65,smoothstep(.5,.62,texture2D(tr,vUv*.08).r)*.85);g*=.82+.38*texture2D(tr,vUv*5.2).r;diffuseColor.rgb*=pow(g,vec3(2.2));`)};
+q.fragmentShader='uniform sampler2D tg,ts,tr,tw;\n'+q.fragmentShader.replace('#include <map_fragment>',`vec3 fn=normalize(cross(dFdx(vW),dFdy(vW)));float sl=1.-abs(fn.y);
+vec3 grassC=mix(texture2D(tg,vUv*.9).rgb,texture2D(tg,vUv*.16).rgb,.5)*vec3(.66,.78,.56);
+vec3 soilC=texture2D(ts,vUv*1.15).rgb*vec3(.78,.60,.44);
+float strata=.74+.26*sin(vW.y*1.35+texture2D(tr,vUv*.22).r*4.5);
+vec3 rockC=texture2D(tr,vUv*.68).rgb*vec3(.52,.50,.48)*strata;
+vec3 ridgeC=texture2D(tw,vUv*.55).rgb*vec3(.42,.48,.38);
+vec3 g=mix(grassC,soilC,1.-smoothstep(.6,3.2,vW.y));
+g=mix(g,rockC,smoothstep(.12,.38,sl));
+g=mix(g,mix(ridgeC,rockC,.68),smoothstep(18.,38.,vW.y));
+g=mix(g,soilC*.72,smoothstep(.54,.68,texture2D(tr,vUv*.09).r)*.62);
+float vergeAo=.78+.22*smoothstep(0.,.45,texture2D(tr,vUv*4.8).r);
+g*=vergeAo;diffuseColor.rgb*=pow(max(g,vec3(.02)),vec3(2.2));`)};
 const M=64,levels=[2,4,8,16].map(c=>{const g=new T.PlaneGeometry(1,1,M,M);g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array((M+1)**2*3),3));
 const m=new T.Mesh(g,gm);m.frustumCulled=false;m.receiveShadow=true;scene.add(m);return{c,g,key:''}});
 function clip(px,pz){let inner=null;for(const L of levels){const{c,g}=L,x0=Math.round(px/(2*c))*2*c,z0=Math.round(pz/(2*c))*2*c,h=M*c/2,key=[x0,z0,inner&&inner.x,inner&&inner.z].join();

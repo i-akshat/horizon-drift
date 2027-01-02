@@ -7,11 +7,12 @@ const flakeN=dtex((x,y)=>[128+(hash(x,y)-.5)*90,128+(hash(y,x+7)-.5)*90,245]),fl
 const weave=(x,y)=>((x>>3)+(y>>3))%4<2,carbon=new T.MeshStandardMaterial({metalness:.5,roughness:1,map:dtex((x,y)=>gray(weave(x,y)?34:16),3,3),
 roughnessMap:dtex((x,y)=>gray(weave(x,y)?60:120),3,3),normalMap:dtex((x,y)=>weave(x,y)?[128+((x&7)-3.5)*18,128,235]:[128,128+((y&7)-3.5)*18,235],3,3)});
 carbon.map.encoding=T.sRGBEncoding;
-const paint=patch(new T.MeshPhysicalMaterial({color:new T.Color(0x00889a).convertSRGBToLinear(),metalness:.7,roughness:1,roughnessMap:flakeR,normalMap:flakeN,normalScale:new T.Vector2(.12,.12),clearcoat:1,clearcoatRoughness:.04,vertexColors:true}),
-`float rv=fract(vUv.y/6.),sf=min(rv,1.-rv);diffuseColor.rgb*=.85+.3*fract(sin(dot(floor(vUv*700.),vec2(12.9,78.2)))*43758.5);
-if(sf>.15&&sf<.168)diffuseColor.rgb=vec3(1.,.28,0.);if(sf>.34)diffuseColor.rgb=vec3(.008)+.012*mod(floor(vUv.x*30.)+floor(vUv.y*30.),2.);
-totalEmissiveRadiance+=(sunC*.5+vec3(.1,.25,.5))*pow(1.-abs(dot(normal,E)),3.)*.6;
-if(vW.y<.9){vec2 p=vW.xz*3.+time;totalEmissiveRadiance+=sunC*pow(1.-abs(sin(p.x+sin(p.y))*sin(p.y+sin(p.x))),8.)*.4;}`);
+const paint=patch(new T.MeshPhysicalMaterial({color:new T.Color(0x00889a).convertSRGBToLinear(),metalness:.82,roughness:1,roughnessMap:flakeR,normalMap:flakeN,normalScale:new T.Vector2(.09,.09),clearcoat:1,clearcoatRoughness:.035,vertexColors:true}),
+`float rv=fract(vUv.y/6.),sf=min(rv,1.-rv);diffuseColor.rgb*=.9+.2*fract(sin(dot(floor(vUv*760.),vec2(12.9,78.2)))*43758.5);
+if(sf>.152&&sf<.166)diffuseColor.rgb=vec3(.98,.32,.06);
+if(sf>.34)diffuseColor.rgb=vec3(.016,.019,.024)+.01*mod(floor(vUv.x*32.)+floor(vUv.y*32.),2.);
+float fr=pow(1.-abs(dot(normalize(normal),E)),3.2);
+totalEmissiveRadiance+=(sunC*.38+vec3(.12,.22,.42))*fr*.48;`);
 const std=(color,metalness,roughness,x={})=>new T.MeshStandardMaterial({color,metalness,roughness,...x});
 const dark=std(0x030405,.4,.5),chrome=std(0xbfc6cc,1,.18,{roughnessMap:flakeR}),orange=std(0xff5a00,.3,.4),
 glass=new T.MeshPhysicalMaterial({color:0x061018,metalness:.3,roughness:.03,transparent:true,opacity:.3,clearcoat:1,side:2});
@@ -142,8 +143,8 @@ for(const k of[.25,.65])box(.04,.22,.5,carbon,x*k,.3,-2.25)}
 box(1.7,.06,.06,tail,0,.86,-2.38);box(1.74,.14,.03,new T.MeshPhysicalMaterial({color:0x550000,emissive:0x440000,transparent:true,opacity:.5,roughness:.05}),0,.86,-2.39);
 for(let i=0;i<6;i++)box(1.1-i*.07,.025,.09,carbon,0,1.06,-1.45-i*.13);
 // wheels: directional treaded tyre, turbine rim, slotted cross-drilled glowing rotor & 6-piston caliper
-const tyreMap=dtex((x,y)=>(y<24||y>232)?[24,25,28]:[14,15,18],6,1);tyreMap.encoding=T.sRGBEncoding;
-const tyre=std(0xffffff,0,.86,{map:tyreMap,normalMap:dtex((x,y)=>[128,(y+Math.abs((x%128)-64)*.65)%28<7?32:128,236],6,1),roughnessMap:dtex((x,y)=>gray((y<24||y>232)?180:225))});
+const tyreMap=dtex((x,y)=>(y<24||y>232)?[36,39,44]:[20,22,26],6,1);tyreMap.encoding=T.sRGBEncoding;
+const tyre=std(0xffffff,.04,.74,{map:tyreMap,normalMap:dtex((x,y)=>[128,(y+Math.abs((x%128)-64)*.65)%28<7?32:128,236],6,1),roughnessMap:dtex((x,y)=>gray((y<24||y>232)?155:210))});
 const holes=dtex((x,y)=>{const d=Math.hypot(x%32-16,y%32-16)<5.5,sl=((x+y)%48)<4;return gray(d||sl?24:172)},2,2);
 const disc=std(0x8c949e,.92,.35,{map:holes,emissive:0xff4a10,emissiveMap:holes,emissiveIntensity:0});
 const prof=[[.3,-.2],[.4,-.2],[.45,-.14],[.45,.14],[.4,.2],[.3,.2]].map(([x,y])=>new T.Vector2(x,y));
@@ -183,7 +184,7 @@ line([[.72,.86],[.78,.52],[.62,.4],[-.55,.4],[-.72,.56],[-.66,.88]],s);line([[-.
 for(const o of body.children)if(o.material===head)o.visible=false;
 const baseStyle=window.HD_CAR_SHAPE.setStyle;window.HD_CAR_SHAPE.setStyle=(...a)=>{baseStyle.apply(window.HD_CAR_SHAPE,a);seams()};seams();
 // soft contact occlusion under the car
-const blob=add(new T.PlaneGeometry(3,5.6).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,depthWrite:false,alphaMap:dtex((x,y)=>gray(190*sm(1-Math.hypot(x-128,y-128)/128,0,.6)))}),0,.008,0,car);blob.castShadow=blob.receiveShadow=false;
+const blob=add(new T.PlaneGeometry(3.1,5.7).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.78,depthWrite:false,alphaMap:dtex((x,y)=>gray(235*sm(1-Math.hypot(x-128,y-128)/128,0,.55)))}),0,.009,0,car);blob.castShadow=blob.receiveShadow=false;
 const beam=new T.SpotLight(0xfff0cc,0,90,.5,.6);beam.position.set(0,1,2);beam.target.position.set(0,0,20);car.add(beam,beam.target);scene.add(car);
 
 // checkpoints (emissive)

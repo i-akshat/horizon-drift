@@ -324,6 +324,9 @@ return()=>{
  hemi.intensity=mix(.26,.68,dayF)*(1+wx*.2)+duskF*.12;
  // Keep dusk, night and overcast haze atmospheric while preserving far-road and silhouette readability.
  fogK=mix(mix(.0062,.0034,dayF),.0105,wx)+duskF*.0005;
+ // Showroom 3-point hero rim/key fill during Landing & Paddock menu (zero shadow cost, off during driving)
+ if(!window._hdShowKey){window._hdShowKey=new T.PointLight(0xffd7b0,0,16,1.6);window._hdShowKey.position.set(3.4,2.8,4.2);window._hdShowRim=new T.PointLight(0x7cc8ff,0,14,1.6);window._hdShowRim.position.set(-3.6,2.1,-3.8);car.add(window._hdShowKey,window._hdShowRim)}
+ {const showOn=window.HD_PRESENTATION_ACTIVE&&window.HD_PRESENTATION_ACTIVE();const tgtK=showOn?mix(2.6,1.1,dayF):0;const tgtR=showOn?mix(1.7,.65,dayF):0;window._hdShowKey.intensity+=(tgtK-window._hdShowKey.intensity)*.16;window._hdShowRim.intensity+=(tgtR-window._hdShowRim.intensity)*.16}
  if(wetAuto)fog.uniforms.wet.value=CL(.85*wxRain,0,.9);
  sun.shadow.radius=3+(1-dayF)*3+wx*3;
  tod=sunElev>.32?0:sunElev>-.04?1:2;

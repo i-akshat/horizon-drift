@@ -207,6 +207,11 @@ check('visual QA and truthful perf guards', () => {
   if (style.includes('.list button>i{max-width:64px')) throw new Error('Garage class badge max-width must allow ROAD COUPE without truncation');
   if (menu.includes('10 MISSIONS · 5 SECTORS →')) throw new Error('Story card subtitle must not duplicate the trailing arrow');
   if (!drv.includes('_lastLapHtml') || !drv.includes('_lastSubHtml')) throw new Error('HUD #lap and #sub DOM writes must be dirty-checked');
+  if (!drv.includes('m.position.y+=.006')) throw new Error('Start/finish strip must stay flush (+0.006) so hero tires do not clip');
+  const car = fs.readFileSync(path.join(root, 'js', '03-car.js'), 'utf8');
+  if (car.includes('vW.y<.9')) throw new Error('Old wavy side-skirt emissive shader must stay removed');
+  const ts = fs.readFileSync(path.join(root, 'js', '15-trackside.js'), 'utf8');
+  if (!ts.includes('lampConeMat') || !ts.includes('emissiveMap:chevTex')) throw new Error('Trackside missing streetlight cones or illuminated apex chevrons');
 });
 
 console.log(`\nSummary: ${fail ? fail + ' FAILED' : 'ALL CHECKS PASSED'}`);
