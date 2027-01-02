@@ -240,8 +240,8 @@ const flagTex6=paintTex(512,96,g=>{const cols=['#0b3d91','#e8e8e8','#c4161c','#f
 const flagMat6=new T.MeshStandardMaterial({map:flagTex6,side:2,roughness:.85});
 flagMat6.onBeforeCompile=q=>{q.uniforms.time=U.time;q.vertexShader='uniform float time;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat fl=(position.x+3.)/6.;transformed.z+=sin(time*5.+position.x*1.7+position.y)*.16*fl;transformed.y+=sin(time*3.9+position.x*2.4)*.05*fl;')};
 flagMat6.customProgramCacheKey=()=>'cloth6';
-for(const [k,off,y] of [[16,0,9.3],[16,-8,7.4],[16,8,7.4],[590,10,5.2]]){const p=pts[k],n=pts[(k+1)%600],d=n.clone().sub(p).normalize();
- const f=new T.Mesh(new T.PlaneGeometry(6,1.15,20,4),flagMat6);f.position.set(p.x+d.z*off,p.y+y,p.z-d.x*off);f.rotation.y=Math.atan2(d.x,d.z);f.castShadow=true;scene.add(f)}
+for(const [k,off,y] of [[16,-8.6,7.8],[16,8.6,7.8],[590,10,5.2]]){const p=pts[k],n=pts[(k+1)%600],d=n.clone().sub(p).normalize();
+ const f=new T.Mesh(new T.PlaneGeometry(6,1.15,20,4),flagMat6);f.position.set(p.x+d.z*off,p.y+y,p.z-d.x*off);f.rotation.y=Math.atan2(d.x,d.z)+Math.PI;f.castShadow=true;scene.add(f)}
 // ---- volumetric headlight beams, brake glow, exhaust shock diamonds ----
 function beamMat6(len,mode,col){return new T.ShaderMaterial({transparent:true,depthWrite:false,side:2,blending:T.AdditiveBlending,uniforms:{op:{value:0},len:{value:len},mode:{value:mode},col:{value:new T.Color(...col)}},
  vertexShader:'varying vec3 vLp,vN,vV;void main(){vLp=position;vN=normalMatrix*normal;vec4 mv=modelViewMatrix*vec4(position,1.);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}',
