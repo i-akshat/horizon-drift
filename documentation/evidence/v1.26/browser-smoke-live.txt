@@ -1,0 +1,360 @@
+
+## hash parity
+{
+  "checked": 42,
+  "bad": [
+    {
+      "f": "assets/favicon-ktAX1XxM.svg",
+      "url": "/assets/favicon-ktAX1XxM.svg",
+      "status": 404,
+      "match": false,
+      "local": "7b43c062cc3a3b21",
+      "live": "e3b0c44298fc1c14"
+    },
+    {
+      "f": "assets/manifest.json",
+      "url": "/assets/manifest.json",
+      "status": 200,
+      "match": false,
+      "local": "3799708f2224e52d",
+      "live": "f3ec45837610a84e"
+    },
+    {
+      "f": "css/style.css",
+      "url": "/css/style.css",
+      "status": 200,
+      "match": false,
+      "local": "f8c42b916cfccb98",
+      "live": "d61dd263d0f26ced"
+    },
+    {
+      "f": "index.html",
+      "url": "/index.html",
+      "status": 200,
+      "match": false,
+      "local": "241aa75016db11ec",
+      "live": "52d6e5b6335f9809"
+    },
+    {
+      "f": "index.html",
+      "url": "/",
+      "status": 200,
+      "match": false,
+      "local": "241aa75016db11ec",
+      "live": "52d6e5b6335f9809"
+    },
+    {
+      "f": "js/01-core.js",
+      "url": "/js/01-core.js",
+      "status": 200,
+      "match": false,
+      "local": "bc4415193704b838",
+      "live": "1b2354619cec6851"
+    },
+    {
+      "f": "js/02-road-trees.js",
+      "url": "/js/02-road-trees.js",
+      "status": 200,
+      "match": false,
+      "local": "f52a858217686a90",
+      "live": "d0931ddee91bc0bb"
+    },
+    {
+      "f": "js/03-car.js",
+      "url": "/js/03-car.js",
+      "status": 200,
+      "match": false,
+      "local": "d891ab16912f139f",
+      "live": "e84c189472ea99db"
+    },
+    {
+      "f": "js/07-garage.js",
+      "url": "/js/07-garage.js",
+      "status": 200,
+      "match": false,
+      "local": "a4cab13700704314",
+      "live": "3730a089389d3594"
+    },
+    {
+      "f": "js/08-engine-smoke.js",
+      "url": "/js/08-engine-smoke.js",
+      "status": 200,
+      "match": false,
+      "local": "65f16eb8604fb629",
+      "live": "63baa0a4a32d1187"
+    },
+    {
+      "f": "js/09-story-audio.js",
+      "url": "/js/09-story-audio.js",
+      "status": 200,
+      "match": false,
+      "local": "2dd5fb76589c4c88",
+      "live": "202045c973bda8dd"
+    },
+    {
+      "f": "js/10-cinematic-detail.js",
+      "url": "/js/10-cinematic-detail.js",
+      "status": 200,
+      "match": false,
+      "local": "2e4b6876418c7d7f",
+      "live": "e3b502a49408d86c"
+    },
+    {
+      "f": "js/12-glsl-fx.js",
+      "url": "/js/12-glsl-fx.js",
+      "status": 200,
+      "match": false,
+      "local": "45ad611dc002893c",
+      "live": "2a5f9d968d8ba25e"
+    },
+    {
+      "f": "js/13-dynamic-hud.js",
+      "url": "/js/13-dynamic-hud.js",
+      "status": 200,
+      "match": false,
+      "local": "99fa4627b966a686",
+      "live": "31dd3b8ae613ef3f"
+    },
+    {
+      "f": "js/14-i18n.js",
+      "url": "/js/14-i18n.js",
+      "status": 200,
+      "match": false,
+      "local": "a1c9efdaa99f166b",
+      "live": "4525fda178bdb467"
+    },
+    {
+      "f": "js/15-trackside.js",
+      "url": "/js/15-trackside.js",
+      "status": 200,
+      "match": false,
+      "local": "540f06e3ba218f85",
+      "live": "98c5daa7b3f127b3"
+    },
+    {
+      "f": "sounds/engines/README.txt",
+      "url": "/sounds/engines/README.txt",
+      "status": 200,
+      "match": false,
+      "local": "699c4816ffd368cd",
+      "live": "97896cd1a8d6cf31"
+    }
+  ],
+  "sample": [
+    {
+      "f": "assets/brand/favicon.svg",
+      "url": "/assets/brand/favicon.svg",
+      "status": 200,
+      "match": true,
+      "local": "7b43c062cc3a3b21",
+      "live": "7b43c062cc3a3b21"
+    },
+    {
+      "f": "assets/brand/logo.png",
+      "url": "/assets/brand/logo.png",
+      "status": 200,
+      "match": true,
+      "local": "0c68d9cb040a8425",
+      "live": "0c68d9cb040a8425"
+    },
+    {
+      "f": "assets/brand/poster.jpg",
+      "url": "/assets/brand/poster.jpg",
+      "status": 200,
+      "match": true,
+      "local": "946635f39bfc92c1",
+      "live": "946635f39bfc92c1"
+    },
+    {
+      "f": "assets/brand/poster.png",
+      "url": "/assets/brand/poster.png",
+      "status": 200,
+      "match": true,
+      "local": "b814ac3877670afa",
+      "live": "b814ac3877670afa"
+    }
+  ]
+}
+
+## live boot
+{
+  "ok": true,
+  "ms": 17825
+}
+
+## live version
+{
+  "ver": "BUILD v1.26.0",
+  "hd": "1.26.0",
+  "three": true,
+  "gsap": true,
+  "title": "Horizon Drift",
+  "simGhost": true,
+  "storageRecords": true,
+  "recordsApi": true,
+  "raceGhost": true
+}
+
+## live legacy migration
+{
+  "boot": true,
+  "stored": "{\"deccan-ridge\":{\"lap\":45.2}}",
+  "record": {
+    "lap": 45.2
+  },
+  "legacy": "45.2"
+}
+
+## live menu summary
+{
+  "menu": true,
+  "recordsChip": "RECORDS",
+  "best": "0:45.2",
+  "drift": "NO RECORD",
+  "ghost": "NO GHOST",
+  "footer": "CONTROLS: WASD / ARROWS DRIVE · SPACE DRIFT · SHIFT BOOST · C CAMERA · K GHOST · Q GARAGE · P PAUSE"
+}
+
+## live seed ghost
+{
+  "storedSamples": 301,
+  "best": "0:30.0",
+  "ghost": "SAVED"
+}
+
+## live records modal
+{
+  "open": true,
+  "heading": "COURSE RECORDS",
+  "cards": [
+    {
+      "title": "RIDGE CIRCUIT",
+      "active": true,
+      "badge": "CURRENT COURSE",
+      "values": [
+        "0:30.0",
+        "--",
+        "SAVED",
+        "—"
+      ]
+    },
+    {
+      "title": "RESERVOIR LOOP",
+      "active": false,
+      "badge": null,
+      "values": [
+        "--:--.-",
+        "--",
+        "NONE",
+        "—"
+      ]
+    },
+    {
+      "title": "MONSOON ASCENT",
+      "active": false,
+      "badge": null,
+      "values": [
+        "--:--.-",
+        "--",
+        "NONE",
+        "—"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "text": "CLEAR ALL RECORDS",
+      "h": 52
+    },
+    {
+      "text": "CLOSE RECORDS",
+      "h": 44
+    }
+  ],
+  "focused": "hd-rec-clear"
+}
+
+## live clear confirm
+{
+  "visible": true,
+  "buttons": [
+    "KEEP RECORDS",
+    "CLEAR EVERYTHING"
+  ],
+  "focused": "hd-rec-keep"
+}
+
+## live ghost run
+{
+  "res": {
+    "speed": 9.67,
+    "locked": false,
+    "paused": false,
+    "raceMode": "time",
+    "due": true,
+    "lapT": 0.52
+  },
+  "ghost": {
+    "visible": true,
+    "enabled": true,
+    "hasGhost": true,
+    "samples": 301,
+    "duration": 30,
+    "recording": true
+  },
+  "delta": "GHOST +0.47s",
+  "deltaClass": "hd-ghost-delta behind"
+}
+
+## live K off
+{
+  "ghost": {
+    "visible": false,
+    "enabled": false,
+    "hasGhost": true,
+    "samples": 301,
+    "duration": 30,
+    "recording": true
+  },
+  "stored": "off",
+  "delta": false,
+  "toast": "GHOST OFF"
+}
+
+## live K on
+{
+  "ghost": {
+    "visible": true,
+    "enabled": true,
+    "hasGhost": true,
+    "samples": 301,
+    "duration": 30,
+    "recording": true
+  },
+  "stored": "on",
+  "delta": "GHOST +0.85s",
+  "deltaClass": "hd-ghost-delta behind"
+}
+
+## live console errors
+[]
+
+## live all logs
+[]
+
+## LF-normalized parity follow-up (added after the raw checks above)
+
+The raw strict-byte check above flagged files whose bytes differ. Inspection showed the local `dist/` was built from a CRLF working tree (Windows `core.autocrlf`), while the live deployment was built from LF sources; the differences are CRLF vs LF line endings, three extra blank newlines in the local `index.html`, and the Vite content hash in the favicon filename (computed from CRLF vs LF source bytes).
+
+Follow-up per-file check (41 built files, fresh fetches):
+- Raw bytes: 24 files matched, 17 differed.
+- 15 of the 17 differed only by CRLF vs LF line endings (matched after LF normalization).
+- After LF normalization, 39 of 41 files matched. The remaining two:
+  - `assets/favicon-ktAX1XxM.svg` (HTTP 404): this is the local CRLF-derived favicon name; live `index.html` references `/assets/favicon-DO3gwoc8.svg` instead.
+  - `index.html` (HTTP 200): identical after LF normalization, substituting the favicon name, and collapsing the three extra blank newlines that come from the local CRLF artifact.
+- Live favicon `/assets/favicon-DO3gwoc8.svg`: HTTP 200, 297 bytes, content identical to the source `assets/brand/favicon.svg` normalized to LF.
+- All binary assets (PNG, JPG, OGG, MP3) matched byte-for-byte.
+
+Deployment records: `wrangler deployments list` shows the manual deploy as Worker version `e151fb34-cda2-442a-9092-d644f42da5c2` at 2027-01-02T05:20:54Z, followed 34 s later by another Wrangler-sourced deployment `9e329419-9cb5-46f9-be69-e06ac94418df` at 05:21:28Z. The live site served the latter during verification (its `index.html` references the LF-built favicon).
+
+The live boot/version/migration/records/ghost checks above ran against the live site after deployment and recorded no console exceptions, errors or logs.
