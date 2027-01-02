@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v1.26.0 (2027-01-02)
+
+- **Per-course records:** Best lap, best drift score/multiplier, machine and ghost lap are stored for each Deccan Ridge course in `hd-records-v1` through a validated parser (`HD_STORAGE.parseCourseRecords` / `parseGhostLap`). A legacy `hd-best` value is migrated once when no course records exist; `hd-best` is still written alongside new best laps for older builds.
+- **Ghost lap replay:** Non-drift practice laps sample a pose every 0.1 s (up to 1800 samples) and save the ghost with each new best lap. The next run replays it as a translucent cyan car; `K` toggles the ghost and stores `hd-ghost` (`on`/`off`; the earlier `V` hint belonged to rain). The HUD delta compares the live car's route progress with the ghost's time at the same progress (`buildGhostTimeline` / `ghostDeltaAt`), so `−` means ahead and `+` means behind.
+- **Records and completion UI:** The paddock adds a `RECORDS` control, best-lap / best-drift / ghost summary rows and a Records modal listing all three courses with the active-course badge, a two-step clear confirmation (removes `hd-records-v1` and `hd-best`), focus management and a status message. Practice completion now names the course and car and shows new-best tags, best multiplier, best drift and `GHOST SAVED`. English and Hindi cover the new labels, toasts, confirmation copy and completion text.
+- **Tests:** Added deterministic unit coverage for ghost recording/sampling/parsing, ghost timeline projection and deltas, and course-record payload validation (43 tests total), plus a repository wiring check for records/ghost storage, runtime and UI.
+
 ## v1.25.0 (2027-01-01)
 
 - **Persistent garage paint:** Per-car paint choices are stored in `hd-paint-v1` through a validated parser (`HD_STORAGE.parseGaragePaintMap` / `normalizePaintHex`) and applied whenever a car is selected. The garage paint row highlights the saved finish, adds a factory-finish reset control, translates its labels/swatch names/accessible names in Hindi, and dispatches the effective paint to the isolated studio. Existing saves remain untouched.

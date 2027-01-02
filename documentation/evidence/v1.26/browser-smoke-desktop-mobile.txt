@@ -1,0 +1,721 @@
+
+## desktop-boot
+{
+  "ok": true,
+  "ms": 15227,
+  "version": "1.26.0",
+  "buildLabel": "BUILD v1.26.0",
+  "simGhost": "function,function,function,function,function,function",
+  "storageRecords": "function,function"
+}
+
+## legacy-migration
+{
+  "recordsStored": "{\"deccan-ridge\":{\"lap\":45.2}}",
+  "record": {
+    "lap": 45.2
+  },
+  "legacyKey": "45.2",
+  "menuBest": "0:45.2",
+  "menuDrift": "NO RECORD",
+  "menuGhost": "NO GHOST"
+}
+
+## records-modal-open
+{
+  "open": true,
+  "heading": "COURSE RECORDS",
+  "cards": 3,
+  "activeBadges": [
+    "CURRENT COURSE"
+  ],
+  "grids": [
+    [
+      "0:45.2",
+      "--",
+      "NONE",
+      "—"
+    ],
+    [
+      "--:--.-",
+      "--",
+      "NONE",
+      "—"
+    ],
+    [
+      "--:--.-",
+      "--",
+      "NONE",
+      "—"
+    ]
+  ],
+  "status": null,
+  "confirmVisible": false,
+  "clearVisible": true,
+  "clearRect": {
+    "w": 242,
+    "h": 52
+  },
+  "keepRect": {
+    "w": 0,
+    "h": 0
+  },
+  "confirmClearRect": {
+    "w": 0,
+    "h": 0
+  },
+  "closeRect": {
+    "w": 242,
+    "h": 44
+  },
+  "focused": "hd-rec-clear",
+  "storedRecords": "{\"deccan-ridge\":{\"lap\":45.2}}",
+  "storedLegacy": "45.2",
+  "runtimeHasRecords": true
+}
+
+## records-confirm-step
+{
+  "open": true,
+  "heading": "COURSE RECORDS",
+  "cards": 3,
+  "activeBadges": [
+    "CURRENT COURSE"
+  ],
+  "grids": [
+    [
+      "0:45.2",
+      "--",
+      "NONE",
+      "—"
+    ],
+    [
+      "--:--.-",
+      "--",
+      "NONE",
+      "—"
+    ],
+    [
+      "--:--.-",
+      "--",
+      "NONE",
+      "—"
+    ]
+  ],
+  "status": null,
+  "confirmVisible": true,
+  "clearVisible": false,
+  "clearRect": {
+    "w": 0,
+    "h": 0
+  },
+  "keepRect": {
+    "w": 222,
+    "h": 44
+  },
+  "confirmClearRect": {
+    "w": 222,
+    "h": 44
+  },
+  "closeRect": {
+    "w": 479,
+    "h": 44
+  },
+  "focused": "hd-rec-keep",
+  "storedRecords": "{\"deccan-ridge\":{\"lap\":45.2}}",
+  "storedLegacy": "45.2",
+  "runtimeHasRecords": true
+}
+
+## records-kept
+{
+  "open": true,
+  "heading": "COURSE RECORDS",
+  "cards": 3,
+  "activeBadges": [
+    "CURRENT COURSE"
+  ],
+  "grids": [
+    [
+      "0:45.2",
+      "--",
+      "NONE",
+      "—"
+    ],
+    [
+      "--:--.-",
+      "--",
+      "NONE",
+      "—"
+    ],
+    [
+      "--:--.-",
+      "--",
+      "NONE",
+      "—"
+    ]
+  ],
+  "status": null,
+  "confirmVisible": false,
+  "clearVisible": true,
+  "clearRect": {
+    "w": 242,
+    "h": 52
+  },
+  "keepRect": {
+    "w": 0,
+    "h": 0
+  },
+  "confirmClearRect": {
+    "w": 0,
+    "h": 0
+  },
+  "closeRect": {
+    "w": 242,
+    "h": 44
+  },
+  "focused": "hd-rec-clear",
+  "storedRecords": "{\"deccan-ridge\":{\"lap\":45.2}}",
+  "storedLegacy": "45.2",
+  "runtimeHasRecords": true
+}
+
+## records-cleared
+{
+  "heading": "COURSE RECORDS",
+  "status": "ALL COURSE RECORDS CLEARED",
+  "grids": [
+    [
+      "--:--.-",
+      "--",
+      "NONE",
+      "—"
+    ],
+    [
+      "--:--.-",
+      "--",
+      "NONE",
+      "—"
+    ],
+    [
+      "--:--.-",
+      "--",
+      "NONE",
+      "—"
+    ]
+  ],
+  "storedRecords": null,
+  "storedLegacy": null,
+  "runtimeRecord": null,
+  "menuBest": "NO RECORD",
+  "menuDrift": "NO RECORD",
+  "menuGhost": "NO GHOST",
+  "focused": "hd-rec-close"
+}
+
+## records-close-focus
+{
+  "open": false,
+  "focused": "BUTTON"
+}
+
+## time-attack-countdown
+{
+  "speed": 0,
+  "locked": false,
+  "paused": false,
+  "count": -1.01,
+  "run": 0,
+  "laps": 0,
+  "raceMode": "time",
+  "done": "",
+  "drift": 0,
+  "lapT": 0.08
+}
+
+## time-attack-finish-state
+{
+  "speed": 53.74,
+  "locked": false,
+  "paused": true,
+  "count": -1.01,
+  "run": 779,
+  "laps": 1,
+  "raceMode": "time",
+  "done": "TIME ATTACK COMPLETE · 0:31.7",
+  "drift": 1022,
+  "lapT": 0
+}
+
+## time-attack-record
+{
+  "record": {
+    "lap": 31.679999999999502,
+    "car": "Veloria Aurora Aperta",
+    "ghostSamples": 265,
+    "ghostFirst": [
+      0.04,
+      256.94,
+      4.64,
+      27.01,
+      0.304
+    ],
+    "ghostLast": [
+      31.68,
+      256.95,
+      4.64,
+      27.12,
+      0.257
+    ]
+  },
+  "storedKeys": [
+    "deccan-ridge"
+  ],
+  "storedGhostSamples": 265,
+  "legacyBest": "31.679999999999502",
+  "events": [
+    {
+      "mode": "time",
+      "place": 1,
+      "elapsed": 31.679999999999502,
+      "drift": 741,
+      "best": 31.679999999999502,
+      "bestMultiplier": 1,
+      "totalCars": 12,
+      "courseId": "deccan-ridge",
+      "courseLabel": "RIDGE CIRCUIT",
+      "newLapBest": true,
+      "newDriftBest": false,
+      "ghostSaved": true,
+      "bestDrift": 0
+    }
+  ],
+  "menuBest": "0:31.7",
+  "menuGhost": "SAVED",
+  "modal": {
+    "open": true,
+    "heading": [
+      "TIME ATTACK",
+      "COMPLETE"
+    ],
+    "meta": [
+      "POSITIONSOLO",
+      "TOTAL TIME0:31.7",
+      "BEST LAP0:31.7NEW BEST",
+      "DRIFT SCORE741 PTS"
+    ],
+    "recordTag": "NEW BEST LAP",
+    "recordValue": "0:31.7",
+    "ghostSaved": "GHOST SAVED",
+    "newBest": "NEW BEST",
+    "buttons": [
+      "MAIN MENU",
+      "GARAGE",
+      "RACE AGAINGRID →"
+    ]
+  }
+}
+
+## ghost-run-countdown
+{
+  "speed": 20.03,
+  "locked": false,
+  "paused": false,
+  "count": -1.01,
+  "run": 4,
+  "laps": 0,
+  "raceMode": "time",
+  "done": "",
+  "drift": 0,
+  "lapT": 0.08
+}
+
+## ghost-run-mid
+{
+  "res": {
+    "speed": 66.76,
+    "locked": false,
+    "paused": false,
+    "count": -1.01,
+    "run": 218,
+    "laps": 0,
+    "raceMode": "time",
+    "done": "",
+    "drift": 269,
+    "lapT": 12.92
+  },
+  "ghost": {
+    "visible": true,
+    "enabled": true,
+    "hasGhost": true,
+    "samples": 265,
+    "duration": 31.68,
+    "recording": true
+  },
+  "deltaText": "GHOST −1.10s",
+  "deltaClass": "hd-ghost-delta ahead",
+  "lapHtml": "Race 0:12.9<br>Lap 0:12.9<br>Best 0:31.7<br><span class=\"hd-ghost-delta ahead\"><span>GHOST</span> −1.10s</span>"
+}
+
+## ghost-toggle-off
+{
+  "ghost": {
+    "visible": false,
+    "enabled": false,
+    "hasGhost": true,
+    "samples": 265,
+    "duration": 31.68,
+    "recording": true
+  },
+  "stored": "off",
+  "delta": null,
+  "toast": [
+    "GHOST OFF",
+    "\n      TIME ATTACK COMPLETERIDGE CIRCUIT · VELORIA AURORA APERTA\n      POSITIONSOLO\n         TOTAL TIME0:31.7\n         BEST LAP0:31.7NEW BEST\n         DRIFT SCORE741 PTS\n      \n        NEW BEST LAP\n        0:31.7\n        GHOST SAVED\n      \n      \n        MAIN MENU\n        GARAGE\n        RACE AGAINGRID →\n      \n    "
+  ]
+}
+
+## ghost-toggle-on
+{
+  "ghost": {
+    "visible": true,
+    "enabled": true,
+    "hasGhost": true,
+    "samples": 265,
+    "duration": 31.68,
+    "recording": true
+  },
+  "stored": "on",
+  "delta": "GHOST −1.26s",
+  "deltaClass": "hd-ghost-delta ahead"
+}
+
+## drift-finish-state
+{
+  "speed": 66.73,
+  "locked": false,
+  "paused": true,
+  "count": -1.01,
+  "run": 798,
+  "laps": 1,
+  "raceMode": "drift",
+  "done": "DRIFT TEST COMPLETE · 1241 POINTS · x2 BEST",
+  "drift": 1493,
+  "lapT": 0
+}
+
+## drift-record
+{
+  "record": {
+    "lap": 31.679999999999502,
+    "drift": 1241,
+    "driftMultiplier": 2,
+    "car": "Veloria Aurora Aperta",
+    "ghostSamples": 265
+  },
+  "events": [
+    {
+      "mode": "time",
+      "drift": 741,
+      "bestMultiplier": 1,
+      "courseId": "deccan-ridge",
+      "courseLabel": "RIDGE CIRCUIT",
+      "newLapBest": true,
+      "newDriftBest": false,
+      "ghostSaved": true,
+      "bestDrift": 0,
+      "totalCars": 12
+    },
+    {
+      "mode": "drift",
+      "drift": 1241,
+      "bestMultiplier": 2,
+      "courseId": "deccan-ridge",
+      "courseLabel": "RIDGE CIRCUIT",
+      "newLapBest": false,
+      "newDriftBest": true,
+      "ghostSaved": true,
+      "bestDrift": 1241,
+      "totalCars": 12
+    }
+  ],
+  "menuDrift": "1,241 · x2",
+  "modal": {
+    "heading": [
+      "DRIFT TEST",
+      "COMPLETE"
+    ],
+    "meta": [
+      "POSITIONSOLO",
+      "DRIFT SCORE1241 PTSNEW BEST",
+      "BEST MULTIPLIERx2",
+      "BEST DRIFT1,241 · x2"
+    ],
+    "recordTag": "NEW BEST DRIFT",
+    "recordValue": "1,241 PTS · x2",
+    "buttons": [
+      "MAIN MENU",
+      "GARAGE",
+      "RACE AGAINGRID →"
+    ]
+  }
+}
+
+## reload-persistence
+{
+  "record": {
+    "lap": 31.679999999999502,
+    "drift": 1241,
+    "driftMultiplier": 2,
+    "car": "Veloria Aurora Aperta",
+    "ghostSamples": 265
+  },
+  "legacyKey": "1.0",
+  "menuBest": "0:31.7",
+  "menuDrift": "1,241 · x2",
+  "menuGhost": "SAVED"
+}
+
+## records-populated
+{
+  "cards": [
+    {
+      "title": "RIDGE CIRCUIT",
+      "active": true,
+      "badge": "CURRENT COURSE",
+      "values": [
+        "0:31.7",
+        "1,241 · x2",
+        "SAVED",
+        "Veloria Aurora Aperta"
+      ]
+    },
+    {
+      "title": "RESERVOIR LOOP",
+      "active": false,
+      "badge": null,
+      "values": [
+        "--:--.-",
+        "--",
+        "NONE",
+        "—"
+      ]
+    },
+    {
+      "title": "MONSOON ASCENT",
+      "active": false,
+      "badge": null,
+      "values": [
+        "--:--.-",
+        "--",
+        "NONE",
+        "—"
+      ]
+    }
+  ]
+}
+
+## hindi-menu
+{
+  "lang": "hi",
+  "dir": "ltr",
+  "recordsChip": "रिकॉर्ड",
+  "specLabels": [
+    "इंजन",
+    "अधिकतम गति",
+    "सर्वश्रेष्ठ लैप",
+    "सर्वश्रेष्ठ ड्रिफ्ट",
+    "घोस्ट लैप",
+    "कार सूची"
+  ],
+  "specValues": [
+    "0:31.7",
+    "1,241 · x2",
+    "सहेजा गया"
+  ],
+  "footer": "कंट्रोल: WASD / तीर चलाएँ · Space ड्रिफ्ट · Shift बूस्ट · C कैमरा · K घोस्ट · Q गैराज · P रोकें"
+}
+
+## hindi-records-modal
+{
+  "heading": "मार्ग रिकॉर्ड",
+  "small": "व्यक्तिगत सर्वश्रेष्ठ · घोस्ट लैप",
+  "lead": "दक्कन रिज के हर मार्ग के सर्वश्रेष्ठ लैप समय, ड्रिफ्ट स्कोर और सहेजे गए घोस्ट लैप इस डिवाइस पर रहते हैं।",
+  "cards": [
+    {
+      "title": "रिज सर्किट",
+      "badge": "वर्तमान मार्ग",
+      "labels": [
+        "सर्वश्रेष्ठ लैप",
+        "सर्वश्रेष्ठ ड्रिफ्ट",
+        "घोस्ट लैप",
+        "कार"
+      ],
+      "values": [
+        "0:31.7",
+        "1,241 · x2",
+        "सहेजा गया",
+        "Veloria Aurora Aperta"
+      ]
+    },
+    {
+      "title": "जलाशय लूप",
+      "badge": null,
+      "labels": [
+        "सर्वश्रेष्ठ लैप",
+        "सर्वश्रेष्ठ ड्रिफ्ट",
+        "घोस्ट लैप",
+        "कार"
+      ],
+      "values": [
+        "--:--.-",
+        "--",
+        "नहीं",
+        "—"
+      ]
+    },
+    {
+      "title": "मानसून चढ़ाई",
+      "badge": null,
+      "labels": [
+        "सर्वश्रेष्ठ लैप",
+        "सर्वश्रेष्ठ ड्रिफ्ट",
+        "घोस्ट लैप",
+        "कार"
+      ],
+      "values": [
+        "--:--.-",
+        "--",
+        "नहीं",
+        "—"
+      ]
+    }
+  ],
+  "buttons": [
+    {
+      "text": "सभी रिकॉर्ड साफ़ करें",
+      "h": 52
+    },
+    {
+      "text": "रिकॉर्ड बंद करें",
+      "h": 44
+    }
+  ]
+}
+
+## hindi-clear-confirm
+{
+  "copy": "साफ़ करने पर इस डिवाइस से हर सर्वश्रेष्ठ लैप, ड्रिफ्ट स्कोर और घोस्ट लैप हट जाएगा। इसे वापस नहीं लाया जा सकता।",
+  "buttons": [
+    "रिकॉर्ड रखें",
+    "सब कुछ साफ़ करें"
+  ],
+  "focused": "hd-rec-keep"
+}
+
+## hindi-ghost-hud
+{
+  "res": {
+    "speed": 53.93,
+    "locked": false,
+    "paused": false,
+    "count": -1.01,
+    "run": 200,
+    "laps": 0,
+    "raceMode": "time",
+    "done": "",
+    "drift": 328,
+    "lapT": 12.88
+  },
+  "ghost": {
+    "visible": true,
+    "enabled": true,
+    "hasGhost": true,
+    "samples": 265,
+    "duration": 31.68,
+    "recording": true
+  },
+  "delta": "घोस्ट −0.02s",
+  "deltaClass": "hd-ghost-delta ahead",
+  "lapText": "Race 0:12.9Lap 0:12.9Best 0:31.7घोस्ट −0.02s",
+  "sub": "Gear 4, TIME ATTACK · 1 LAPDRIFT 328 · TYRE 40°C · BRAKE 24°C"
+}
+
+## desktop-console-errors
+[]
+
+## mobile-boot
+{
+  "ok": true
+}
+
+## mobile-records-layout
+{
+  "open": true,
+  "noHorizontalOverflow": true,
+  "cardRect": {
+    "left": 10,
+    "right": 380,
+    "top": 10,
+    "bottom": 834
+  },
+  "cardInsideViewport": true,
+  "cards": 3,
+  "cardsInsideCard": true,
+  "gridColumns": "140px 140px",
+  "buttonRects": [
+    {
+      "text": "CLEAR ALL RECORDS",
+      "w": 153,
+      "h": 56
+    },
+    {
+      "text": "CLOSE RECORDS",
+      "w": 153,
+      "h": 48
+    }
+  ],
+  "values": [
+    [
+      "1:01.3",
+      "2,400 · x2",
+      "SAVED",
+      "Veloria Aurora"
+    ],
+    [
+      "1:10.2",
+      "--",
+      "NONE",
+      "Taurex Tempesta"
+    ],
+    [
+      "1:28.9",
+      "900",
+      "NONE",
+      "—"
+    ]
+  ],
+  "panelScrollable": true
+}
+
+## mobile-confirm-layout
+{
+  "visible": true,
+  "fits": true,
+  "buttons": [
+    {
+      "text": "KEEP RECORDS",
+      "h": 44,
+      "w": 285
+    },
+    {
+      "text": "CLEAR EVERYTHING",
+      "h": 44,
+      "w": 285
+    }
+  ],
+  "focused": "hd-rec-keep"
+}
+
+## mobile-console-errors
+[]

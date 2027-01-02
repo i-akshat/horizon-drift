@@ -3,7 +3,8 @@ import { createFourCornerBrakes, stepBrakes } from '../../src/game/simulation/br
 import { DRIFT_COMBO_WINDOW, computeDriftPoints, computeLateralVelocityRetention, computeTireGripFactor, createDriftCombo, stepDriftCombo } from '../../src/game/simulation/drift';
 import { answerBendCall, brakePrecisionGrade, buildBrakePrecisionCheckpoints, createBendCallRun, createBrakePrecisionRun, createInspectionRun, finishBendCallRun, finishInspectionRun, recordBrakePrecisionProgress, stepBendCallRun, stepInspectionRun } from '../../src/game/simulation/waterlineObjectives';
 import { gameBus } from '../../src/core/events/bus';
-import { DEFAULT_SETTINGS, DEFAULT_WATERLINE_SAVE, normalizePaintHex, parseBestLap, parseGaragePaintMap, parseSettings, parseWaterlineSave } from '../../src/platform/storage';
+import { DEFAULT_SETTINGS, DEFAULT_WATERLINE_SAVE, normalizePaintHex, parseBestLap, parseCourseRecords, parseGaragePaintMap, parseSettings, parseWaterlineSave } from '../../src/platform/storage';
+import { GHOST_MAX_SAMPLES, buildGhostTimeline, createGhostRecorder, ghostDeltaAt, parseGhostLap, recordGhostSample, sampleGhostAt, snapshotGhostLap } from '../../src/game/simulation/ghost';
 import { WATERLINE_MISSIONS, WATERLINE_SECTORS } from '../../src/story/waterlineData';
 import { DEFAULT_TRACK_PROFILE_ID, parseTrackProfileId, TRACK_PROFILES } from '../../src/game/track/trackProfiles';
 import { RIVAL_PROFILES, rivalLaneOffset, rivalTargetSpeed } from '../../src/game/simulation/rivals';
@@ -451,6 +452,120 @@ describe('Waterline bend-call objective', () => {
   it('records every missed call when progress skips multiple response windows', () => {
     const run = stepBendCallRun(createBendCallRun([8, 118, 408], [1, 2, 0]), 600);
     expect(run).toMatchObject({ next: 3, active: -1, called: 0, correct: 0, wrong: 0, missed: 3 });
+  });
+});
+
+describe('Ghost lap recorder, sampler and persistence parser', () => {
+  it('records at the fixed cadence, force-closes the lap and interpolates poses', () => {
+    const recorder = createGhostRecorder();
+    expect(recordGhostSample(recorder, 0.02, 10, 1, 20, 0)).toBe(true);
+    expect(recordGhostSample(recorder, 0.05, 10.5, 1, 20.5, 0)).toBe(false);
+    expect(recordGhostSample(recorder, 0.12, 11, 1, 21, 0.2)).toBe(true);
+    expect(recordGhostSample(recorder, 0.12, 99, 1, 99, 0)).toBe(false);
+    expect(recordGhostSample(recorder, 10, 100, 2, 200, Math.PI / 2, true)).toBe(true);
+
+    const snapshot = snapshotGhostLap(recorder);
+    expect(snapshot).not.toBeNull();
+    expect(snapshot!.samples).toHaveLength(3);
+    expect(snapshot!.samples[0]).toEqual([0.02, 10, 1, 20, 0]);
+    expect(snapshot!.samples[1]).toEqual([0.12, 11, 1, 21, 0.2]);
+    expect(snapshot!.samples[2]).toEqual([10, 100, 2, 200, 1.571]);
+
+    const parsed = parseGhostLap(JSON.parse(JSON.stringify(snapshot)));
+    expect(parsed).not.toBeNull();
+    const start = sampleGhostAt(parsed, 0);
+    expect(start).toMatchObject({ x: 10, y: 1, z: 20 });
+    const mid = sampleGhostAt(parsed, 0.07);
+    expect(mid!.x).toBeCloseTo(10.5);
+    expect(mid!.z).toBeCloseTo(20.5);
+    expect(mid!.yaw).toBeCloseTo(0.1);
+    const end = sampleGhostAt(parsed, 999);
+    expect(end!.x).toBe(100);
+    expect(end!.yaw).toBeCloseTo(1.571);
+    expect(sampleGhostAt(null, 1)).toBeNull();
+    expect(sampleGhostAt({ samples: [] }, 1)).toBeNull();
+    expect(sampleGhostAt(parsed, Number.NaN)).toBeNull();
+  });
+
+  it('requires at least two samples and rejects invalid poses or corrupt payloads', () => {
+    const recorder = createGhostRecorder();
+    expect(snapshotGhostLap(recorder)).toBeNull();
+    expect(recordGhostSample(recorder, Number.NaN, 0, 0, 0, 0)).toBe(false);
+    expect(recordGhostSample(recorder, -1, 0, 0, 0, 0)).toBe(false);
+    expect(recordGhostSample(recorder, 1, 501, 0, 0, 0)).toBe(false);
+    expect(recordGhostSample(recorder, 1, 0, 130, 0, 0)).toBe(false);
+    expect(recordGhostSample(recorder, 1, 0, 0, 0, 0)).toBe(true);
+    expect(snapshotGhostLap(recorder)).toBeNull();
+
+    expect(parseGhostLap(null)).toBeNull();
+    expect(parseGhostLap([])).toBeNull();
+    expect(parseGhostLap({ samples: [[0, 0, 0, 0, 0]] })).toBeNull();
+    expect(parseGhostLap({ samples: [[0, 0, 0, 0, 0], [0, 1, 1, 1, 1]] })).toBeNull();
+    expect(parseGhostLap({ samples: [[0, 0, 0, 0, 0], [1, Number.NaN, 1, 1, 1]] })).toBeNull();
+    expect(parseGhostLap({ samples: [[0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1]] })).toBeNull();
+    expect(GHOST_MAX_SAMPLES).toBeGreaterThan(600);
+  });
+
+  it('parses per-course records, drops invalid courses and preserves valid ghosts', () => {
+    const ghost = { samples: [[0.02, 10, 1, 20, 0], [0.12, 11, 1, 21, 0.2]] };
+    const parsed = parseCourseRecords(JSON.stringify({
+      'deccan-ridge': { lap: 42.5, drift: 1200.9, driftMultiplier: 2.4, car: '  Veloria Aurora  ', ghost, ignored: 'x' },
+      'reservoir-loop': { lap: -5, drift: 'fast', driftMultiplier: 9, car: '\u0000', ghost: { samples: [[0, 0, 0, 0, 0]] } },
+      'monsoon-ascent': { lap: 120, drift: 400, driftMultiplier: 1, car: 'Taurex Tempesta Coupé' },
+      'unknown-course': { lap: 10 }
+    }));
+    expect(Object.keys(parsed)).toEqual(['deccan-ridge', 'monsoon-ascent']);
+    expect(parsed['deccan-ridge']).toEqual({
+      lap: 42.5,
+      drift: 1200,
+      driftMultiplier: 2,
+      car: 'Veloria Aurora',
+      ghost: { samples: ghost.samples }
+    });
+    expect(parsed['monsoon-ascent']).toEqual({ lap: 120, drift: 400, driftMultiplier: 1, car: 'Taurex Tempesta Coupé' });
+  });
+
+  it('projects a ghost lap onto the track and reports live time deltas per progress', () => {
+    const track = Array.from({ length: 12 }, (_, i) => ({
+      x: Math.cos((i / 12) * Math.PI * 2) * 100,
+      z: Math.sin((i / 12) * Math.PI * 2) * 100
+    }));
+    const lap = parseGhostLap({
+      samples: track.map((p, i) => [i, p.x, 1, p.z, 0])
+    });
+    expect(lap).not.toBeNull();
+    const timeline = buildGhostTimeline(lap, track);
+    expect(timeline).not.toBeNull();
+    expect(timeline!.duration).toBe(11);
+    expect(timeline!.length).toBeCloseTo(11, 5);
+    expect(ghostDeltaAt(timeline, 0, 0.2)).toBeCloseTo(0.2);
+    expect(ghostDeltaAt(timeline, 5, 4)).toBeCloseTo(-1);
+    expect(ghostDeltaAt(timeline, 5.5, 6)).toBeCloseTo(0.5);
+    expect(ghostDeltaAt(timeline, 20, 12)).toBeCloseTo(1);
+    expect(ghostDeltaAt(timeline, Number.NaN, 1)).toBeNull();
+    expect(ghostDeltaAt(null, 1, 1)).toBeNull();
+    expect(buildGhostTimeline(lap, [])).toBeNull();
+    expect(buildGhostTimeline({ samples: [[0, 0, 0, 0, 0]] }, track)).toBeNull();
+    expect(buildGhostTimeline({ samples: [[0, 100, 1, 0, 0], [1, 100, 1, 0, 0]] }, track)).toBeNull();
+  });
+
+  it('interpolates yaw creep across the wrap-around boundary', () => {
+    const lap = parseGhostLap({ samples: [[0, 0, 0, 0, 3.1], [1, 10, 0, 0, -3.1]] });
+    expect(lap).not.toBeNull();
+    const mid = sampleGhostAt(lap, 0.5);
+    expect(mid).not.toBeNull();
+    expect(Math.abs(mid!.yaw)).toBeCloseTo(Math.PI, 2);
+    expect(mid!.x).toBeCloseTo(5);
+  });
+
+  it('rejects corrupt per-course storage and out-of-range values', () => {
+    expect(parseCourseRecords(null)).toEqual({});
+    expect(parseCourseRecords('')).toEqual({});
+    expect(parseCourseRecords('not-json')).toEqual({});
+    expect(parseCourseRecords('[]')).toEqual({});
+    expect(parseCourseRecords('{"deccan-ridge":42}')).toEqual({});
+    expect(parseCourseRecords(JSON.stringify({ 'deccan-ridge': { lap: 36000, drift: 1e9 } }))).toEqual({});
+    expect(parseCourseRecords(JSON.stringify({ 'deccan-ridge': { car: 'x'.repeat(80) } }))).toEqual({ 'deccan-ridge': { car: 'x'.repeat(64) } });
   });
 });
 

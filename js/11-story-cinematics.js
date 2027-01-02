@@ -176,6 +176,7 @@
       </div>
       <div class="hd-mm-top-nav">
         <button type="button" class="hd-mm-chip" data-hd-action="notebook">NOTEBOOK</button>
+        <button type="button" class="hd-mm-chip" data-hd-action="records">RECORDS</button>
         <button type="button" class="hd-mm-chip" data-hd-action="settings">SETTINGS</button>
         <button type="button" class="hd-mm-chip" data-hd-action="credits">CREDITS</button>
         <button type="button" class="hd-mm-chip danger" data-hd-action="exit">EXIT</button>
@@ -230,6 +231,8 @@
           <div class="hd-spec-kv"><span>POWERTRAIN</span><b id="hd-spec-eng">8 CYLINDER</b></div>
           <div class="hd-spec-kv"><span>TOP SPEED</span><b id="hd-spec-spd">320 KM/H</b></div>
           <div class="hd-spec-kv"><span>BEST LAP</span><b id="hd-mm-best">--:--.-</b></div>
+          <div class="hd-spec-kv"><span>BEST DRIFT</span><b id="hd-mm-drift">NO RECORD</b></div>
+          <div class="hd-spec-kv"><span>GHOST LAP</span><b id="hd-mm-ghost">NO GHOST</b></div>
           <div class="hd-spec-kv"><span>ROSTER</span><b>46 READY</b></div>
         </div>
         <div class="hd-spec-controls">
@@ -256,7 +259,7 @@
       </aside>
     </div>
     <footer class="hd-mm-foot">
-      <span>CONTROLS: WASD / ARROWS DRIVE · SPACE DRIFT · SHIFT BOOST · C CAMERA · Q GARAGE · P PAUSE</span>
+      <span>CONTROLS: WASD / ARROWS DRIVE · SPACE DRIFT · SHIFT BOOST · C CAMERA · K GHOST · Q GARAGE · P PAUSE</span>
       <span class="hd-mm-foot-tag" id="hd-mm-foot-tag">RACE COURSE · RIDGE CIRCUIT</span>
     </footer>
   `;
@@ -288,6 +291,36 @@
       window.location.reload();
     });
   }
+
+  function formatRecordTime(value) {
+    const t = Number(value);
+    return Number.isFinite(t) && t > 0 ? `${(t / 60 | 0)}:${(t % 60).toFixed(1).padStart(4, '0')}` : '--:--.-';
+  }
+
+  function activeCourseRecord() {
+    try {
+      return window.HD_RECORDS?.get?.(window.HD_TRACK?.activeId) || null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function syncRecordsSummary() {
+    const record = activeCourseRecord();
+    const bestEl = $('hd-mm-best'), driftEl = $('hd-mm-drift'), ghostEl = $('hd-mm-ghost');
+    if (bestEl) bestEl.textContent = record && record.lap > 0 ? formatRecordTime(record.lap) : 'NO RECORD';
+    if (driftEl) {
+      if (record && record.drift > 0) {
+        const mult = record.driftMultiplier > 1 ? ` · x${record.driftMultiplier}` : '';
+        driftEl.textContent = `${Math.floor(record.drift).toLocaleString('en-IN')}${mult}`;
+      } else {
+        driftEl.textContent = 'NO RECORD';
+      }
+    }
+    if (ghostEl) ghostEl.textContent = record && record.ghost ? 'SAVED' : 'NO GHOST';
+  }
+  window.addEventListener('hd:records-change', syncRecordsSummary);
+  syncRecordsSummary();
 
   function syncSpecCard(car) {
     const c = car || window.CAR;
@@ -783,17 +816,36 @@
   });
 
   window.addEventListener('hd:practice-complete', (ev) => {
-    const { mode = 'circuit', place = 1, elapsed = 0, drift = 0, best = 0, totalCars = 12 } = ev.detail || {};
+    const { mode = 'circuit', place = 1, elapsed = 0, drift = 0, best = 0, bestMultiplier = 1, totalCars = 12, courseLabel = '', courseId = '', newLapBest = false, newDriftBest = false, ghostSaved = false, bestDrift = 0 } = ev.detail || {};
     const fmtT = (t) => `${(t / 60 | 0)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
     const modeLabel = mode === 'drift' ? 'DRIFT TEST' : mode === 'time' ? 'TIME ATTACK' : 'CIRCUIT RACE';
+    let courseRecord = null;
+    try { courseRecord = window.HD_RECORDS?.get?.(courseId) || null; } catch (_) {}
+    const recordMult = courseRecord && courseRecord.driftMultiplier > 1 ? ` · x${courseRecord.driftMultiplier}` : '';
+    const savedDrift = courseRecord && courseRecord.drift > 0 ? `${Math.floor(courseRecord.drift).toLocaleString('en-IN')}${recordMult}` : '--';
+    const courseName = courseLabel || window.HD_TRACK?.profiles?.find(p => p.id === window.HD_TRACK?.activeId)?.label || 'DECCAN RIDGE';
+    const carName = window.CAR?.name?.toUpperCase() || 'DECCAN RIDGE';
+    const isDrift = mode === 'drift';
+    const meta = isDrift
+      ? `<div><small>POSITION</small><b>SOLO</b></div>
+         <div><small>DRIFT SCORE</small><b>${drift} PTS</b>${newDriftBest ? '<span class="hd-rec-new">NEW BEST</span>' : ''}</div>
+         <div><small>BEST MULTIPLIER</small><b>x${Math.max(1, Math.round(bestMultiplier || 1))}</b></div>
+         <div><small>BEST DRIFT</small><b>${savedDrift}</b></div>`
+      : `<div><small>POSITION</small><b>${mode === 'circuit' ? `P${place} / ${totalCars}` : 'SOLO'}</b></div>
+         <div><small>TOTAL TIME</small><b>${fmtT(elapsed)}</b></div>
+         <div><small>BEST LAP</small><b>${best > 0 ? fmtT(best) : '--:--.-'}</b>${newLapBest ? '<span class="hd-rec-new">NEW BEST</span>' : ''}</div>
+         <div><small>DRIFT SCORE</small><b>${drift} PTS</b></div>`;
+    const recordStatus = isDrift ? (newDriftBest ? 'NEW BEST DRIFT' : (bestDrift > 0 ? 'PERSONAL BEST' : 'BEST DRIFT')) : (newLapBest ? 'NEW BEST LAP' : 'PERSONAL BEST');
+    const recordValue = isDrift ? (bestDrift > 0 ? `${Math.floor(bestDrift).toLocaleString('en-IN')} PTS${recordMult}` : '--') : (best > 0 ? fmtT(best) : '--:--.-');
+    const recordIsNew = isDrift ? newDriftBest : newLapBest;
     const card = $('hd-modal-card');
     card.innerHTML = `
-      <div class="hd-modal-head"><h2>${modeLabel} COMPLETE</h2><small>${window.CAR?.name?.toUpperCase() || 'DECCAN RIDGE'}</small></div>
-      <div class="hd-wl-meta">
-        <div><small>POSITION</small><b>${mode === 'circuit' ? `P${place} / ${totalCars}` : 'SOLO'}</b></div>
-        <div><small>TOTAL TIME</small><b>${fmtT(elapsed)}</b></div>
-        <div><small>DRIFT SCORE</small><b>${drift} PTS</b></div>
-        <div><small>BEST LAP</small><b>${best > 0 ? fmtT(best) : '--:--.-'}</b></div>
+      <div class="hd-modal-head"><h2><span>${modeLabel}</span> <span>COMPLETE</span></h2><small><span>${courseName}</span> · <span>${carName}</span></small></div>
+      <div class="hd-wl-meta">${meta}</div>
+      <div class="hd-pr-record" role="status">
+        <span class="hd-pr-record-tag${recordIsNew ? ' is-new' : ''}">${recordStatus}</span>
+        <b>${recordValue}</b>
+        ${!isDrift && ghostSaved ? '<span class="hd-rec-ghost">GHOST SAVED</span>' : ''}
       </div>
       <div class="hd-modal-actions">
         <button type="button" class="hd-modal-sec" id="hd-pr-menu">MAIN MENU</button>
@@ -873,6 +925,75 @@
     $('hd-m-close')?.addEventListener('click', () => { modalPanel.hidden = true; });
   }
 
+  function openRecords(statusMessage = '') {
+    const card = $('hd-modal-card');
+    if (!card) return;
+    const activeId = window.HD_TRACK?.activeId || 'deccan-ridge';
+    const profiles = window.HD_TRACK?.profiles || [];
+    const readRecord = (id) => {
+      try { return window.HD_RECORDS?.get?.(id) || null; } catch (_) { return null; }
+    };
+    const cards = profiles.map(profile => {
+      const record = readRecord(profile.id) || {};
+      const isActive = profile.id === activeId;
+      const lap = record.lap > 0 ? formatRecordTime(record.lap) : '--:--.-';
+      const multiplier = record.driftMultiplier > 1 ? ` · x${record.driftMultiplier}` : '';
+      const drift = record.drift > 0 ? `${Math.floor(record.drift).toLocaleString('en-IN')}${multiplier}` : '--';
+      const ghost = record.ghost ? 'SAVED' : 'NONE';
+      const machine = record.car || '—';
+      return `<article class="hd-rec-card${isActive ? ' is-active' : ''}"${isActive ? ' aria-current="true"' : ''}>
+        <header><h3>${profile.label}</h3>${isActive ? '<span class="hd-rec-badge">CURRENT COURSE</span>' : ''}</header>
+        <p class="hd-rec-desc">${profile.description}</p>
+        <div class="hd-rec-grid">
+          <div><small>BEST LAP</small><b>${lap}</b></div>
+          <div><small>BEST DRIFT</small><b>${drift}</b></div>
+          <div><small>GHOST LAP</small><b>${ghost}</b></div>
+          <div><small>MACHINE</small><b>${machine}</b></div>
+        </div>
+      </article>`;
+    }).join('');
+    card.innerHTML = `
+      <div class="hd-modal-head"><h2>COURSE RECORDS</h2><small>PERSONAL BEST · GHOST LAPS</small></div>
+      <p class="hd-modal-lead hd-rec-lead">Best lap times, drift scores and saved ghost laps for each Deccan Ridge course are stored on this device.</p>
+      ${statusMessage ? `<p class="hd-rec-status" role="status" aria-live="polite">${statusMessage}</p>` : ''}
+      <div class="hd-rec-list">${cards}</div>
+      <div class="hd-rec-confirm" id="hd-rec-confirm" hidden>
+        <p>Clearing removes every best lap, drift score and ghost lap on this device. This cannot be undone.</p>
+        <div class="hd-rec-confirm-actions">
+          <button type="button" class="hd-modal-sec" id="hd-rec-keep">KEEP RECORDS</button>
+          <button type="button" class="hd-modal-danger" id="hd-rec-confirm-clear">CLEAR EVERYTHING</button>
+        </div>
+      </div>
+      <div class="hd-modal-actions">
+        <button type="button" class="hd-modal-sec" id="hd-rec-clear">CLEAR ALL RECORDS</button>
+        <button type="button" class="hd-modal-close" id="hd-rec-close">CLOSE RECORDS</button>
+      </div>
+    `;
+    modalPanel.hidden = false;
+    const confirmBox = $('hd-rec-confirm');
+    const clearBtn = $('hd-rec-clear');
+    clearBtn?.addEventListener('click', () => {
+      if (!confirmBox) return;
+      confirmBox.hidden = false;
+      clearBtn.hidden = true;
+      $('hd-rec-keep')?.focus();
+    });
+    $('hd-rec-keep')?.addEventListener('click', () => {
+      if (confirmBox) confirmBox.hidden = true;
+      if (clearBtn) {
+        clearBtn.hidden = false;
+        clearBtn.focus();
+      }
+    });
+    $('hd-rec-confirm-clear')?.addEventListener('click', () => {
+      try { window.HD_RECORDS?.clearAll?.(); } catch (_) {}
+      syncRecordsSummary();
+      openRecords('ALL COURSE RECORDS CLEARED');
+      $('hd-rec-close')?.focus();
+    });
+    $('hd-rec-close')?.addEventListener('click', () => { modalPanel.hidden = true; });
+  }
+
   // ---- Exit Screen (#hd-exit-screen) ----
   const exitScreen = document.createElement('section');
   exitScreen.id = 'hd-exit-screen';
@@ -908,7 +1029,7 @@
     const card = $('hd-modal-card');
     card.innerHTML = `
       <div class="hd-modal-head"><h2>EXIT HORIZON DRIFT</h2><small>CONFIRMATION</small></div>
-      <p class="hd-modal-lead">Suspend the 3D engine, mute active audio, and exit to the session standby screen? Your best lap and garage selection stay saved.</p>
+      <p class="hd-modal-lead">Suspend the 3D engine, mute active audio, and exit to the session standby screen? Your course records and garage selection stay saved.</p>
       <div class="hd-modal-actions">
         <button type="button" class="hd-modal-sec" id="hd-m-cancel">CANCEL</button>
         <button type="button" class="hd-modal-danger" id="hd-m-quit">CONFIRM EXIT</button>
@@ -979,6 +1100,7 @@
     try { window.HD_STORY_MODE = false; window.HD_RACE_ACTIVE = false; window.HD_GARAGE?.setRaceActive(false); } catch (_) {}
     syncLegacyOverlays(true);
     syncSpecCard();
+    syncRecordsSummary();
     syncStoryMenuButton();
     try { locked = true; } catch (_) {}
     menuShell.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('on', b.dataset.cam === 'hero'));
@@ -1012,6 +1134,8 @@
         startWaterlineStory();
       } else if (act === 'notebook') {
         openNotebook();
+      } else if (act === 'records') {
+        openRecords();
       } else if (act === 'circuit' || act === 'time' || act === 'drift') {
         startMode(act);
       } else if (act === 'garage') {
@@ -1076,13 +1200,7 @@
       const p = window.HD_PERF;
       clk.textContent = p && p.fps ? `${activeTrack.label} · ${p.fps} FPS · ${p.drawCalls} DRAWS` : `${activeTrack.label} · CIRCUIT READY`;
     }
-    const bEl = $('hd-mm-best');
-    if (bEl) {
-      try {
-        const b = window.HD_STORAGE ? window.HD_STORAGE.parseBestLap(localStorage.getItem('hd-best')) : parseFloat(localStorage.getItem('hd-best') || '0');
-        bEl.textContent = b > 0 ? `${(b / 60 | 0)}:${(b % 60).toFixed(1).padStart(4, '0')}` : 'NO RECORD';
-      } catch (_) {}
-    }
+    syncRecordsSummary();
   }, 1000);
 
   // ---- 8. Motorsport Pause Overlay ----

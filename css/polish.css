@@ -5,7 +5,7 @@
   border:1px solid #ffffff26!important;
   transition:transform .16s cubic-bezier(.2,.8,.2,1),filter .16s,box-shadow .16s,border-color .16s;
   cursor:pointer;
-  min-height:42px;
+  min-height:44px;
 }
 :is(.gbtn,.hd-land-secondary,#mission-stop,#free-drive,#audio-toggle,#hd-music-btn,#hd-to-menu,#hd-cine-skip,.garage-close,.hd-modal-sec){
   background:linear-gradient(180deg,#1b2430eb,#0e141df2)!important;
@@ -792,6 +792,46 @@ body.hd-garage-open :is(#lap,#wx,#help,#map,#pad,#hd-race-pill,#hd-hud-tach,#hd-
   .hd-mm-foot{min-height:0;gap:6px}
   #hd-menu-shell .hd-mm-foot span:first-child{display:none}
   .hd-mm-foot-tag{font-size:9px}
+}
+/* Course records, ghost lap delta and personal-best callouts */
+#lap .hd-ghost-delta{display:inline-block;margin-top:2px;font-size:.92em;letter-spacing:.03em}
+#lap .hd-ghost-delta.ahead{color:#7ee2b8}
+#lap .hd-ghost-delta.behind{color:#f3b56c}
+.hd-spec-grid b{overflow-wrap:anywhere}
+.hd-rec-list{display:grid;gap:10px;margin:12px 0 4px}
+.hd-rec-card{padding:12px 14px;background:#ffffff06;border:1px solid #ffffff14;border-left:3px solid #ffffff38;border-radius:8px}
+.hd-rec-card.is-active{border-color:#38bdf855;border-left-color:#38bdf8;background:linear-gradient(110deg,#38bdf812,#ffffff05)}
+.hd-rec-card header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hd-rec-card h3{margin:0;font:700 14px 'Space Grotesk',sans-serif;letter-spacing:.08em;color:#f4f7fa}
+.hd-rec-badge{font:700 9px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#7dd3fc;padding:3px 7px;border:1px solid #38bdf866;border-radius:999px;background:#38bdf814}
+.hd-rec-desc{margin:5px 0 10px;font:400 11px/1.5 'Space Grotesk',sans-serif;color:#a9bac9}
+.hd-rec-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.hd-rec-grid>div{min-width:0;padding:7px 8px;background:#0000002e;border:1px solid #ffffff10;border-radius:5px}
+.hd-rec-grid small{display:block;margin-bottom:2px;font:600 9px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#8ea1b2}
+.hd-rec-grid b{display:block;font:700 12px/1.35 'Space Grotesk',sans-serif;color:#f4f7fa;overflow-wrap:anywhere}
+.hd-rec-status{margin:0 0 10px;padding:9px 11px;border-left:3px solid #34d399;background:#34d39914;color:#bbf7d0;font:600 11px 'JetBrains Mono',monospace;letter-spacing:.06em}
+.hd-rec-confirm{margin:12px 0 2px;padding:12px 13px;border:1px solid #f8717166;border-radius:8px;background:#f8717312}
+.hd-rec-confirm[hidden],#hd-rec-clear[hidden]{display:none!important}
+.hd-rec-confirm p{margin:0 0 10px;font:500 12px/1.55 'Space Grotesk',sans-serif;color:#fecaca}
+.hd-rec-confirm-actions{display:flex;gap:8px;flex-wrap:wrap}
+.hd-rec-confirm-actions>*{flex:1 1 140px}
+.hd-rec-new{display:inline-block;margin-top:4px;padding:1px 5px;border-radius:3px;background:#34d39922;border:1px solid #34d39966;color:#86efac;font:700 8px 'JetBrains Mono',monospace;letter-spacing:.08em}
+.hd-pr-record{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;padding:9px 12px;background:#ffffff05;border:1px solid #ffffff12;border-radius:8px;font:700 12px 'JetBrains Mono',monospace;color:#dbe7f0;letter-spacing:.04em}
+.hd-pr-record-tag{color:#a9bac9}
+.hd-pr-record-tag.is-new{color:#86efac}
+.hd-pr-record b{font-size:13px;color:#fff}
+.hd-rec-ghost{margin-left:auto;padding:2px 6px;border:1px solid #38bdf866;border-radius:999px;color:#7dd3fc;font-size:9px;letter-spacing:.08em;background:#38bdf814}
+@media(min-width:601px) and (max-height:820px){
+  .hd-rec-desc{display:none}
+  .hd-rec-card{padding:9px 13px}
+  .hd-rec-list{gap:8px;margin:10px 0 2px}
+  .hd-rec-grid>div{padding:5px 8px}
+  .hd-rec-card h3{font-size:13px}
+  .hd-rec-lead{margin-bottom:8px;font-size:12px}
+}
+@media(max-width:600px){
+  .hd-rec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hd-rec-card{padding:10px 11px}
 }
 @media(prefers-reduced-motion:reduce){
   :is(button,a,.hd-modal-row,.hd-dossier-item,.hd-mm-sectors [data-sector]){

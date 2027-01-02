@@ -1,4 +1,6 @@
 import type { QualityTier, SettingsState } from '../core/types';
+import { parseGhostLap, type GhostLap } from '../game/simulation/ghost';
+import { TRACK_PROFILES } from '../game/track/trackProfiles';
 
 const clamp = (v: number, min: number, max: number): number => Math.max(min, Math.min(max, v));
 
@@ -45,6 +47,53 @@ export function parseGaragePaintMap(raw: string | null): GaragePaintMap {
       if (hex) paints[index] = hex;
     }
     return paints;
+  } catch {
+    return {};
+  }
+}
+
+export interface CourseRecord {
+  lap?: number;
+  drift?: number;
+  driftMultiplier?: number;
+  car?: string;
+  ghost?: GhostLap;
+}
+
+export type CourseRecordMap = Record<string, CourseRecord>;
+
+const COURSE_IDS = new Set<string>(TRACK_PROFILES.map((profile) => profile.id));
+
+export function parseCourseRecords(raw: string | null): CourseRecordMap {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const records: CourseRecordMap = {};
+    for (const [courseId, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (!COURSE_IDS.has(courseId)) continue;
+      if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+      const input = value as Record<string, unknown>;
+      const record: CourseRecord = {};
+      if (typeof input.lap === 'number' && Number.isFinite(input.lap) && input.lap > 0 && input.lap < 36000) {
+        record.lap = input.lap;
+      }
+      if (typeof input.drift === 'number' && Number.isFinite(input.drift) && input.drift > 0 && input.drift < 1e9) {
+        record.drift = Math.floor(input.drift);
+      }
+      if (typeof input.driftMultiplier === 'number' && Number.isFinite(input.driftMultiplier)) {
+        const multiplier = Math.round(input.driftMultiplier);
+        if (multiplier >= 1 && multiplier <= 3) record.driftMultiplier = multiplier;
+      }
+      if (typeof input.car === 'string') {
+        const car = input.car.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 64);
+        if (car) record.car = car;
+      }
+      const ghost = parseGhostLap(input.ghost);
+      if (ghost) record.ghost = ghost;
+      if (Object.keys(record).length > 0) records[courseId] = record;
+    }
+    return records;
   } catch {
     return {};
   }

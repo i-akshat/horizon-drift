@@ -6,7 +6,7 @@ let fail=0;
 function run(name,st,ev,want){const h={},el={},$=i=>el[i]||(el[i]={hidden:!(st.open||[]).includes(i),style:{}});
 const window={HD_RACE_ACTIVE:st.active,HD_PRESENTATION_ACTIVE:()=>!!st.menu};
 const document={hidden:true,body:{classList:{contains:()=>false}},getElementById:$,addEventListener:(t,f)=>h[t]=f};
-const got=new Function('window','document','$','addEventListener','done','paused','msg','au',code+`;return f=>{f();return paused}`)(window,document,$,(t,f)=>h[t]=f,st.done||'',!!st.paused,{textContent:''},null)(()=>h[ev.type||'keydown']({key:'p',repeat:false,...ev}));
+const got=new Function('window','document','$','addEventListener','done','paused','msg','au','hideGhost',code+`;return f=>{f();return paused}`)(window,document,$,(t,f)=>h[t]=f,st.done||'',!!st.paused,{textContent:''},null,()=>{})(()=>h[ev.type||'keydown']({key:'p',repeat:false,...ev}));
 if(got!==want)fail++;console.log(got===want?'PASS':'FAIL',name)}
 run('P pauses a live race',{active:true},{},true);
 run('Escape resumes',{active:true,paused:true},{key:'Escape'},false);

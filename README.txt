@@ -27,6 +27,12 @@ Modes & Campaign
 - Circuit: 3 laps with 11 rivals.
 - Time Attack: solo hotlap.
 - Drift Test: solo drift-scoring lap.
+- Course records: each of the three courses keeps its own best lap,
+  best drift score/multiplier and saved ghost lap. The paddock RECORDS
+  modal shows them; clearing requires a second confirmation. A saved
+  ghost replays as a translucent car and its HUD delta compares lap
+  progress (minus = ahead, plus = behind). K toggles the ghost; the
+  ghost is recorded only on a new best Time Attack/Circuit lap.
 
 The 46-car garage (Q) lets you browse, search, filter and customize cars
 across six classes. Dynamic time-of-day, rain, wet-road and reflection
@@ -41,6 +47,7 @@ Shift             : boost (nitro)
 C                 : cycle drive cameras (low chase / far chase / hood / roof)
 B                 : cinematic TV cameras
 U                 : cycle HUD mode (Engineer / Visor / Minimal)
+K                 : toggle saved ghost lap
 Q                 : open or close the 46-car garage
 T / J             : jump time of day / toggle timelapse
 V / F / X         : toggle rain / wet road / reflection quality

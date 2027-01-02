@@ -6,6 +6,7 @@
     ['C', 'Camera'],
     ['Shift', 'Boost'],
     ['V', 'Rain'],
+    ['K', 'Ghost lap'],
     ['O', 'Photo mode'],
     ['R', 'Reset car'],
     ['P', 'Pause'],

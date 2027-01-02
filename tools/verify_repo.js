@@ -98,7 +98,43 @@ check('garage paint persistence and drift combo wiring', () => {
   }
 });
 
-// 8. No removed Vanguard / Plant 4 / Kestrel / Factory's Final Lap references in runtime files
+// 8. Verify per-course records, ghost lap replay and the records dialog wiring.
+check('course records and ghost lap wiring', () => {
+  const driving = fs.readFileSync(path.join(root, 'js', '05-driving-race.js'), 'utf8');
+  const menu = fs.readFileSync(path.join(root, 'js', '11-story-cinematics.js'), 'utf8');
+  const i18n = fs.readFileSync(path.join(root, 'js', '16-i18n-runtime.js'), 'utf8');
+  const polish = fs.readFileSync(path.join(root, 'css', 'polish.css'), 'utf8');
+  const main = fs.readFileSync(path.join(root, 'src', 'main.tsx'), 'utf8');
+  const storage = fs.readFileSync(path.join(root, 'src', 'platform', 'storage.ts'), 'utf8');
+  const ghost = fs.readFileSync(path.join(root, 'src', 'game', 'simulation', 'ghost.ts'), 'utf8');
+  for (const token of ['createGhostRecorder', 'recordGhostSample', 'sampleGhostAt', 'snapshotGhostLap', 'parseGhostLap', 'buildGhostTimeline', 'ghostDeltaAt']) {
+    if (!ghost.includes(token)) throw new Error(`Ghost module missing ${token}`);
+    if (!main.includes(token)) throw new Error(`Main bundle does not expose ${token}`);
+  }
+  if (!storage.includes('parseCourseRecords') || !main.includes('parseCourseRecords')) {
+    throw new Error('Course record storage parser is not exposed to the runtime');
+  }
+  for (const token of ['hd-records-v1', 'HD_RECORDS', 'recordGhostSample', 'snapshotGhostLap', 'syncGhost', 'ghostDeltaNow', 'buildGhostTimeline', 'hd-ghost', 'hd:records-change', 'ghostDelta']) {
+    if (!driving.includes(token)) throw new Error(`Driving runtime missing ${token}`);
+  }
+  if (!driving.includes("localStorage.getItem('hd-best')") || !driving.includes("localStorage.setItem('hd-best'")) {
+    throw new Error('Legacy hd-best save compatibility must be preserved');
+  }
+  for (const token of ['openRecords', 'COURSE RECORDS', 'CLEAR ALL RECORDS', 'hd-rec-confirm-clear']) {
+    if (!menu.includes(token)) throw new Error(`Records UI missing ${token}`);
+  }
+  for (const token of ['hd:records-change', 'HD_RECORDS', 'syncRecordsSummary']) {
+    if (!menu.includes(token)) throw new Error(`Menu is not wired to course records: ${token}`);
+  }
+  for (const label of ['COURSE RECORDS', 'CLEAR ALL RECORDS', 'CLOSE RECORDS', 'GHOST SAVED', 'BEST DRIFT', 'GHOST LAP']) {
+    if (!i18n.includes(`'${label}':`)) throw new Error(`Hindi runtime is missing the records label ${label}`);
+  }
+  for (const token of ['.hd-rec-card', '.hd-ghost-delta', '.hd-pr-record']) {
+    if (!polish.includes(token)) throw new Error(`Records UI styles missing ${token}`);
+  }
+});
+
+// 9. No removed Vanguard / Plant 4 / Kestrel / Factory's Final Lap references in runtime files
 check('no Vanguard / Kestrel / Final Lap in runtime', () => {
   const targets = ['index.html', 'package.json', ...jsFiles.map(f => path.join('js', f))];
   const re = /vanguard|plant 4|kestrel|final lap/i;
