@@ -61,7 +61,7 @@ vec3 N=normalize(cross(dFdx(P),dFdy(P))),V=normalize(P-eye);if(texture2D(dep,v).
 if(hq>.5&&D<70.){float ao=0.,a0=fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)*6.28,r=clamp(1.6/D,.006,.09);vec3 gi=vec3(0);
 for(int i=0;i<12;i++){float a=a0+float(i)*2.4;vec2 o=v+vec2(cos(a),sin(a))*r*(float(i)+1.)/12.;vec3 d=wp(o)-P;float l=length(d)+1e-4,w=max(dot(N,d/l)-.15,0.)/(1.+l*l*.4);ao+=w;gi+=min(texture2D(col,o).rgb,vec3(3))*w;}
 float fade=smoothstep(75.,42.,D);c*=1.-clamp(ao*.21,0.,.65)*fade;c+=gi*(c+.04)*.26*fade;}
-if(src.a<.75&&wet>0.&&D<160.){vec2 q=P.xz*1.7;float pud=smoothstep(-.3,.9,sin(P.x*.11)+sin(P.z*.13+sin(P.x*.07)));
+if(src.a<.75&&wet>0.&&D<160.){vec2 q=P.xz*1.7;float pn1=sin(P.x*.091+sin(P.z*.053)*1.7)+cos(P.z*.083-sin(P.x*.061)*1.4);float pn2=sin(P.x*.23-P.z*.19+1.3)*cos(P.z*.27+P.x*.14);float pud=smoothstep(-.25,.95,pn1*.7+pn2*.38);
 vec3 M=normalize(vec3(sin(q.y*3.+time*7.)*.012,1.,cos(q.x*3.-time*6.)*.012)),Rr;if(rain>0.){vec2 g=floor(P.xz*1.5),f=fract(P.xz*1.5)-.5;float r=fract(sin(dot(g,vec2(12.9,78.2)))*43758.5),a=fract(time*1.4+r),d=length(f);M=normalize(M+vec3(f.x,0.,f.y)/(d+1e-3)*sin((d-a*.5)*55.)*smoothstep(.07,0.,abs(d-a*.5))*(1.-a)*.35);}Rr=reflect(V,M);vec3 p=P+M*.15,hit=hor*.8;float st=.5;
 for(int i=0;i<30;i++){p+=Rr*st;vec4 cl=vp*vec4(p,1.);vec2 o=cl.xy/cl.w*.5+.5;if(cl.w<0.||o.x<0.||o.x>1.||o.y<0.||o.y>1.)break;float df=length(p-eye)-length(wp(o)-eye);if(df>0.&&df<st*1.8){hit=texture2D(col,o).rgb;break;}st*=1.12;}
 float F=.04+.96*pow(1.-max(dot(-V,M),0.),5.);c=mix(c*(1.-.25*wet*pud),hit,clamp(F*wet*(.35+.9*pud),0.,.85));}

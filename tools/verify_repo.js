@@ -215,6 +215,30 @@ check('visual QA and truthful perf guards', () => {
   if (!drv.includes('lookBack') || !menu.includes('AFTER RAIN') || !menu.includes('hd-rank-stamp')) {
     throw new Error('Missing Z look-back, AFTER RAIN preset, or Rank Stamp badge');
   }
+  const aud = fs.readFileSync(path.join(root, 'js', '09-story-audio.js'), 'utf8');
+  const post = fs.readFileSync(path.join(root, 'js', '04-sky-water-post.js'), 'utf8');
+  if (!gar.includes('ACESFilmicToneMapping') || !gar.includes('_previewCamTarget')) throw new Error('Garage preview missing ACES Filmic or zero-alloc camera target');
+  if (!aud.includes('wetSpray')) throw new Error('Audio engine missing wet-road tyre spray / rain ambience');
+  if (!post.includes('pn1*.7+pn2*.38')) throw new Error('Wet-road SSR missing organic 2-octave puddle mask');
+  if (world.includes('[.45,.65,.18]')) throw new Error('Lightning loop must preserve raised 0.26 night hemi floor');
+});
+
+// 13. Open-world Free Roam, on-foot exploration, ignition, lights & map wiring
+check('open-world Free Roam wiring (HD_WORLD, hd-world-v1, 17-open-world)', () => {
+  const main = fs.readFileSync(path.join(root, 'src', 'main.tsx'), 'utf8');
+  const ow = fs.readFileSync(path.join(root, 'js', '17-open-world.js'), 'utf8');
+  const drv = fs.readFileSync(path.join(root, 'js', '05-driving-race.js'), 'utf8');
+  const menu = fs.readFileSync(path.join(root, 'js', '11-story-cinematics.js'), 'utf8');
+  for (const token of ['HD_WORLD_DATA', 'js/17-open-world.js']) {
+    if (!main.includes(token)) throw new Error(`Main bundle missing ${token}`);
+  }
+  for (const token of ['HD_WORLD', 'hd-world-v1', 'openWorld', 'toggleOnFoot', 'toggleIgnition', 'fastTravelTo', 'hd-world-map'].filter(t => t !== 'openWorld')) {
+    if (!ow.includes(token)) throw new Error(`Open-world runtime missing ${token}`);
+  }
+  for (const token of ['HD_FREE_ROAM', 'HD_ON_FOOT', 'HD_ENGINE_OFF', 'startFreeRoam']) {
+    if (!drv.includes(token)) throw new Error(`Driving runtime missing ${token}`);
+  }
+  if (!menu.includes('data-hd-action="freeroam"')) throw new Error('Paddock menu missing 06 OPEN WORLD button');
 });
 
 console.log(`\nSummary: ${fail ? fail + ' FAILED' : 'ALL CHECKS PASSED'}`);

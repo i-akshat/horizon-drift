@@ -195,12 +195,13 @@ const strike=()=>{let x=cam.position.x+(Math.random()-.5)*300,y=150,z=cam.positi
 for(let k=0;k<30;k++){const nx=x+(Math.random()-.5)*11,ny=y-5,nz=z+(Math.random()-.5)*11;seg(x,y,z,nx,ny,nz);if(k%6==3){let a=nx,b=ny,c=nz;for(let j=0;j<4;j++){const d=a+Math.random()*9-2,f=c+Math.random()*9-4;seg(a,b,c,d,b-4,f);a=d;b-=4;c=f}}x=nx;y=ny;z=nz}
 bg.setDrawRange(0,i*2);bg.attributes.position.needsUpdate=true};
 const thunder=()=>{if(!au||window.HD_AUDIO?.muted)return;const c=au,n=c.sampleRate*2.5,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let v=0;for(let i=0;i<n;i++){v=(v+(Math.random()*2-1)*.04)*.995;d[i]=v*Math.exp(-i/n*4)}const q=c.createBufferSource(),g=c.createGain();q.buffer=b;g.gain.value=.22;q.connect(g);g.connect(window.HD_AUDIO?.output||c.destination);q.start(c.currentTime+.4+Math.random())};
+const _rvRight=new V(),_rvDelta=new V();
 let t0=U.time.value;
 return()=>{const t=U.time.value,dt=Math.min(.1,Math.max(.001,t-t0));t0=t;
 if(skyM.uniforms.rain.value){if((next-=dt)<0){next=3+Math.random()*8;flash=1;strike();thunder()}}else flash=0;
-flash=Math.max(0,flash-dt*4);bolt.visible=flash>.3;sun.intensity+=flash*5;hemi.intensity=[.45,.65,.18][tod]+flash*1.5;
+flash=Math.max(0,flash-dt*4);bolt.visible=flash>.3;sun.intensity+=flash*5;hemi.intensity=[.48,.68,.26][tod]+flash*1.5;
 // Rival pace-car engine follows the camera in stereo and falls away with distance.
-if(au&&rivals[0]?.g.visible&&window.HD_AUDIO?.updateRival){const right=new V().setFromMatrixColumn(cam.matrixWorld,0),d=rivals[0].g.position.clone().sub(cam.position),l=d.length()||1;window.HD_AUDIO.updateRival({speed:rivals[0].v,distance:l,pan:d.dot(right)/l})}
+if(au&&rivals[0]?.g.visible&&window.HD_AUDIO?.updateRival){_rvRight.setFromMatrixColumn(cam.matrixWorld,0);_rvDelta.copy(rivals[0].g.position).sub(cam.position);const l=_rvDelta.length()||1;window.HD_AUDIO.updateRival({speed:rivals[0].v,distance:l,pan:_rvDelta.dot(_rvRight)/l})}
 const w=comp.uniforms;w.px.value.set(1/fogRT.width,1/fogRT.height);w.focus.value=0;
 if(photo){ang+=dt*.25;cam.position.set(pos.x+Math.sin(ang)*7,Math.max(pos.y+1.7,height(pos.x+Math.sin(ang)*7,pos.z+Math.cos(ang)*7)+.8),pos.z+Math.cos(ang)*7);cam.lookAt(pos.x,pos.y+.6,pos.z);cam.updateMatrixWorld();U.sunV.value.copy(U.sunD.value).transformDirection(cam.matrixWorldInverse);sky.position.copy(cam.position);w.focus.value=cam.position.distanceTo(pos)}}})();
 let PICKUPS=[];

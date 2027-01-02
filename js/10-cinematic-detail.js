@@ -138,8 +138,8 @@ try{ // braking-zone boards ahead of the sharpest corners (curvature-scanned)
  for(let k=20;k<600;k+=10){const a=pts[(k-15+600)%600],b=pts[k],c=pts[(k+15)%600];
   const v1=b.clone().sub(a).normalize(),v2=c.clone().sub(b).normalize();scored.push({k,ang:v1.angleTo(v2)})}
  scored.sort((x,y)=>y.ang-x.ang);
- const mkBoard=(txt)=>paintTex(256,128,g=>{g.fillStyle='#14181d';g.fillRect(0,0,256,128);g.fillStyle='#d71920';g.fillRect(0,0,256,14);
-  g.fillStyle='#f1f0ed';g.font='italic 800 52px sans-serif';g.textAlign='center';g.fillText(txt,128,86)});
+ const mkBoard=(txt)=>paintTex(256,128,g=>{g.fillStyle='#0e1218';g.fillRect(0,0,256,128);g.fillStyle='#ff5733';g.fillRect(0,0,256,14);g.fillRect(0,114,256,14);g.strokeStyle='#ffb703';g.lineWidth=6;g.strokeRect(5,16,246,96);
+  g.fillStyle='#f8fafc';g.font='italic 800 50px sans-serif';g.textAlign='center';g.fillText(txt,128,82)});
  scored.slice(0,6).forEach((s,i)=>{const bk=(s.k-32+600)%600,p=pts[bk],n=pts[(bk+1)%600],d=n.clone().sub(p).normalize(),sd=i%2?1:-1;
   const x=p.x+d.z*9.8*sd,z=p.z-d.x*9.8*sd,y=height(x,z);
   const pole=new T.Mesh(new T.CylinderGeometry(.07,.09,2.6,8),std(0x2a2f36,.8,.4));pole.position.set(x,y+1.3,z);scene.add(pole);

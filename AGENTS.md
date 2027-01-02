@@ -1,7 +1,7 @@
 # AGENTS.md — Horizon Drift Engineering Charter
 
 ## Product identity
-Horizon Drift is a 3D racing experience on the Deccan Ridge mountain circuit with dynamic weather/time, four-corner brake telemetry, a 46-car garage, Circuit/Time Attack/Drift Test modes and the WATERLINE campaign. UI and story support English and Hindi. Keep Devanagari readable and left-to-right.
+Horizon Drift is a 3D racing experience on the Deccan Ridge mountain circuit with dynamic weather/time, four-corner brake telemetry, a 46-car garage, Circuit/Time Attack/Drift Test modes and the WATERLINE campaign. UI and story are English-only (per explicit user directive).
 
 ## Non-negotiable engineering rules
 1. Inspect the existing source and current behavior before editing.
@@ -12,7 +12,7 @@ Horizon Drift is a 3D racing experience on the Deccan Ridge mountain circuit wit
 6. Do not add Lenis to the full-screen driving canvas or create a second scroll authority.
 7. New 3D assets need a working procedural/fallback path, technical checks and documented provenance before replacing existing content.
 8. Every external asset needs its actual license and source recorded. Do not assume demo availability means permission.
-9. Respect reduced motion, keyboard/focus accessibility, mobile touch and Hindi layout.
+9. Respect reduced motion, keyboard/focus accessibility and mobile touch.
 10. Preserve existing systems/content unless a change is explicitly justified and verified.
 11. Never fabricate tests, browser evidence, performance gains or visual signoff.
 12. A successful build is not proof of a successful visual implementation.

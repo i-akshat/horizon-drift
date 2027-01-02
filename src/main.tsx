@@ -10,6 +10,19 @@ import { computeDriftPoints, computeLateralVelocityRetention, computeTireGripFac
 import { buildGhostTimeline, computeSectorSplits, createGhostRecorder, exportGhostJson, ghostDeltaAt, importGhostJson, parseGhostLap, recordGhostSample, sampleGhostAt, snapshotGhostLap } from './game/simulation/ghost';
 import { RIVAL_PROFILES, rivalLaneOffset, rivalTargetSpeed } from './game/simulation/rivals';
 import { answerBendCall, brakePrecisionGrade, buildBrakePrecisionCheckpoints, createBendCallRun, createBrakePrecisionRun, createInspectionRun, finishBendCallRun, finishInspectionRun, recordBrakePrecisionProgress, stepBendCallRun, stepInspectionRun } from './game/simulation/waterlineObjectives';
+import {
+  checkLandmarkProximity,
+  computeExplorerRank,
+  computeSafeExitOffset,
+  computeWaypointVector,
+  createDefaultWorldSave,
+  detectSurfaceAt,
+  evaluateAchievements,
+  findNearestLandmark,
+  parseWorldSave,
+  WORLD_ACHIEVEMENTS,
+  WORLD_LANDMARKS
+} from './game/world/openWorld';
 import { formatDelta, formatLapLabel, formatLapTime, formatNumber, formatSpeed, getActiveLocale, LOCALE_META, parseLocale, SUPPORTED_LOCALES, translate } from './i18n';
 import { normalizePaintHex, parseBestLap, parseCourseRecords, parseGaragePaintMap, parseSettings, parseWaterlineSave, sanitizeQualityTier } from './platform/storage';
 import { applyUrlStateToStorage, buildUrlStateSearch, parseUrlState, syncUrlStateParam } from './platform/urlState';
@@ -96,6 +109,19 @@ declare global {
       applyToStorage: typeof applyUrlStateToStorage;
       syncParam: typeof syncUrlStateParam;
     };
+    HD_WORLD_DATA: {
+      landmarks: typeof WORLD_LANDMARKS;
+      achievements: typeof WORLD_ACHIEVEMENTS;
+      createDefaultSave: typeof createDefaultWorldSave;
+      parseSave: typeof parseWorldSave;
+      checkProximity: typeof checkLandmarkProximity;
+      evaluateAchievements: typeof evaluateAchievements;
+      computeRank: typeof computeExplorerRank;
+      detectSurface: typeof detectSurfaceAt;
+      computeExitOffset: typeof computeSafeExitOffset;
+      computeWaypoint: typeof computeWaypointVector;
+      findNearest: typeof findNearestLandmark;
+    };
     HD_WATERLINE: {
       sectors: typeof WATERLINE_SECTORS;
       missions: typeof WATERLINE_MISSIONS;
@@ -174,6 +200,19 @@ window.HD_URL_STATE = {
   applyToStorage: applyUrlStateToStorage,
   syncParam: syncUrlStateParam
 };
+window.HD_WORLD_DATA = {
+  landmarks: WORLD_LANDMARKS,
+  achievements: WORLD_ACHIEVEMENTS,
+  createDefaultSave: createDefaultWorldSave,
+  parseSave: parseWorldSave,
+  checkProximity: checkLandmarkProximity,
+  evaluateAchievements,
+  computeRank: computeExplorerRank,
+  detectSurface: detectSurfaceAt,
+  computeExitOffset: computeSafeExitOffset,
+  computeWaypoint: computeWaypointVector,
+  findNearest: findNearestLandmark
+};
 if (typeof window !== 'undefined' && window.location?.search) {
   applyUrlStateToStorage(window.location.search);
 }
@@ -211,7 +250,8 @@ const ENGINE_SCRIPTS = [
   'js/12-glsl-fx.js',
   'js/13-dynamic-hud.js',
   'js/15-trackside.js',
-  'js/14-i18n.js'
+  'js/14-i18n.js',
+  'js/17-open-world.js'
 ];
 
 function loadClassicScript(src: string): Promise<void> {

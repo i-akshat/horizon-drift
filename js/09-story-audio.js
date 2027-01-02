@@ -156,10 +156,13 @@ function update({speed=0,throttle=0,slip=0,steer=0}={}){
   engine.filter.frequency.setTargetAtTime(p.fBase+rev*p.fRev+th*p.fTh,t,.075);
   const engGain=muted?0:((p.gain+th*p.gainTh+Math.min(.025,v*.0006))*(cutting?.48:1));
   setLevel(engine.gain.gain,engGain,cutting?.02:.07);
-  setLevel(tireGain.gain,muted?0:Math.min(.046,sl*.034));
-  tireFilter.frequency.setTargetAtTime(850+v*10,t,.12);
-  windFilter.frequency.setTargetAtTime(260+v*13,t,.18);
-  setLevel(windGain.gain,muted?0:Math.min(.042,v*.00042));
+  const rainAmt=(typeof skyM!=='undefined'&&skyM.uniforms?.rain)?Math.max(0,Math.min(1,skyM.uniforms.rain.value)):0;
+  const wetAmt=(typeof fog!=='undefined'&&fog.uniforms?.wet)?Math.max(0,Math.min(1,fog.uniforms.wet.value)):0;
+  const wetSpray=Math.min(1,wetAmt*Math.min(1,v/28))*.026+rainAmt*.014;
+  setLevel(tireGain.gain,muted?0:Math.min(.06,sl*.034+wetSpray));
+  tireFilter.frequency.setTargetAtTime(850+v*10+wetAmt*700,t,.12);
+  windFilter.frequency.setTargetAtTime(260+v*13+rainAmt*380,t,.18);
+  setLevel(windGain.gain,muted?0:Math.min(.054,v*.00042+rainAmt*.018));
 }
 async function rev(){
   start();pause(false);

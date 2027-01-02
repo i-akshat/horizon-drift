@@ -7,6 +7,17 @@ import { DEFAULT_SETTINGS, DEFAULT_WATERLINE_SAVE, normalizePaintHex, parseBestL
 import { GHOST_MAX_SAMPLES, buildGhostTimeline, computeSectorSplits, createGhostRecorder, exportGhostJson, ghostDeltaAt, importGhostJson, parseGhostLap, recordGhostSample, sampleGhostAt, snapshotGhostLap } from '../../src/game/simulation/ghost';
 import { formatDelta, formatLapLabel, formatLapTime, formatSpeed, parseLocale, translate } from '../../src/i18n';
 import { buildUrlStateSearch, parseUrlState } from '../../src/platform/urlState';
+import {
+  checkLandmarkProximity,
+  computeExplorerRank,
+  computeSafeExitOffset,
+  computeWaypointVector,
+  detectSurfaceAt,
+  evaluateAchievements,
+  findNearestLandmark,
+  parseWorldSave,
+  WORLD_LANDMARKS
+} from '../../src/game/world/openWorld';
 import { WATERLINE_MISSIONS, WATERLINE_SECTORS } from '../../src/story/waterlineData';
 import { DEFAULT_TRACK_PROFILE_ID, parseTrackProfileId, TRACK_PROFILES } from '../../src/game/track/trackProfiles';
 import { RIVAL_PROFILES, rivalLaneOffset, rivalTargetSpeed } from '../../src/game/simulation/rivals';
@@ -665,6 +676,63 @@ describe('Ghost JSON export/import & sector splits', () => {
     expect(splits[4].label).toBe('S5');
     expect(splits[4].deltaSeconds).toBeCloseTo(-1, 2);
     expect(splits[4].status).toBe('ahead');
+  });
+});
+
+describe('Open-world landmarks, surfaces, rank & achievements', () => {
+  it('parses valid world saves and rejects corrupt payloads safely', () => {
+    expect(parseWorldSave('not-json').discovered).toEqual(['paddock-hub']);
+    expect(parseWorldSave('{"discovered":["unknown","waterline-lake"],"distanceKm":-5,"exits":2,"nightDriven":true}'))
+      .toMatchObject({
+        version: 1,
+        discovered: ['paddock-hub', 'waterline-lake'],
+        distanceKm: 0,
+        exits: 2,
+        nightDriven: true,
+        rainDriven: false
+      });
+  });
+
+  it('discovers nearby landmarks, awards only earned achievements, and computes rank', () => {
+    const positions = WORLD_LANDMARKS.map((lm, i) => ({ id: lm.id, name: lm.name, x: i * 100, z: 0, radius: 30 }));
+    const found = checkLandmarkProximity(105, 0, positions, ['paddock-hub']);
+    expect(found).toEqual(['waterline-lake']);
+
+    const achs = evaluateAchievements(
+      { discovered: ['paddock-hub', 'waterline-lake', 'deccan-ridge', 'horizon-city'], distanceKm: 5.4, exits: 1, nightDriven: true, rainDriven: false },
+      []
+    );
+    expect(achs).toContain('first_discovery');
+    expect(achs).toContain('world_explorer');
+    expect(achs).toContain('city_visitor');
+    expect(achs).toContain('clean_exit');
+    expect(achs).toContain('night_driver');
+    expect(achs).toContain('distance_5km');
+    expect(achs).not.toContain('rain_runner');
+    expect(achs).not.toContain('all_landmarks');
+
+    expect(computeExplorerRank({ discovered: ['paddock-hub'], achievements: [], distanceKm: 0 }).id).toBe('C');
+    expect(computeExplorerRank({ discovered: WORLD_LANDMARKS.map((l) => l.id), achievements: ['first_discovery', 'world_explorer', 'all_landmarks', 'city_visitor', 'clean_exit', 'night_driver', 'rain_runner', 'distance_5km'], distanceKm: 8 }).id).toBe('S+');
+  });
+
+  it('detects surface types, computes safe driver-side exit offset, and calculates waypoints', () => {
+    expect(detectSurfaceAt({ radialOffset: 0, elevation: 5, wetness: 0, inTown: false })).toBe('asphalt');
+    expect(detectSurfaceAt({ radialOffset: 0, elevation: 5, wetness: 0.7, inTown: false })).toBe('wet_asphalt');
+    expect(detectSurfaceAt({ radialOffset: 10, elevation: 5, wetness: 0, inTown: false })).toBe('dirt');
+    expect(detectSurfaceAt({ radialOffset: 20, elevation: 5, wetness: 0, inTown: false })).toBe('grass');
+    expect(detectSurfaceAt({ radialOffset: 0, elevation: -1, wetness: 1, inTown: false })).toBe('water_edge');
+    expect(detectSurfaceAt({ radialOffset: 90, elevation: 5, wetness: 0.1, inTown: true })).toBe('asphalt');
+
+    const exit = computeSafeExitOffset(0, 0, 0, 2.7);
+    expect(exit.x).toBeCloseTo(-2.7, 2);
+    expect(exit.z).toBeCloseTo(0, 2);
+
+    const wp = computeWaypointVector(0, 0, 100, 0);
+    expect(wp.distanceM).toBe(100);
+    expect(wp.bearingDeg).toBeCloseTo(90, 1);
+
+    const nearest = findNearestLandmark(98, 2, [{ id: 'a', name: 'A', x: 0, z: 0 }, { id: 'b', name: 'B', x: 100, z: 0 }]);
+    expect(nearest?.id).toBe('b');
   });
 });
 

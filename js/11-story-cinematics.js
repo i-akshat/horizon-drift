@@ -270,6 +270,10 @@
             <div class="hd-mm-btn-main"><em class="hd-mm-idx">05</em><div><span>46-CAR GARAGE</span><small>INSPECT &amp; CUSTOMIZE · Q</small></div></div>
             <i class="hd-mm-arrow">→</i>
           </button>
+          <button class="hd-mm-btn" data-hd-action="freeroam">
+            <div class="hd-mm-btn-main"><em class="hd-mm-idx">06</em><div><span>OPEN WORLD</span><small>FREE ROAM · ON FOOT · MAP</small></div></div>
+            <i class="hd-mm-arrow">→</i>
+          </button>
         </nav>
       </div>
       <aside class="hd-mm-spec-card" aria-label="Active vehicle telemetry">
@@ -1271,6 +1275,11 @@
         openRecords();
       } else if (act === 'circuit' || act === 'time' || act === 'drift') {
         startMode(act);
+      } else if (act === 'freeroam') {
+        hideMenu();
+        document.body.classList.remove('gate-open');
+        window.HD_GARAGE?.unlockForPractice();
+        window.HD_RACE?.startFreeRoam?.();
       } else if (act === 'garage') {
         hideMenu();
         document.body.classList.remove('gate-open');
@@ -1331,7 +1340,7 @@
     const clk = $('hd-mm-clock');
     if (clk && !menuShell.hidden) {
       const p = window.HD_PERF;
-      clk.textContent = p && p.fps ? `${activeTrack.label} · ${p.fps} FPS · ${p.drawCalls} DRAWS` : `${activeTrack.label} · CIRCUIT READY`;
+      clk.textContent = p && p.fps ? `${p.fps} FPS · ${p.drawCalls} DRAWS` : `CIRCUIT READY`;
     }
     syncRecordsSummary();
   }, 1000);
