@@ -247,6 +247,7 @@
     exitOnFoot(true);
     pos.set(lm.x, Math.max(height(lm.x, lm.z), -1) + 0.12, lm.z);
     yaw = lm.yaw; camYaw = yaw; vel.set(0, 0, 0); steer = 0; oy = op = 0;
+    if (typeof camSnap !== 'undefined') camSnap = true;
     car.position.copy(pos); car.rotation.set(0, yaw, 0);
     lastDistX = pos.x; lastDistZ = pos.z;
     checkWorldProgress();
@@ -459,7 +460,7 @@
       checkWorldProgress();
       const px = onFoot ? walkerPos.x : pos.x, pz = onFoot ? walkerPos.z : pos.z;
       const nearestLm = WD.findNearest(px, pz, landmarkWorld);
-      const inTown = Math.abs(px - TX) < 82 && Math.abs(pz - TZ) < 82;
+      const inTown = Math.abs(px - TX) < 92 && Math.abs(pz - TZ) < 92;
       const radOff = Math.hypot(px, pz) - rr(Math.atan2(pz, px));
       const wetVal = typeof fog !== 'undefined' && fog.uniforms?.wet ? fog.uniforms.wet.value : 0;
       const surf = WD.detectSurface({ radialOffset: radOff, elevation: height(px, pz), wetness: wetVal, inTown });

@@ -985,6 +985,9 @@ body.hd-in-cutscene::after{bottom:0}
 /* Hide race-only HUD during Free Roam and seat #wx / #gbtn cleanly */
 body.hd-free-roam #hd-race-pill,
 body.hd-free-roam #lap{display:none!important}
+body.hd-garage-open :is(#hd-ow-hud,#hd-ow-prompt,#hd-ow-toast),
+body.hd-in-menu :is(#hd-ow-hud,#hd-ow-prompt,#hd-ow-toast),
+body.hd-in-cutscene :is(#hd-ow-hud,#hd-ow-prompt,#hd-ow-toast){display:none!important}
 body.hd-free-roam #wx{top:calc(12px + env(safe-area-inset-top,0px))!important;left:16px!important}
 body.hd-free-roam #gbtn{top:calc(52px + env(safe-area-inset-top,0px))!important;left:16px!important}
 body.hd-free-roam #audio-toggle{top:calc(96px + env(safe-area-inset-top,0px))!important;left:16px!important;right:auto!important}
@@ -1094,6 +1097,7 @@ body.hd-free-roam #hd-music-btn{top:calc(96px + env(safe-area-inset-top,0px))!im
   .hd-wm-actions button,.hd-ow-btn{min-height:44px}
 }
 @media(max-width:640px){
+  #help{display:none!important}
   body.hd-free-roam #wx{display:none!important}
   body.hd-free-roam #gbtn{top:calc(94px + env(safe-area-inset-top,0px))!important;left:6px!important;bottom:auto!important;padding:5px 8px!important;font-size:9px!important}
   body.hd-free-roam #audio-toggle,body.hd-free-roam #hd-music-btn{top:calc(94px + env(safe-area-inset-top,0px))!important;bottom:auto!important;padding:5px 8px!important;font-size:9px!important}
@@ -1107,7 +1111,7 @@ body.hd-free-roam #hd-music-btn{top:calc(96px + env(safe-area-inset-top,0px))!im
   .hd-ow-subrow{gap:3px;width:100%}
   .hd-ow-badge{padding:2px 6px;font-size:8px}
   .hd-ow-btn{min-height:30px;padding:2px 8px;font-size:8px}
-  .hd-ow-prompt{bottom:calc(114px + env(safe-area-inset-bottom,0px));padding:7px 14px;font-size:10px}
-  #hd-ow-toast{bottom:calc(160px + env(safe-area-inset-bottom,0px));min-width:200px;padding:8px 12px}
+  .hd-ow-prompt{bottom:calc(162px + env(safe-area-inset-bottom,0px));padding:7px 14px;font-size:10px}
+  #hd-ow-toast{bottom:calc(204px + env(safe-area-inset-bottom,0px));min-width:200px;padding:8px 12px}
 }
 @media(prefers-reduced-motion:reduce){#hd-ow-toast,.hd-ow-prompt{transition:none!important}}
